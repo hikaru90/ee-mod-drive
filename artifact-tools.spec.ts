@@ -1,3 +1,4 @@
+import type { PptxPage } from './artifact-tools'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,11 +30,11 @@ async function setup() {
   const setContent = vi.fn(async () => {})
   const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
   const screenshot = vi.fn(async () => PNG)
-  const pptxPage = {
+  const pptxPage: PptxPage = {
     route: async () => {},
     setContent,
     emulateMedia: async () => {},
-    evaluate: async () => ['Acme\nWe ship', 'Problem'],
+    evaluate: async <T,>() => ['Acme\nWe ship', 'Problem'] as T,
     locator: () => ({ nth: () => ({ screenshot }) }),
   }
   const tools = createDriveTools({

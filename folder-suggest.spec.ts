@@ -63,7 +63,7 @@ async function setup() {
 /** Jev says `fits` with the given confidence for the folder ids named per file name; the rest does_not_fit. */
 function jev(fits: Record<string, Record<string, number>>) {
   let n = 0
-  const fn = vi.fn(async (items: FolderFitInput[]) =>
+  const fn = vi.fn(async (items: FolderFitInput[], _ownerId: string) =>
     items.map((i) => {
       const c = fits[i.file.name]?.[i.folder.id]
       return { decisionId: `d${++n}`, choice: c === undefined ? ('does_not_fit' as const) : ('fits' as const), confidence: c ?? 0.9 }

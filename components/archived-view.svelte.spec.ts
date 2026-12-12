@@ -25,7 +25,7 @@ vi.mock('../client/api', async (importOriginal) => {
 })
 
 const file = (
-  over: Partial<DriveItem> & { id: string; name: string },
+  over: Partial<DriveItem & { canEdit: boolean; archivedByName: string | null }> & { id: string; name: string },
 ): DriveItem & { canEdit: boolean; archivedByName: string | null } => ({
   type: 'file',
   parentId: 'y2023',

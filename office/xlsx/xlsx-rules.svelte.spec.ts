@@ -44,7 +44,7 @@ const props = {
   idleMs: 600_000,
 }
 
-let BOOK = new Uint8Array()
+let BOOK: Uint8Array = new Uint8Array()
 
 function makeBaseBook(): Uint8Array {
   return buildXlsx({

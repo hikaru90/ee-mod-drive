@@ -18,7 +18,7 @@ vi.mock('$app/navigation', async (importOriginal) => ({
   beforeNavigate: beforeNavigateMock,
 }))
 // The nucleus layout owns the focus keeper; here the page only has to declare its file.
-vi.mock('$lib/presence/focus.svelte', async (importOriginal) => ({
+vi.mock('eigen-sdk/official/ui', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   declarePresenceFocus: declareFocusMock,
 }))

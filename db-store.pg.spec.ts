@@ -1,3 +1,4 @@
+import type { DriveSourceBatchItem } from './source-writer'
 import { randomUUID } from 'node:crypto'
 import postgres from 'postgres'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -245,6 +246,9 @@ describe.skipIf(!url)('drive store (Postgres): source folders (0133)', () => {
           return { sha256: sha, size: b.byteLength, created: true }
         },
         get: async (sha) => blobs.get(sha)!,
+        stream: async function* (sha) {
+          yield blobs.get(sha)!
+        },
         has: async (sha) => blobs.has(sha),
         remove: async (sha) => void blobs.delete(sha),
         list: async () => [],
@@ -340,7 +344,7 @@ describe.skipIf(!url)('drive store (Postgres): source batching (full-mirror M2)'
   it('upsertMany writes a full 500-item parents-first batch atomically; a rerun touches no blobs', async () => {
     const { writer, store, blobCount } = await makeWriter()
     await writer.ensureRoot(source, 'GitHub')
-    const items = [
+    const items: DriveSourceBatchItem[] = [
       { key: 'repo:1', kind: 'folder' as const, parentKey: null, name: 'acme' },
       { key: 'repo:1/src', kind: 'folder' as const, parentKey: 'repo:1', name: 'src' },
     ]

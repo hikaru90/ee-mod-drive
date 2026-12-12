@@ -63,7 +63,7 @@ async function start(size: number, name = 'film.mp4') {
   expect(res.status).toBe(200)
   return (await res.json()) as { id: string; partBytes: number }
 }
-const put = (id: string, offset: number, bytes: Uint8Array, user = 'alice') =>
+const put = (id: string, offset: number, bytes: Uint8Array<ArrayBuffer>, user = 'alice') =>
   part.PUT(ev('PUT', `/api/drive/upload/sessions/${id}?offset=${offset}`, { body: bytes, headers: { 'content-type': 'application/octet-stream' } }, { id }, user) as never)
 const done = (id: string, onConflict: string) =>
   finish.POST(jsonEv('POST', `/api/drive/upload/sessions/${id}/finish`, { onConflict }, { id }) as never)

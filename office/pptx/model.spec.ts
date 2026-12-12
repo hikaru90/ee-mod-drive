@@ -10,7 +10,7 @@ const slide0 = (spec: DeckSpec) => resolveSlide(deck(spec), 0)
 const shapes = (nodes: RNode[]) => nodes.filter((n): n is Extract<RNode, { kind: 'shape' }> => n.kind === 'shape')
 const named = (nodes: RNode[], name: string) => {
   const n = nodes.find((x) => 'name' in x && x.name === name)
-  if (!n) throw new Error(`no node ${name}: ${nodes.map((x) => ('name' in x ? x.name : x.kind)).join(', ')}`)
+  if (!n) throw new Error(`no node ${name}: ${nodes.map((x) => ('name' in x ? x.name : (x as RNode).kind)).join(', ')}`)
   return n
 }
 const textOf = (n: RNode): RText => {
