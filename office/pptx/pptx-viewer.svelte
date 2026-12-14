@@ -1690,7 +1690,7 @@
               >
               <button
                 type="button"
-                class={`block w-full overflow-hidden rounded-sm border bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring ${i === current ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-foreground/40'} ${s.hidden ? 'opacity-50' : ''} ${dragFrom === i ? 'opacity-40' : ''}`}
+                class={`pptx-thumb block w-full overflow-hidden rounded-sm border bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring ${i === current ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-foreground/40'} ${s.hidden ? 'opacity-50' : ''} ${dragFrom === i ? 'opacity-40' : ''}`}
                 style={`aspect-ratio:${aspect}`}
                 aria-label={`Slide ${i + 1}${s.hidden ? ' (hidden)' : ''}${openCount(s) ? `, ${openCount(s)} open comment${openCount(s) === 1 ? '' : 's'}` : ''}`}
                 aria-current={i === current ? 'true' : undefined}
@@ -2017,6 +2017,13 @@
   .pptx-rail-item {
     width: 8rem;
     flex-shrink: 0;
+  }
+  /* A thumbnail is the rail item's width at the slide's aspect ratio before its slide is drawn: the
+     rail's length (and whether it scrolls) never waits for the drawing, which comes as thumbnails near
+     the visible part (whenVisible). Without it, outside Tailwind, an undrawn thumbnail had no size. */
+  .pptx-thumb {
+    display: block;
+    width: 100%;
   }
   .pptx-main {
     display: flex;
