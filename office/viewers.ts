@@ -28,6 +28,12 @@ export type OfficeViewerProps = {
    * rather than write an anonymous author.
    */
   author?: { id: string; name: string }
+  /**
+   * Members privacy mode hides from the viewer (ids, from the page's load): their name on what the
+   * file records (a sheet comment's author) reads "Hidden person". Omitted: a viewer the page does
+   * not hand it to (a converted preview), where nobody is masked.
+   */
+  hidden?: readonly string[]
   /** After a save: the file as the server has it now (size, changed time). */
   onsaved?: (file: DriveItem) => void
 }

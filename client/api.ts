@@ -90,8 +90,9 @@ export type AccessLevel = 'view' | 'edit' | 'manage'
 export type GrantSubject =
   { kind: 'user'; userId: string } | { kind: 'group'; groupId: string } | { kind: 'company' }
 export type GrantEntry = { subject: GrantSubject; level: AccessLevel }
+/** As privacy mode shows them to the viewer: with the mode on, hidden people are left out and email is null. */
 export type ShareTargets = {
-  people: Array<{ id: string; name: string; email: string }>
+  people: Array<{ id: string; name: string; email: string | null }>
   groups: Array<{ id: string; name: string }>
 }
 
@@ -311,7 +312,7 @@ export const driveApi = {
   dismissFolderSuggestions: (ids: string[]) =>
     call<{ dismissed: string[]; errors: Array<{ id: string; error: string }> }>('/api/drive/folder-suggestions/dismiss', send('POST', { ids })),
   grants: (item: Pick<DriveItem, 'type' | 'id'>) =>
-    call<{ grants: GrantEntry[] }>(`/api/drive/items/${item.type}/${item.id}/grants`),
+    call<{ grants: GrantEntry[]; names: Record<string, string> }>(`/api/drive/items/${item.type}/${item.id}/grants`),
   setGrants: (item: Pick<DriveItem, 'type' | 'id'>, grants: GrantEntry[]) =>
     call<{ grants: GrantEntry[] }>(
       `/api/drive/items/${item.type}/${item.id}/grants`,

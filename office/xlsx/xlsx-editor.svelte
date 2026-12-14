@@ -170,6 +170,7 @@
     canEdit,
     folderId = null,
     author,
+    hidden = [],
     source,
   }: OfficeViewerProps & {
     saveDelayMs?: number
@@ -2265,7 +2266,8 @@
     membersLoaded = true
     try {
       const res = await driveApi.shareTargets()
-      const list: Member[] = res.people.map((p) => ({ id: p.id, name: p.name || p.email }))
+      // Privacy mode: the server already left hidden people out and gave every name (email null).
+      const list: Member[] = res.people.map((p) => ({ id: p.id, name: p.name || p.email || '' }))
       if (author && !list.some((x) => x.id === author.id)) list.unshift(author)
       members = list
     } catch {
@@ -3506,6 +3508,7 @@
           {activeRef}
           {editable}
           author={author ?? null}
+          {hidden}
           {members}
           threads={sheetThreads}
           notes={cellNotes}

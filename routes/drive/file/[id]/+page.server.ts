@@ -67,9 +67,9 @@ export const load = (async (event) => {
     }
     // Any file can have revisions: documents keep one per save, and an upload that replaced a file left its old version.
     const revisions = await drive.listRevisions(actor, event.params.id)
-    // The editor lists the revisions its saves add, so a document always gets its authors.
-    const people = isRevisioned(info.file.name) || revisions.length > 0 ? (await drive.shareTargets()).people : []
-    const authors = Object.fromEntries(people.map((p) => [p.id, p.name || p.email]))
+    // The editor lists the revisions its saves add, so a document always gets its authors
+    // (every member: a save adds a revision by anyone), as privacy mode shows them to this person.
+    const authors = isRevisioned(info.file.name) || revisions.length > 0 ? await drive.peopleNames(actor) : {}
     // Too large to load is too large to edit in place.
     const editable =
       info.canEdit && textError === null && isRevisioned(info.file.name) && (kind === 'markdown' || kind === 'csv')
@@ -92,6 +92,8 @@ export const load = (async (event) => {
       /** Who is looking: the author of comments and tracked changes an office viewer writes. */
       viewer: event.locals.user ? { id: event.locals.user.id, name: event.locals.user.name || event.locals.user.email } : null,
       described,
+      /** Privacy mode: the members hidden from this person (office viewers mask their names on content). */
+      hidden: await drive.hiddenPeople(actor),
       returnTo,
     }
   })

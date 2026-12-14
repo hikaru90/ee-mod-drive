@@ -1,4 +1,4 @@
-import { accountNamesOf, agentRuntimeOf } from 'eigen-sdk/official'
+import { accountNamesOf, agentRuntimeOf, privacyOf } from 'eigen-sdk/official'
 import { driveContext } from '../context'
 import type { Actor } from '../seam'
 import { dbSheetLiveStore, SHEET_LIVE_NOTIFY_CHANNEL } from './db-store'
@@ -42,7 +42,9 @@ export function sheetLive(): Promise<SheetLive> {
       drive: await driveService(),
       store: dbSheetLiveStore,
       publish,
+      // The name an entry and a peer record stays unmasked; privacy mode masks it per viewer.
       nameOf,
+      privacy: (viewerId) => privacyOf(driveContext()).forViewer(viewerId),
     })
     agentRuntimeOf(driveContext()).onShutdown('sheet-live', () => live.stop())
     return live

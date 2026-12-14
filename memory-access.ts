@@ -1,3 +1,4 @@
+import type { ModulePrivacyView } from 'eigen-sdk/official'
 import { assertCompanyOnly, levelCovers, LEVEL_RANK, type AccessLevel, type DriveAccessPort, type DriveResourceRef, type Grant } from './access-port'
 
 /**
@@ -6,10 +7,52 @@ import { assertCompanyOnly, levelCovers, LEVEL_RANK, type AccessLevel, type Driv
  * resource or any folder above it, fail closed for unknown users).
  */
 export type MemoryAccessOptions = {
-  users: Record<string, { role: 'owner' | 'admin' | 'member'; name?: string; groups?: string[] }>
+  users: Record<string, { role: 'owner' | 'admin' | 'member'; name?: string; groups?: string[]; kind?: 'human' | 'coworker' }>
   groups?: Record<string, string>
   /** Participant-only folder ids (a DM's attachment folder): no owner/admin override inside. */
   participantOnly?: string[]
+  /** Privacy mode (the core's rule): on, with the people who stay shown. Absent: off. */
+  privacy?: { on: boolean; shown?: string[] }
+}
+
+/** The labels the core's rule uses (its English messages). */
+export const HIDDEN_PERSON = 'Hidden person'
+export const UNNAMED_PERSON = 'Unnamed person'
+
+/**
+ * The core's privacy rule ($lib/server/privacy/rule.ts privacyView) over test people: with the mode
+ * on, every human not on the shown list (never a co-worker, never the viewer) is hidden; off, every
+ * helper returns its input as it was.
+ */
+export function memoryPrivacyView(
+  setting: { on: boolean; shown?: readonly string[] },
+  people: ReadonlyArray<{ id: string; kind: 'human' | 'coworker' }>,
+  viewerId: string | null,
+): ModulePrivacyView {
+  if (!setting.on)
+    return {
+      on: false,
+      isHidden: () => false,
+      presentPeople: (list) => list.map((p) => p as unknown as Omit<(typeof list)[number], 'email'> & { email: string | null }),
+      visiblePeople: (list) => [...list],
+      displayName: (p) => p.name || p.email || '',
+      maskNames: (names) => new Map(names),
+      imageOf: (_id, image) => image,
+      maskPerson: (p) => p,
+    }
+  const shown = new Set(setting.shown ?? [])
+  const hidden = new Set(people.filter((p) => p.kind === 'human' && !shown.has(p.id) && p.id !== viewerId).map((p) => p.id))
+  const isHidden = (id: string) => hidden.has(id)
+  return {
+    on: true,
+    isHidden,
+    presentPeople: (list) => list.filter((p) => !isHidden(p.id)).map((p) => ({ ...p, email: null })),
+    visiblePeople: (list) => list.filter((p) => !isHidden(p.id)),
+    displayName: (p) => (isHidden(p.id) ? HIDDEN_PERSON : p.name?.trim() || UNNAMED_PERSON),
+    maskNames: (names) => new Map([...names].map(([id, name]): [string, string] => [id, isHidden(id) ? HIDDEN_PERSON : name])),
+    imageOf: (id, image) => (isHidden(id) ? null : image),
+    maskPerson: (p) => (isHidden(p.id) ? { ...p, name: HIDDEN_PERSON, ...(p.image === undefined ? {} : { image: null }) } : p),
+  }
 }
 
 export function memoryDriveAccess(opts: MemoryAccessOptions): DriveAccessPort & { grants: Grant[]; participantOnly: Set<string> } {
@@ -87,6 +130,10 @@ export function memoryDriveAccess(opts: MemoryAccessOptions): DriveAccessPort & 
         people: Object.entries(opts.users).map(([id, u]) => ({ id, name: u.name ?? id, email: `${id}@test` })),
         groups: Object.entries(opts.groups ?? {}).map(([id, name]) => ({ id, name })),
       }
+    },
+    async privacy(viewerId) {
+      const people = Object.entries(opts.users).map(([id, u]) => ({ id, kind: u.kind ?? ('human' as const) }))
+      return memoryPrivacyView(opts.privacy ?? { on: false }, people, viewerId)
     },
     async dropResource(_actor, type, id) {
       for (let i = grants.length - 1; i >= 0; i--) if (grants[i]!.resourceType === type && grants[i]!.resourceId === id) grants.splice(i, 1)

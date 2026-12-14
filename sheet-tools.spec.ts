@@ -303,6 +303,7 @@ describe('drive.sheet_* tools (the spreadsheet editor as registry actions)', () 
       store: memorySheetLiveStore(),
       publish: async (m) => live.receive(m),
       nameOf: async (a) => (a.kind === 'user' ? a.userId : a.id),
+      privacy: (viewer) => access.privacy(viewer),
     })
     const tools = createDriveTools({ service: async () => drive, sheetLive: async () => live })
     const tool = (n: string) => tools.find((t) => t.name === n)!

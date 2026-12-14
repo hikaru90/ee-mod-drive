@@ -1,5 +1,5 @@
 import type { AccessLevel, DriveAccessPort, Grant, GrantSubject } from './access-port'
-import type { StagedBlob, StagingBlobStore } from 'eigen-sdk/official'
+import type { ModulePrivacyView, StagedBlob, StagingBlobStore } from 'eigen-sdk/official'
 import type { DriveFile, DriveFolder, DriveRevision, DriveStore } from './store'
 import { randomUUID } from 'node:crypto'
 import { documentsOf, formatBytes, hasOfficeSignature, OFFICE_LABEL, OFFICE_MIME, OfficeNotSupportedError, READ_ONLY_OFFICE_KINDS, type OfficeKind } from 'eigen-sdk/official'
@@ -170,6 +170,12 @@ export type ItemView = {
   canManage?: boolean
 }
 
+/** Share targets as one viewer sees them (privacy mode: hidden people left out, email null). */
+export type ShownShareTargets = {
+  people: Array<{ id: string; name: string; email: string | null }>
+  groups: Array<{ id: string; name: string }>
+}
+
 /** Where an item in the unified Drive overview comes from. */
 export type DriveOrigin = 'mine' | 'shared' | 'messages' | 'source'
 /** One row of the unified Drive overview (`listOverview`), tagged with its origin. */
@@ -337,12 +343,16 @@ export function createDriveService(deps: DriveDeps) {
   const now = deps.now ?? (() => new Date())
   const lockTtl = deps.lockTtlMs ?? LOCK_TTL_MS
 
-  async function personName(userId: string): Promise<string> {
-    const p = (await access.shareTargets()).people.find((x) => x.id === userId)
-    return p ? p.name || p.email : 'Someone'
+  /**
+   * The company's people by id as `actor` sees them (privacy mode, access.privacy): a hidden person
+   * reads "Hidden person", a shown one by name, never by address; off: name, else email, as before.
+   */
+  async function shownNames(actor: Actor): Promise<Map<string, string>> {
+    const [targets, privacy] = await Promise.all([access.shareTargets(), access.privacy(ownerIdOf(actor))])
+    return new Map(targets.people.map((p) => [p.id, privacy.displayName(p)]))
   }
-  async function namedHolder(lock: Parameters<typeof holderOf>[0]) {
-    return { ...holderOf(lock), name: await personName(lock.userId) }
+  async function namedHolder(lock: Parameters<typeof holderOf>[0], actor: Actor) {
+    return { ...holderOf(lock), name: (await shownNames(actor)).get(lock.userId) ?? 'Someone' }
   }
 
   async function requireEditable(actor: Actor, id: string): Promise<DriveFile> {
@@ -432,7 +442,7 @@ export function createDriveService(deps: DriveDeps) {
         if (got.sessionId === sessionId) return
       }
       const now2 = await locks.get(fileId)
-      const holder = now2 ? await namedHolder(now2) : undefined
+      const holder = now2 ? await namedHolder(now2, actor) : undefined
       throw new DriveError(
         'locked',
         `${holder?.name ?? 'Someone'} took over editing; your changes were not saved.`,
@@ -440,7 +450,7 @@ export function createDriveService(deps: DriveDeps) {
       )
     }
     if (isLive(cur, at, lockTtl)) {
-      const holder = await namedHolder(cur)
+      const holder = await namedHolder(cur, actor)
       throw new DriveError(
         'locked',
         `${holder.name} is editing this file right now; try again when they are done.`,
@@ -1150,9 +1160,7 @@ export function createDriveService(deps: DriveDeps) {
       actor: Actor,
       items: readonly ItemView[],
     ): Promise<Record<string, ItemDescription>> {
-      const people = new Map(
-        (await access.shareTargets()).people.map((p) => [p.id, p.name || p.email]),
-      )
+      const people = await shownNames(actor)
       const ids = (type: ItemType) => [...new Set(items.filter((i) => i.type === type).map((i) => i.id))]
       const [folders, files] = await Promise.all([store.getFolders(ids('folder')), store.getFiles(ids('file'))])
       const loaded = new Map<string, Entry>([
@@ -1790,7 +1798,7 @@ export function createDriveService(deps: DriveDeps) {
       await requireFile(actor, id, 'view')
       const cur = await locks.get(id)
       return isLive(cur, now(), lockTtl)
-        ? { state: 'locked', holder: await namedHolder(cur) }
+        ? { state: 'locked', holder: await namedHolder(cur, actor) }
         : { state: 'free' }
     },
 
@@ -1809,7 +1817,7 @@ export function createDriveService(deps: DriveDeps) {
       )
       return got.sessionId === sessionId
         ? { state: 'held', since: got.acquiredAt }
-        : { state: 'locked', holder: await namedHolder(got) }
+        : { state: 'locked', holder: await namedHolder(got, actor) }
     },
 
     /** Keeps a held lock alive; `locked` means someone took over (or it went stale and was taken). */
@@ -1821,7 +1829,7 @@ export function createDriveService(deps: DriveDeps) {
         return { state: 'held', since: cur?.acquiredAt ?? at }
       }
       const cur = await locks.get(id)
-      return cur ? { state: 'locked', holder: await namedHolder(cur) } : { state: 'free' }
+      return cur ? { state: 'locked', holder: await namedHolder(cur, actor) } : { state: 'free' }
     },
 
     async releaseLock(actor: Actor, id: string, sessionId: string): Promise<void> {
@@ -1966,9 +1974,7 @@ export function createDriveService(deps: DriveDeps) {
      * groups in path order, newest archived first within one.
      */
     async archived(actor: Actor): Promise<ArchiveGroup[]> {
-      const people = new Map(
-        (await access.shareTargets()).people.map((p) => [p.id, p.name || p.email]),
-      )
+      const people = await shownNames(actor)
       const all = await store.listArchived()
       const rows: Array<{ type: ItemType; item: DriveFolder | DriveFile; v: ItemView }> = [
         ...all.folders.map((f) => ({ type: 'folder' as const, item: f, v: folderView(f) })),
@@ -2148,7 +2154,45 @@ export function createDriveService(deps: DriveDeps) {
       return access.listGrants(type, id)
     },
 
+    /**
+     * Every member and group, unmasked: for what Drive records (a comment's or note's author, a
+     * mention), never to show people — that is `shareTargetsFor`.
+     */
     shareTargets: () => access.shareTargets(),
+
+    /**
+     * Who `actor`'s Share dialog and pickers can name (privacy mode applied): with the mode on,
+     * hidden people are left out, nobody's address is given (email null) and a shown person without
+     * a name reads "Unnamed person". Off: every member as before.
+     */
+    async shareTargetsFor(actor: Actor): Promise<ShownShareTargets> {
+      const [targets, privacy] = await Promise.all([access.shareTargets(), access.privacy(ownerIdOf(actor))])
+      if (!privacy.on) return targets
+      return {
+        people: privacy.presentPeople(targets.people).map((p) => ({ ...p, name: privacy.displayName(p) })),
+        groups: targets.groups,
+      }
+    },
+
+    /** Privacy mode as `actor` sees it (the core's rule): for tools that show names a file records. */
+    privacyFor: (actor: Actor): Promise<ModulePrivacyView> => access.privacy(ownerIdOf(actor)),
+
+    /**
+     * The members privacy mode hides from `actor` (ids; none with the mode off): an office viewer
+     * shows their name on what the file itself records (a sheet comment's author) as "Hidden person".
+     */
+    async hiddenPeople(actor: Actor): Promise<string[]> {
+      const [targets, privacy] = await Promise.all([access.shareTargets(), access.privacy(ownerIdOf(actor))])
+      return privacy.on ? targets.people.filter((p) => privacy.isHidden(p.id)).map((p) => p.id) : []
+    },
+
+    /**
+     * Every member's name as `actor` sees it (revision authors, the people a share names): id →
+     * name; with privacy mode on a hidden person reads "Hidden person" and nobody reads as an address.
+     */
+    async peopleNames(actor: Actor): Promise<Record<string, string>> {
+      return Object.fromEntries(await shownNames(actor))
+    },
 
     storageBytes: () => store.storageBytes(),
   }

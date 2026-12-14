@@ -1,4 +1,5 @@
 import type { SessionRow, SheetLiveStore, SheetLiveTx } from './store'
+import type { ModulePrivacyView } from 'eigen-sdk/official'
 import { createHash } from 'node:crypto'
 import { createCalc } from 'eigen-sdk/official/office/xlsx/calc'
 import {
@@ -78,6 +79,12 @@ export type SheetLiveDeps = {
   /** Delivers `m` to every process's `receive` (this one's too). */
   publish: (m: LiveMessage) => Promise<void>
   nameOf: (actor: Actor) => Promise<string>
+  /**
+   * Privacy mode for one viewer (the core's rule, privacyOf(ctx).forViewer): what a tab, a join
+   * and the log show of people — a hidden member's presence left out, their name on an entry masked.
+   * The log keeps the names it records.
+   */
+  privacy: (viewerId: string | null) => Promise<ModulePrivacyView>
   now?: () => Date
   idleMs?: number
   timers?: LiveTimers
@@ -94,6 +101,14 @@ const authorOf = (actor: Actor, name: string): Author =>
   actor.kind === 'user' ? { kind: 'user', id: actor.userId, name } : { kind: 'agent', id: actor.id, name }
 const actorOf = (a: Author): Actor => (a.kind === 'user' ? { kind: 'user', userId: a.id } : { kind: 'agent', id: a.id })
 const userIdOf = (actor: Actor) => (actor.kind === 'user' ? actor.userId : actor.id)
+/** An entry as `privacy` shows it: a hidden member's name on it masked (the log keeps it). */
+const shownEntry = (privacy: ModulePrivacyView, e: LogEntry): LogEntry =>
+  privacy.on && privacy.isHidden(e.author.id)
+    ? { ...e, author: { ...e.author, name: privacy.displayName({ id: e.author.id, name: e.author.name }) } }
+    : e
+/** Who is in the file as `privacy` shows it: hidden members left out (a people list). */
+const shownPeers = (privacy: ModulePrivacyView, list: Peer[]): Peer[] =>
+  privacy.on ? list.filter((p) => !privacy.isHidden(p.userId)) : list
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
@@ -187,13 +202,14 @@ export function createSheetLive(deps: SheetLiveDeps) {
       return { s, entries }
     })
     if (wasReset) await deps.publish({ k: 'reset', f: fileId, reason: RESET_REASON })
+    const privacy = await deps.privacy(userIdOf(actor))
     return {
       baseSha256: out.s.baseSha256,
       baseSeq: out.s.baseSeq,
       head: out.s.headSeq,
-      entries: out.entries,
+      entries: out.entries.map((e) => shownEntry(privacy, e)),
       canEdit: info.canEdit,
-      peers: await activePeers(fileId),
+      peers: shownPeers(privacy, await activePeers(fileId)),
     }
   }
 
@@ -201,7 +217,8 @@ export function createSheetLive(deps: SheetLiveDeps) {
     await requireXlsx(actor, fileId)
     const s = await deps.store.session(fileId)
     if (s && seq < s.epochSeq) throw new DriveError('conflict', RESET_REASON)
-    return deps.store.entriesAfter(fileId, seq, MAX_TAIL)
+    const privacy = await deps.privacy(userIdOf(actor))
+    return (await deps.store.entriesAfter(fileId, seq, MAX_TAIL)).map((e) => shownEntry(privacy, e))
   }
 
   async function submit(actor: Actor, fileId: string, req: SubmitRequest): Promise<SubmitResponse> {
@@ -495,8 +512,18 @@ export function createSheetLive(deps: SheetLiveDeps) {
    * among the peers. View access is enough (view-only people watch). The
    * returned function ends it; the last person leaving saves the file.
    */
-  async function connect(actor: Actor, fileId: string, clientId: string, after: number, send: Subscriber['send']): Promise<() => Promise<void>> {
+  async function connect(actor: Actor, fileId: string, clientId: string, after: number, sendRaw: Subscriber['send']): Promise<() => Promise<void>> {
     const info = await requireXlsx(actor, fileId)
+    // Privacy mode as it stands when the tab connects (a tab that reconnects reads it again).
+    const privacy = await deps.privacy(userIdOf(actor))
+    const send: Subscriber['send'] = (e) =>
+      sendRaw(
+        e.event === 'peers'
+          ? { event: 'peers', data: shownPeers(privacy, e.data) }
+          : e.event === 'entry'
+            ? { event: 'entry', data: shownEntry(privacy, e.data) }
+            : e,
+      )
     const s = await deps.store.session(fileId)
     if (s && after < s.epochSeq) {
       send({ event: 'reset', data: { reason: RESET_REASON } })

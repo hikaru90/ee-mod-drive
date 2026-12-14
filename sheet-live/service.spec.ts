@@ -26,7 +26,7 @@ const bob: Actor = { kind: 'user', userId: 'bob' }
 const carol: Actor = { kind: 'user', userId: 'carol' }
 const dave: Actor = { kind: 'user', userId: 'dave' }
 
-async function setup() {
+async function setup(opts: { privacy?: { on: boolean; shown?: string[] } } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'sheet-live-spec-'))
   dirs.push(dir)
   let clock = new Date('2026-11-25T10:00:00.000Z').getTime()
@@ -67,6 +67,7 @@ async function setup() {
       carol: { role: 'member' },
       dave: { role: 'member' },
     },
+    privacy: opts.privacy,
   })
   const drive = createDriveService({
     store: memoryDriveStore(),
@@ -85,6 +86,7 @@ async function setup() {
       live.receive(m)
     },
     nameOf: async (a) => (a.kind === 'user' ? a.userId : a.id),
+    privacy: (viewer) => access.privacy(viewer),
     now,
     idleMs: 2_000,
     timers,
@@ -102,6 +104,57 @@ async function setup() {
 }
 
 const flushMicro = () => new Promise((r) => setTimeout(r, 15))
+
+describe('createSheetLive: privacy mode', () => {
+  const setCell = (opId: string, value: string) => ({
+    opId,
+    body: { kind: 'change' as const, ops: [{ op: 'set_cells' as const, sheet: 'Budget', cells: [{ ref: 'A1', value }] }], acceptLosses: false },
+  })
+
+  it('on: a hidden member is left out of who is in the file and their entries read "Hidden person" — on join, the log and the stream; their own tab sees them', async () => {
+    // Shown: alice and carol. Hidden from others: bob and dave.
+    const { live, fileId, store } = await setup({ privacy: { on: true, shown: ['alice', 'carol'] } })
+    const carolEvents: StreamEvent[] = []
+    const bobEvents: StreamEvent[] = []
+    await live.connect(carol, fileId, 'tab-carol', 0, (e) => carolEvents.push(e))
+    await live.connect(bob, fileId, 'tab-bob', 0, (e) => bobEvents.push(e))
+    await live.join(bob, fileId)
+    expect(await live.submit(bob, fileId, { clientId: 'tab-bob', baseSeq: 0, changes: [setCell('b1', 'from bob')] })).toMatchObject({ state: 'ok' })
+    await flushMicro()
+
+    const peerIds = (events: StreamEvent[]) => {
+      const last = events.filter((e) => e.event === 'peers').at(-1)
+      return last?.event === 'peers' ? last.data.map((p) => p.userId).sort() : []
+    }
+    expect(peerIds(carolEvents)).toEqual(['carol'])
+    expect(peerIds(bobEvents)).toEqual(['bob', 'carol'])
+    const carolEntry = carolEvents.find((e) => e.event === 'entry')
+    expect(carolEntry?.event === 'entry' && carolEntry.data.author).toEqual({ kind: 'user', id: 'bob', name: 'Hidden person' })
+    const bobEntry = bobEvents.find((e) => e.event === 'entry')
+    expect(bobEntry?.event === 'entry' && bobEntry.data.author.name).toBe('bob')
+
+    const joined = await live.join(alice, fileId)
+    expect(joined.peers.map((p) => p.userId).sort()).toEqual(['carol'])
+    expect(joined.entries.map((e) => e.author.name)).toEqual(['Hidden person'])
+    expect((await live.entriesAfter(carol, fileId, 0)).map((e) => e.author.name)).toEqual(['Hidden person'])
+    // The log keeps the name it recorded.
+    expect((await store.entriesAfter(fileId, 0, 10)).map((e) => e.author.name)).toEqual(['bob'])
+  })
+
+  it('off: everyone is in the list and every entry keeps its author’s name', async () => {
+    const { live, fileId } = await setup({ privacy: { on: false } })
+    const events: StreamEvent[] = []
+    await live.connect(carol, fileId, 'tab-carol', 0, (e) => events.push(e))
+    await live.connect(bob, fileId, 'tab-bob', 0, () => {})
+    await live.join(bob, fileId)
+    expect(await live.submit(bob, fileId, { clientId: 'tab-bob', baseSeq: 0, changes: [setCell('b1', 'from bob')] })).toMatchObject({ state: 'ok' })
+    await flushMicro()
+    const last = events.filter((e) => e.event === 'peers').at(-1)
+    expect(last?.event === 'peers' && last.data.map((p) => p.userId).sort()).toEqual(['bob', 'carol'])
+    const joined = await live.join(alice, fileId)
+    expect(joined.entries.map((e) => e.author.name)).toEqual(['bob'])
+  })
+})
 
 describe('createSheetLive service', () => {
   it('rebases concurrent submits, supports idempotent resend, and handles undo/redo safely', async () => {

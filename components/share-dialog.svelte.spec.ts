@@ -25,7 +25,7 @@ const owner: GrantEntry = { subject: { kind: 'user', userId: 'u1' }, level: 'man
 describe('share dialog: Copy link', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    api.grants.mockResolvedValue({ grants: [owner] })
+    api.grants.mockResolvedValue({ grants: [owner], names: {} })
     api.shareTargets.mockResolvedValue({ people: [], groups: [] })
   })
   afterEach(() => vi.restoreAllMocks())
@@ -59,7 +59,7 @@ describe('share dialog: Copy link', () => {
 describe('share dialog: picking is adding', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    api.grants.mockResolvedValue({ grants: [owner] })
+    api.grants.mockResolvedValue({ grants: [owner], names: {} })
     api.shareTargets.mockResolvedValue({
       people: [
         { id: 'u1', name: 'Ada Owner', email: 'ada@example.com' },
@@ -164,5 +164,31 @@ describe('share dialog: picking is adding', () => {
     await expect
       .element(page.getByRole('button', { name: 'Share with Ada Owner (ada@example.com)' }))
       .toBeVisible()
+  })
+})
+
+describe('share dialog: privacy mode', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    api.setGrants.mockResolvedValue({ grants: [] })
+  })
+
+  it('names people without an address when the server withholds it, and a hidden grant holder as the grants name them', async () => {
+    const hidden: GrantEntry = { subject: { kind: 'user', userId: 'u9' }, level: 'view' }
+    api.grants.mockResolvedValue({ grants: [owner, hidden], names: { u1: 'Ada Owner', u9: 'Hidden person' } })
+    // Privacy mode on: the hidden person is not in the picker, and nobody's email is given.
+    api.shareTargets.mockResolvedValue({
+      people: [
+        { id: 'u1', name: 'Ada Owner', email: null },
+        { id: 'u2', name: 'Bea Member', email: null },
+      ],
+      groups: [],
+    })
+    render(ShareDialog, { props: { item, onclose: vi.fn() } })
+    await expect.element(page.getByTestId('drive-share-row').nth(0)).toHaveTextContent('Ada Owner')
+    await expect.element(page.getByTestId('drive-share-row').nth(1)).toHaveTextContent('Hidden person')
+    await expect.element(page.getByRole('button', { name: 'Share with Bea Member' })).toBeVisible()
+    expect(document.body.textContent).not.toContain('null')
+    expect(document.body.textContent).not.toContain('@')
   })
 })

@@ -31,6 +31,8 @@
   let open = $state(true)
   let grants = $state<GrantEntry[]>([])
   let targets = $state<ShareTargets>({ people: [], groups: [] })
+  /** The people the item's grants name, as the server shows them to this viewer. */
+  let grantNames = $state<Record<string, string>>({})
   /** What is typed in the search; picking a match clears it (so anything left here is not picked yet). */
   let query = $state('')
   /** The access level people get when picked; each row can change its own afterwards. */
@@ -51,7 +53,9 @@
         name: targets.groups.find((g) => g.id === s.groupId)?.name ?? m.drive_share_unknown_group(),
       })
     const p = targets.people.find((x) => x.id === s.userId)
-    return p ? `${p.name || p.email} (${p.email})` : m.drive_share_unknown_person()
+    if (p) return p.email ? `${p.name || p.email} (${p.email})` : p.name
+    // Someone the picker leaves out (privacy mode: a hidden person) still reads as the grants name them.
+    return grantNames[s.userId] ?? m.drive_share_unknown_person()
   }
   const taken = $derived(new Set(grants.map((g) => keyOf(g.subject))))
   /** Everyone not in the share yet, narrowed by the search (name, email or group name). */
@@ -70,6 +74,7 @@
     try {
       const [g, t] = await Promise.all([driveApi.grants(item), driveApi.shareTargets()])
       grants = g.grants.map((x) => ({ subject: x.subject, level: x.level }))
+      grantNames = g.names
       targets = t
     } catch (err) {
       error = driveShownError(err)

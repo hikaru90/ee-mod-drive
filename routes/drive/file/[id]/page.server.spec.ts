@@ -69,7 +69,8 @@ describe('/drive/file/[id] text previews', () => {
         'file:source-code': { ownerName: 'GitHub', shared: false, readOnlyFrom: 'GitHub' },
       })),
       listRevisions: vi.fn(async () => []),
-      shareTargets: vi.fn(async () => ({ people: [], groups: [] })),
+      peopleNames: vi.fn(async () => ({})),
+      hiddenPeople: vi.fn(async () => []),
     }
   })
 
@@ -116,13 +117,14 @@ describe('/drive/file/[id] text previews', () => {
   })
 
   it('lists an image’s revisions with their authors once an upload replaced it (the old version stays restorable)', async () => {
-    const d = holder.drive as { listRevisions: ReturnType<typeof vi.fn>; shareTargets: ReturnType<typeof vi.fn> }
+    const d = holder.drive as { listRevisions: ReturnType<typeof vi.fn>; peopleNames: ReturnType<typeof vi.fn> }
     const revs = [
       { id: 'r2', fileId: 'source-code', sha256: 'b', size: 2048, authorId: 'alice', createdAt: new Date('2026-11-21T10:00:00Z') },
       { id: 'r1', fileId: 'source-code', sha256: 'a', size: 1024, authorId: 'bob', createdAt: new Date('2026-11-20T10:00:00Z') },
     ]
     d.listRevisions.mockResolvedValue(revs)
-    d.shareTargets.mockResolvedValue({ people: [{ id: 'alice', name: 'Alice', email: 'a@x' }, { id: 'bob', name: '', email: 'bob@x' }], groups: [] })
+    // The names as the service shows them to this viewer (privacy mode is applied there: service.spec.ts).
+    d.peopleNames.mockResolvedValue({ alice: 'Alice', bob: 'bob@x' })
     const result = (await load(makeEvent('replaced-image'))) as {
       revisions: unknown[]
       authors: Record<string, string>
@@ -130,6 +132,7 @@ describe('/drive/file/[id] text previews', () => {
     }
     expect(result.revisions).toEqual(revs)
     expect(result.authors).toEqual({ alice: 'Alice', bob: 'bob@x' })
+    expect(d.peopleNames).toHaveBeenCalledWith(expect.objectContaining({ kind: 'user' }))
     expect(result.editable).toBe(false)
   })
 })
@@ -151,7 +154,8 @@ describe('/drive/file/[id] returnTo from ?from=', () => {
         'file:source-code': { ownerName: 'Messages', shared: null, readOnlyFrom: null },
       })),
       listRevisions: vi.fn(async () => []),
-      shareTargets: vi.fn(async () => ({ people: [], groups: [] })),
+      peopleNames: vi.fn(async () => ({})),
+      hiddenPeople: vi.fn(async () => []),
     }
   })
 

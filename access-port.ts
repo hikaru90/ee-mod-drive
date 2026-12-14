@@ -1,4 +1,4 @@
-import { accessOf, accessResourcesOf, accessSubjectKey, directoryOf, type ModuleAccess, type ModuleAccessResources } from 'eigen-sdk/official'
+import { accessOf, accessResourcesOf, accessSubjectKey, directoryOf, privacyOf, type ModuleAccess, type ModuleAccessResources, type ModulePrivacyView } from 'eigen-sdk/official'
 import { driveContext } from './context'
 
 /**
@@ -52,8 +52,16 @@ export type DriveAccessPort = {
    * agent override either (see service.ts rightsEach).
    */
   participantOnlyFolders(folderIds: readonly string[]): Promise<Set<string>>
-  /** Who a Share dialog can name: company members and groups. */
+  /**
+   * Every company member and group, unmasked: what access checks, mentions and the names Drive
+   * writes into a file read. What people see goes through `privacy` (service.shareTargetsFor).
+   */
   shareTargets(): Promise<ShareTargets>
+  /**
+   * Privacy mode for one viewer (the core's rule, privacyOf(ctx).forViewer): applied wherever Drive
+   * shows people to people — share targets, owner, author and editor names, live presence.
+   */
+  privacy(viewerId: string | null): Promise<ModulePrivacyView>
   /** Drop every grant on a resource about to be deleted forever (call while it still exists). */
   dropResource(actorId: string, resourceType: 'folder' | 'file', resourceId: string, folderChain: readonly string[]): Promise<void>
   /**
@@ -90,6 +98,7 @@ export type ContractDeps = {
     Pick<ModuleAccessResources, 'effectiveLevels' | 'grantedResources' | 'participantOnlyFolders'>
   store: { grantsOn(targets: ReadonlyArray<{ resourceType: ResourceType; resourceId: string }>): Promise<Grant[]> } & Pick<ModuleAccessResources, 'replaceGrants'>
   shareTargets: () => Promise<ShareTargets>
+  privacy: (viewerId: string | null) => Promise<ModulePrivacyView>
   /** Where systemGrants are recorded (the contract's own audit: kernel_events). */
   audit: ModuleAccessResources['audit']
 }
@@ -123,6 +132,7 @@ export function contractDriveAccess(deps: ContractDeps): DriveAccessPort {
     },
     participantOnlyFolders: (ids) => deps.access.participantOnlyFolders(ids),
     shareTargets: deps.shareTargets,
+    privacy: deps.privacy,
     async dropResource(actorId, type, id, folderChain) {
       if ((await direct(type, id)).length === 0) return
       await deps.access.setGrants(actorId, type, id, [], { ancestors: folderChain })
@@ -183,5 +193,6 @@ export async function liveDriveAccess(): Promise<DriveAccessPort> {
       const [members, groups] = await Promise.all([directory.members(), directory.groups()])
       return { people: members.map((m) => ({ id: m.id, name: m.name, email: m.email })), groups: groups.map((g) => ({ id: g.id, name: g.name })) }
     },
+    privacy: (viewerId) => privacyOf(ctx).forViewer(viewerId),
   })
 }

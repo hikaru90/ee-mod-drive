@@ -61,6 +61,7 @@ describe('/api/drive/files/[id]/sheet-live/* routes', () => {
       store,
       publish: async (m) => live.receive(m),
       nameOf: async (a) => (a.kind === 'user' ? a.userId : a.id),
+      privacy: (viewer) => access.privacy(viewer),
     })
     state.live = live
     const folder = await drive.createFolder({ kind: 'user', userId: 'alice' }, null, 'Workbooks')

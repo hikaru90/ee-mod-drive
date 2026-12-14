@@ -25,6 +25,7 @@
     activeRef,
     editable,
     author,
+    hidden,
     members,
     threads,
     notes,
@@ -43,6 +44,8 @@
     activeRef: string
     editable: boolean
     author: { id: string; name: string } | null
+    /** Members privacy mode hides from the viewer: a comment of theirs reads "Hidden person". */
+    hidden: readonly string[]
     members: Member[]
     threads: Thread[]
     notes: Note[]
@@ -161,6 +164,13 @@
     return Number.isNaN(d.getTime())
       ? iso
       : d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+  }
+
+  const hiddenIds = $derived(new Set(hidden))
+  /** The name the file records, unless privacy mode hides its member from the viewer. */
+  function authorLabel(c: { author: string; authorId: string | null }): string {
+    if (c.authorId !== null && hiddenIds.has(c.authorId)) return m.drive_hidden_person()
+    return c.author || 'Unknown'
   }
 
   function isOwnComment(authorId: string | null): boolean {
@@ -380,7 +390,7 @@
               data-comment-id={c.id}
             >
               <div class="flex items-baseline gap-1.5 text-xs">
-                <span class="font-medium">{c.author || 'Unknown'}</span>
+                <span class="font-medium" data-testid="xlsx-comment-author">{authorLabel(c)}</span>
                 <span class="text-xs text-muted-foreground">{formatAt(c.at)}</span>
                 {#if canWrite && (idx === 0 || isOwnComment(c.authorId))}
                   <div class="ml-auto flex gap-0.5">

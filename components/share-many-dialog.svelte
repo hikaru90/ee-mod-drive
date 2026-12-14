@@ -47,7 +47,8 @@
         name: targets.groups.find((g) => g.id === s.groupId)?.name ?? s.groupId,
       })
     const p = targets.people.find((x) => x.id === s.userId)
-    return p ? `${p.name || p.email} (${p.email})` : s.userId
+    if (!p) return s.userId
+    return p.email ? `${p.name || p.email} (${p.email})` : p.name
   }
   const taken = $derived(new Set(grants.map((g) => keyOf(g.subject))))
   const candidates = $derived(

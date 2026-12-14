@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { actsAsMember } from 'eigen-sdk/official'
-import type { ToolContext, ToolDescriptor } from 'eigen-sdk/official'
+import type { ModulePrivacyView, ToolContext, ToolDescriptor } from 'eigen-sdk/official'
 import type { Member } from 'eigen-sdk/official/office/xlsx/threads'
 import { DRIVE_MODULE_ID } from './manifest'
 import { DriveError, type DriveService } from './service'
+import { actorOf } from './tools'
 import {
   cellRef,
   DRIVE_ROLES,
@@ -124,6 +125,45 @@ async function resolveMentions(drive: DriveService, ids: string[] | undefined): 
   return out
 }
 
+type ListedComment = {
+  author: string
+  author_id: string | null
+  text: string
+  mentions: Array<{ name: string; member_id: string | null; start: number; length: number }>
+}
+
+/**
+ * Threaded comments as privacy mode shows them to the caller: a hidden member's name, where the
+ * workbook records it (a comment's author, a mention's name and its "@Name" in the text), reads
+ * as `privacy.displayName` gives it ("Hidden person"; the spans move with the text). The workbook
+ * itself keeps what it records. Off: the comments as they are.
+ */
+export function maskComments<T extends ListedComment>(comments: readonly T[], privacy: ModulePrivacyView): T[] {
+  if (!privacy.on) return [...comments]
+  return comments.map((c) => {
+    const author = c.author_id !== null && privacy.isHidden(c.author_id) ? privacy.displayName({ id: c.author_id, name: c.author }) : c.author
+    const order = c.mentions.map((m, i) => ({ m, i })).sort((a, b) => a.m.start - b.m.start)
+    const mentions = [...c.mentions]
+    let text = ''
+    let from = 0
+    let shift = 0
+    for (const { m, i } of order) {
+      if (m.member_id === null || !privacy.isHidden(m.member_id) || m.start < from) {
+        mentions[i] = { ...m, start: m.start + shift }
+        continue
+      }
+      const name = privacy.displayName({ id: m.member_id, name: m.name })
+      const was = c.text.slice(m.start, m.start + m.length)
+      const now = was.startsWith('@') ? `@${name}` : name
+      text += c.text.slice(from, m.start) + now
+      mentions[i] = { ...m, name, start: m.start + shift, length: now.length }
+      shift += now.length - m.length
+      from = m.start + m.length
+    }
+    return { ...c, author, text: text + c.text.slice(from), mentions }
+  })
+}
+
 export function createDriveSheetCommentTools({ service, sheetLive }: DriveSheetToolDeps): ToolDescriptor[] {
   return [
     {
@@ -137,7 +177,9 @@ export function createDriveSheetCommentTools({ service, sheetLive }: DriveSheetT
       handler: async (ctx, input) => {
         const i = listInput.parse(input)
         const lib = await xlsx()
-        const { file, editor } = await openBook(await service(), ctx, i.file_id, lib, sheetLive)
+        const drive = await service()
+        const { file, editor } = await openBook(drive, ctx, i.file_id, lib, sheetLive)
+        const privacy = await drive.privacyFor(actorOf(ctx))
         return guarded(lib, () => {
           const sheet =
             i.sheet ??
@@ -149,7 +191,7 @@ export function createDriveSheetCommentTools({ service, sheetLive }: DriveSheetT
             file: { id: file.id, name: file.name },
             sheet: data.info.name,
             notes: ann.notes,
-            comments: ann.comments,
+            comments: ann.comments.map((t) => ({ ...t, comments: maskComments(t.comments, privacy) })),
           }
         })
       },

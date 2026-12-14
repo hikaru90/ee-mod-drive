@@ -516,6 +516,7 @@
                   heartbeatMs: data.heartbeatMs,
                   folderId: data.file.parentId,
                   author: data.viewer ?? undefined,
+                  hidden: data.hidden,
                   onsaved: (f) => (saved = f),
                 }}
               />
