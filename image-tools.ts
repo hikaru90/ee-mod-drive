@@ -24,6 +24,7 @@ const viewInput = z
   .object({
     file_id: z.string().min(1),
     question: z.string().max(2000).optional(),
+    revision_id: z.string().min(1).optional(),
   })
   .strict()
 
@@ -44,13 +45,16 @@ export function createDriveImageTools(deps: DriveImageToolDeps): ToolDescriptor[
       name: 'drive.view_image',
       module: DRIVE_MODULE_ID,
       summary:
-        'Look at an image (PNG, JPEG, WebP) or a PDF in Drive by file_id: its text and a description of what it shows, from a vision model (question: what to look for or answer). Use it for pictures, screenshots, designs and scans that drive.read cannot read as text. At most 10 MB.',
+        'Look at an image (PNG, JPEG, WebP) or a PDF in Drive by file_id: its text and a description of what it shows, from a vision model (question: what to look for or answer). Use it for pictures, screenshots, designs and scans that drive.read cannot read as text. revision_id (from drive.list_revisions): look at that earlier version instead, e.g. to compare two versions of a design. At most 10 MB.',
       auditClass: 'read',
       inputSchema: viewInput,
       permission: { roles: DRIVE_ROLES },
       handler: async (ctx, input) => {
         const i = viewInput.parse(input)
-        const { file, bytes } = await (await deps.service()).readFile(actorOf(ctx), i.file_id)
+        const drive = await deps.service()
+        const { file, bytes } = i.revision_id
+          ? await drive.readRevisionBytes(actorOf(ctx), i.file_id, i.revision_id)
+          : await drive.readFile(actorOf(ctx), i.file_id)
         if (bytes.length > DRIVE_VIEW_MAX_BYTES) {
           throw toolError('invalid_input', `“${file.name}” is ${(bytes.length / 1024 / 1024).toFixed(1)} MB; an image or PDF can be looked at up to 10 MB.`)
         }
@@ -68,7 +72,13 @@ export function createDriveImageTools(deps: DriveImageToolDeps): ToolDescriptor[
             attachment,
             ...(i.question ? { question: i.question } : {}),
           })
-          return { file_id: file.id, name: file.name, kind: mime ? 'image' : 'pdf', text: seen.text }
+          return {
+            file_id: file.id,
+            name: file.name,
+            kind: mime ? 'image' : 'pdf',
+            ...(i.revision_id ? { revision_id: i.revision_id } : {}),
+            text: seen.text,
+          }
         } catch (err) {
           if (isVisionReadError(err)) throw toolError('invalid_input', err.message)
           if (isLlmNotConfigured(err)) throw toolError('not_configured', (err as Error).message)

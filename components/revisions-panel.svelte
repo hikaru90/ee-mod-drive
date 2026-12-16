@@ -16,6 +16,9 @@
    * (drive.set_keep_revisions); a text revision's Changes show the line diff
    * to the one before (drive.diff_revisions), and the AI summarises it on
    * request (drive.summarize_revision_diff).
+   * Images and PDFs (`compare`): tick two versions → Compare shows them side
+   * by side (images also as a slider overlay); the bytes are the revision
+   * reads (content?revision=&inline=1; drive.view_image revision_id).
    */
   let {
     fileId,
@@ -24,6 +27,7 @@
     authors,
     canRestore,
     onrestore,
+    compare = null,
   }: {
     fileId: string
     kind: 'markdown' | 'csv' | 'office'
@@ -31,7 +35,35 @@
     authors: Record<string, string>
     canRestore: boolean
     onrestore: (revisionId: string) => Promise<void>
+    /** Images and PDFs: two versions can be compared side by side. */
+    compare?: 'image' | 'pdf' | null
   } = $props()
+
+  /** The ticked versions to compare (at most two, in ticking order). */
+  let picked = $state<string[]>([])
+  let compareOpen = $state(false)
+  let compareMode = $state<'side' | 'slider'>('side')
+  let sliderAt = $state(50)
+  /** The two picked versions, older first. */
+  const pair = $derived(
+    revisions
+      .map((rev, index) => ({ rev, index }))
+      .filter((r) => picked.includes(r.rev.id))
+      .reverse(),
+  )
+
+  function togglePick(id: string, on: boolean) {
+    picked = on ? [...picked.filter((p) => p !== id), id].slice(-2) : picked.filter((p) => p !== id)
+  }
+
+  function openCompare() {
+    compareMode = 'side'
+    sliderAt = 50
+    compareOpen = true
+  }
+
+  const inlineUrl = (rev: Revision) =>
+    `/api/drive/files/${fileId}/content?revision=${encodeURIComponent(rev.id)}&inline=1`
 
   let error = $state<ShownError | null>(null)
   let busy = $state<string | null>(null)
@@ -167,6 +199,16 @@
                 })}</span
               >{/if}
           </span>
+          {#if compare}
+            <input
+              type="checkbox"
+              class="size-4"
+              checked={picked.includes(rev.id)}
+              aria-label={m.drive_revisions_compare_pick({ when: fmt(rev.createdAt) })}
+              onchange={(e) => togglePick(rev.id, e.currentTarget.checked)}
+              data-testid="drive-revision-pick"
+            />
+          {/if}
           {#if kind === 'office'}
             <Button
               size="sm"
@@ -203,8 +245,97 @@
         </li>
       {/each}
     </ul>
+    {#if compare && revisions.length > 1}
+      <div class="flex items-center gap-2 text-xs text-muted-foreground">
+        <span class="flex-1">{m.drive_revisions_compare_hint()}</span>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={pair.length !== 2}
+          onclick={openCompare}
+          data-testid="drive-revision-compare">{m.drive_revisions_compare()}</Button
+        >
+      </div>
+    {/if}
   {/if}
 </section>
+
+<Dialog.Root bind:open={compareOpen}>
+  <Dialog.Content class="max-h-[90vh] max-w-6xl overflow-y-auto" data-testid="drive-revision-compare-dialog">
+    {#if pair.length === 2}
+      {@const [older, newer] = pair as [typeof pair[number], typeof pair[number]]}
+      <Dialog.Header>
+        <Dialog.Title>{m.drive_revisions_compare_title()}</Dialog.Title>
+      </Dialog.Header>
+      {#if compare === 'image'}
+        <div class="flex gap-2" role="group">
+          <Button
+            size="sm"
+            variant={compareMode === 'side' ? 'default' : 'outline'}
+            onclick={() => (compareMode = 'side')}
+            data-testid="drive-compare-side">{m.drive_revisions_compare_side()}</Button
+          >
+          <Button
+            size="sm"
+            variant={compareMode === 'slider' ? 'default' : 'outline'}
+            onclick={() => (compareMode = 'slider')}
+            data-testid="drive-compare-slider">{m.drive_revisions_compare_slider()}</Button
+          >
+        </div>
+      {/if}
+      {#if compare === 'image' && compareMode === 'slider'}
+        <div class="flex flex-col gap-2" data-testid="drive-compare-overlay">
+          <div class="flex justify-between text-xs text-muted-foreground">
+            <span>{author(older.rev.authorId)} · {fmt(older.rev.createdAt)}</span>
+            <span>{author(newer.rev.authorId)} · {fmt(newer.rev.createdAt)}</span>
+          </div>
+          <div class="relative overflow-hidden rounded-lg border bg-muted/30">
+            <img src={inlineUrl(newer.rev)} alt={m.drive_revisions_compare_newer()} class="block w-full" />
+            <img
+              src={inlineUrl(older.rev)}
+              alt={m.drive_revisions_compare_older()}
+              class="absolute inset-0 block h-full w-full object-contain"
+              style:clip-path={`inset(0 ${100 - sliderAt}% 0 0)`}
+            />
+            <div class="pointer-events-none absolute inset-y-0 w-px bg-foreground/60" style:left={`${sliderAt}%`}></div>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            bind:value={sliderAt}
+            aria-label={m.drive_revisions_compare_slider()}
+            data-testid="drive-compare-range"
+          />
+        </div>
+      {:else}
+        <div class="grid gap-3 md:grid-cols-2" data-testid="drive-compare-side-by-side">
+          {#each [older, newer] as side (side.rev.id)}
+            <figure class="flex min-w-0 flex-col gap-1">
+              <figcaption class="text-xs text-muted-foreground">
+                {side.index === 0 ? m.drive_revisions_current_version() : m.drive_revisions_earlier_version()}
+                · {author(side.rev.authorId)} · {fmt(side.rev.createdAt)}
+              </figcaption>
+              {#if compare === 'image'}
+                <img
+                  src={inlineUrl(side.rev)}
+                  alt={fmt(side.rev.createdAt)}
+                  class="block max-h-[70vh] w-full rounded-lg border bg-muted/30 object-contain"
+                />
+              {:else}
+                <iframe
+                  src={inlineUrl(side.rev)}
+                  title={fmt(side.rev.createdAt)}
+                  class="h-[70vh] w-full rounded-lg border"
+                ></iframe>
+              {/if}
+            </figure>
+          {/each}
+        </div>
+      {/if}
+    {/if}
+  </Dialog.Content>
+</Dialog.Root>
 
 <Dialog.Root bind:open>
   <Dialog.Content

@@ -26,7 +26,10 @@ import {
  * nothing is overwritten). Saved as a revision.
  *
  * ?revision=<id>: that earlier version's bytes, as a download named
- * "<name> (version 2026-11-20 14-05).<ext>".
+ * "<name> (version 2026-11-20 14-05).<ext>". With &inline=1 an image's or
+ * PDF's earlier version is shown inline instead (comparing two versions side
+ * by side in the revisions panel); SVG then keeps its own type for <img>,
+ * still under the sandboxing CSP, so it never runs as a document.
  *
  * The file's bytes: inline for the preview (images, PDF in the browser's
  * viewer), as an attachment with ?download=1. Markdown/HTML/SVG are never
@@ -52,10 +55,16 @@ export const GET: RequestHandler = async (event) => {
           .readRevisionBytes(actor, event.params.id, revisionId)
           .then((r) => ({ ...r, versionName: versionFileName(r.file.name, r.revision.createdAt) }))
       : { ...(await drive.readFile(actor, event.params.id)), versionName: null }
-    const download = versionName !== null || event.url.searchParams.get('download') === '1'
     const kind = previewKind(file.name, file.mime)
+    const revisionInline =
+      versionName !== null &&
+      event.url.searchParams.get('inline') === '1' &&
+      (kind === 'image' || kind === 'pdf')
+    const download =
+      !revisionInline && (versionName !== null || event.url.searchParams.get('download') === '1')
     const inline =
-      !download && (kind === 'image' || kind === 'pdf') && file.mime !== 'image/svg+xml'
+      revisionInline ||
+      (!download && (kind === 'image' || kind === 'pdf') && file.mime !== 'image/svg+xml')
     const type = inline ? file.mime : download ? file.mime : 'text/plain; charset=utf-8'
     const name = encodeURIComponent(versionName ?? file.name)
     return new Response(bytes.slice().buffer as ArrayBuffer, {

@@ -19,6 +19,7 @@
   import CsvEditor from './csv-editor.svelte'
   import MarkdownEditor from './markdown-editor.svelte'
   import RevisionsPanel from './revisions-panel.svelte'
+  import { countText } from '../client/word-count'
 
   /**
    * In-place editing of a Markdown/CSV file (D2, W-6). Opening a file is
@@ -82,7 +83,9 @@
     baseline?: () => string | null
   } | null>(null)
   /** The last text the editor reported (or was loaded with). */
-  let lastSeen = untrack(() => content)
+  let lastSeen = $state(untrack(() => content))
+  /** Words and characters of what is on screen (Markdown only), live while typing. */
+  const counted = $derived(countText(lastSeen))
   /** The text as last loaded from / saved to the server (what a read view shows). */
   let base = untrack(() => content)
   /** Keystrokes made while the page is still asking who edits (opening) or while the lock is being taken. */
@@ -537,6 +540,18 @@
         <CsvEditor bind:this={editor} {content} editable={true} {onchange} />
       {/if}
     </div>
+    {#if kind === 'markdown'}
+      <p
+        class="self-end text-xs text-muted-foreground tabular-nums"
+        title={counted.characters === 1
+          ? m.drive_doc_characters_one()
+          : m.drive_doc_characters_many({ count: counted.characters })}
+        aria-live="off"
+        data-testid="drive-word-count"
+      >
+        {counted.words === 1 ? m.drive_doc_words_one() : m.drive_doc_words_many({ count: counted.words })}
+      </p>
+    {/if}
   </div>
   <aside
     id="drive-file-side"

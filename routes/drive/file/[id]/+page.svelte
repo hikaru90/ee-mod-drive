@@ -567,6 +567,7 @@
             <RevisionsPanel
               fileId={data.file.id}
               kind="office"
+              compare={data.kind === 'image' || data.kind === 'pdf' ? data.kind : null}
               {revisions}
               authors={data.authors}
               canRestore={data.canEdit && !data.file.archivedAt}

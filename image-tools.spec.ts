@@ -61,6 +61,20 @@ describe('drive.view_image', () => {
     await expect(tool.handler(coworker('cw'), { file_id: txt.id })).rejects.toMatchObject({ code: 'invalid_input' })
   })
 
+  it('looks at an earlier revision with revision_id', async () => {
+    const { drive, tool, lookAt } = await setup()
+    const me = { kind: 'user' as const, userId: 'cw' }
+    const file = await drive.upload(me, null, { name: 'logo.png', bytes: PNG, mime: 'image/png' }, 'fail')
+    const v2 = new Uint8Array([...PNG, 0])
+    await drive.upload(me, null, { name: 'logo.png', bytes: v2, mime: 'image/png' }, 'replace')
+    const [, first] = await drive.listRevisions(me, file.id)
+    const out = await tool.handler(coworker('cw'), { file_id: file.id, revision_id: first!.id })
+    expect(out).toMatchObject({ file_id: file.id, kind: 'image', revision_id: first!.id })
+    expect(lookAt).toHaveBeenLastCalledWith(
+      expect.objectContaining({ attachment: { type: 'image', mime: 'image/png', base64: Buffer.from(PNG).toString('base64') } }),
+    )
+  })
+
   it('says when no AI provider can look', async () => {
     const { drive, tool } = await setup(vi.fn(async () => Promise.reject(llmNotConfiguredError('No AI provider.'))))
     const file = await drive.upload({ kind: 'user', userId: 'cw' }, null, { name: 'x.png', bytes: PNG, mime: 'image/png' }, 'fail')

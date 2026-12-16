@@ -32,6 +32,45 @@ describe('GET /api/drive/files/[id]/content', () => {
     expect(response.headers.get('content-disposition')).toBe("attachment; filename*=UTF-8''pixel.png")
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes)
   })
+
+  const revisionGet = (name: string, mime: string, query: string) => {
+    holder.drive = {
+      readRevisionBytes: vi.fn(async () => ({
+        file: { id: 'f-1', name, mime },
+        revision: { id: 'r-1', createdAt: new Date('2026-11-20T14:05:00Z') },
+        bytes: Uint8Array.of(1, 2, 3),
+      })),
+    }
+    return GET({
+      locals: { user: { id: 'alice' } },
+      params: { id: 'f-1' },
+      url: new URL(`http://localhost/api/drive/files/f-1/content?revision=r-1${query}`),
+    } as never)
+  }
+
+  it('an earlier version downloads by default, named after its time', async () => {
+    const res = await revisionGet('logo.png', 'image/png', '')
+    expect(res.headers.get('content-disposition')).toBe(
+      `attachment; filename*=UTF-8''${encodeURIComponent('logo (version 2026-11-20 14-05).png')}`,
+    )
+  })
+
+  it('an image or PDF version shows inline with &inline=1 (comparing versions); SVG stays sandboxed', async () => {
+    const png = await revisionGet('logo.png', 'image/png', '&inline=1')
+    expect(png.headers.get('content-type')).toBe('image/png')
+    expect(png.headers.get('content-disposition')).toMatch(/^inline;/)
+    const svg = await revisionGet('logo.svg', 'image/svg+xml', '&inline=1')
+    expect(svg.headers.get('content-type')).toBe('image/svg+xml')
+    expect(svg.headers.get('content-security-policy')).toMatch(/^sandbox;/)
+    const pdf = await revisionGet('plan.pdf', 'application/pdf', '&inline=1')
+    expect(pdf.headers.get('content-disposition')).toMatch(/^inline;/)
+    expect(pdf.headers.get('content-security-policy')).toBeNull()
+  })
+
+  it('other versions ignore &inline=1 and still download', async () => {
+    const res = await revisionGet('notes.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '&inline=1')
+    expect(res.headers.get('content-disposition')).toMatch(/^attachment;/)
+  })
 })
 
 describe('PUT /api/drive/files/[id]/content: refused early when too large', () => {

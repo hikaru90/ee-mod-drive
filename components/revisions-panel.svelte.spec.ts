@@ -142,3 +142,46 @@ describe('revisions panel: on/off, changes and their summary', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('revisions panel: comparing two versions of a design', () => {
+  const props = (compare: 'image' | 'pdf') => ({
+    fileId: 'f1',
+    kind: 'office' as const,
+    revisions,
+    authors: { u1: 'Ada Owner' },
+    canRestore: false,
+    onrestore: vi.fn(),
+    compare,
+  })
+
+  it('an image: tick two → side by side (older first), then the slider overlay', async () => {
+    render(RevisionsPanel, { props: props('image') })
+    const compare = page.getByTestId('drive-revision-compare')
+    await expect.element(compare).toBeDisabled()
+    await page.getByTestId('drive-revision-pick').first().click()
+    await page.getByTestId('drive-revision-pick').nth(1).click()
+    await compare.click()
+    const imgs = page.getByTestId('drive-compare-side-by-side').getByRole('img')
+    await expect.element(imgs.first()).toHaveAttribute('src', '/api/drive/files/f1/content?revision=r1&inline=1')
+    await expect.element(imgs.nth(1)).toHaveAttribute('src', '/api/drive/files/f1/content?revision=r2&inline=1')
+    await page.getByTestId('drive-compare-slider').click()
+    await expect.element(page.getByTestId('drive-compare-overlay')).toBeVisible()
+    await expect.element(page.getByTestId('drive-compare-range')).toHaveValue('50')
+  })
+
+  it('a PDF: the two versions open side by side in the viewer, no slider', async () => {
+    render(RevisionsPanel, { props: props('pdf') })
+    await page.getByTestId('drive-revision-pick').first().click()
+    await page.getByTestId('drive-revision-pick').nth(1).click()
+    await page.getByTestId('drive-revision-compare').click()
+    const frames = page.getByTestId('drive-compare-side-by-side').getByTitle(/2026/)
+    expect(frames.elements()).toHaveLength(2)
+    expect(page.getByTestId('drive-compare-slider').elements()).toHaveLength(0)
+  })
+
+  it('without compare there is nothing to tick', async () => {
+    render(RevisionsPanel, { props: { ...props('image'), compare: null } })
+    await expect.element(page.getByTestId('drive-revision-download').first()).toBeVisible()
+    expect(page.getByTestId('drive-revision-pick').elements()).toHaveLength(0)
+  })
+})
