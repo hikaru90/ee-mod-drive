@@ -3,6 +3,7 @@
   import { invalidateAll, resolve, ErrorNotice, Button } from 'eigen-sdk/official/ui'
   import { driveApi, formatSize, type ArchiveSuggestions } from '../client/api'
   import { shortWhen } from '../client/display'
+  import { rootLabel } from '../client/root-label'
   import { driveShownError } from '../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import { m } from '../m'
@@ -45,7 +46,7 @@
 
   const chosen = $derived(result ? result.suggestions.filter((s) => ticked[s.file.id]) : [])
   const where = (s: ArchiveSuggestions['suggestions'][number]) =>
-    [s.root.label, ...s.path.map((c) => c.name)].join(' / ')
+    [rootLabel(s.root), ...s.path.map((c) => c.name)].join(' / ')
   const summary = $derived.by(() => {
     if (!result) return ''
     const span = labelOf(result.olderThanDays)

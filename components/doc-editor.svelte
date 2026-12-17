@@ -16,6 +16,7 @@
   import { driveShownError } from '../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import { m } from '../m'
+  import { intlLocale } from '../client/display'
   import CsvEditor from './csv-editor.svelte'
   import MarkdownEditor from './markdown-editor.svelte'
   import RevisionsPanel from './revisions-panel.svelte'
@@ -387,7 +388,7 @@
       if (mode.kind === 'reading') void startEditing(false)
     }
   }
-  const fmtTime = (d: Date) => d.toLocaleTimeString(undefined, { timeStyle: 'short' })
+  const fmtTime = (d: Date) => d.toLocaleTimeString(intlLocale(), { timeStyle: 'short' })
   /** Stands in for the name in a whole-sentence message, so the name can be set in bold where the language puts it. */
   const NAME_SLOT = '\u0000'
   function aroundName(message: string): [string, string] {

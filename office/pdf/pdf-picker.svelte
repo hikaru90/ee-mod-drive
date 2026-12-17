@@ -7,6 +7,7 @@
   import { driveItemKind } from '../../client/display'
   import { driveShownError } from '../../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
+  import { m } from '../../m'
 
   /**
    * Choose a PDF from the Drive (Organise → Insert from a PDF): walk the
@@ -57,14 +58,14 @@
 >
   <Dialog.Content class="max-w-md grid-cols-[minmax(0,1fr)]" data-testid="pdf-picker">
     <Dialog.Header>
-      <Dialog.Title>Insert pages from a PDF</Dialog.Title>
-      <Dialog.Description>Choose the PDF whose pages to add.</Dialog.Description>
+      <Dialog.Title>{m.drive_pdf_picker_title()}</Dialog.Title>
+      <Dialog.Description>{m.drive_pdf_picker_description()}</Dialog.Description>
     </Dialog.Header>
-    <nav class="flex flex-wrap gap-1 text-sm" aria-label="Folder path">
+    <nav class="flex flex-wrap gap-1 text-sm" aria-label={m.drive_browser_path_label()}>
       <button
         type="button"
         class="text-muted-foreground hover:text-foreground"
-        onclick={() => go(null)}>My drive</button
+        onclick={() => go(null)}>{m.drive_browser_my_drive()}</button
       >
       {#each path as c (c.id)}
         <span class="text-muted-foreground">/</span>
@@ -102,16 +103,16 @@
         </li>
       {/each}
       {#if !loading && folders.length === 0 && pdfs.length === 0}
-        <li class="px-3 py-4 text-muted-foreground">No PDFs or folders here.</li>
+        <li class="px-3 py-4 text-muted-foreground">{m.drive_pdf_picker_empty()}</li>
       {/if}
     </ul>
     {#if error}<ErrorNotice
         error={error.error}
         agent={error.agent}
-        attempted="Listing Drive folders to pick a PDF from"
+        attempted={m.drive_pdf_picker_attempted()}
       />{/if}
     <Dialog.Footer>
-      <Button variant="outline" onclick={close}>Cancel</Button>
+      <Button variant="outline" onclick={close}>{m.drive_dialog_cancel()}</Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

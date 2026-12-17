@@ -1,6 +1,7 @@
 import type { PageServerLoad } from 'eigen-sdk/official/ui/types'
 import { DRIVE_LISTING } from '../../invalidation'
 import { driveService, drivePage, requestActor } from '../../seam'
+import { OVERVIEW_ROOT } from '../../service'
 
 /** Drive overview: all accessible top-level items across My drive, Shared with me, Messages and sources; ?q= searches by name, ?origin= selects an origin filter. */
 export const load = (async (event) => {
@@ -15,7 +16,7 @@ export const load = (async (event) => {
     return {
       items,
       canEdit: true,
-      root: { label: 'Overview', href: '/drive' },
+      root: OVERVIEW_ROOT,
       origin,
       query: q,
       results,

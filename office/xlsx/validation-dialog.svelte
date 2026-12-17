@@ -179,7 +179,7 @@
           <input
             class={field}
             bind:value={source}
-            placeholder="Yes, No"
+            placeholder={m.drive_sheet_dv_source_sample()}
             data-testid="xlsx-dv-source"
           />
         </label>
@@ -219,7 +219,7 @@
       {:else if type === 'custom'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_val1()}</span>
-          <input class={field} bind:value={source} placeholder="=A1>0" data-testid="xlsx-dv-val1" />
+          <input class={field} bind:value={source} placeholder={m.drive_sheet_dv_formula_sample()} data-testid="xlsx-dv-val1" />
         </label>
         <label class="flex items-center gap-1.5 text-xs">
           <input type="checkbox" bind:checked={allowBlank} data-testid="xlsx-dv-blank" />

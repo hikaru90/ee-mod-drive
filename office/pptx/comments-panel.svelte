@@ -10,6 +10,8 @@
   import XIcon from '@lucide/svelte/icons/x'
   import { ErrorNotice, Button, DictationField, enterSends } from 'eigen-sdk/official/ui'
   import { anchorName } from './comment-view'
+  import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
   import { isMember, type CommentPerson, type SlideComment } from 'eigen-sdk/official/office/pptx/comments'
 
   /**
@@ -83,7 +85,7 @@
   const here = $derived(slides[current] ?? null)
   const total = $derived(slides.reduce((n, s) => n + s.comments.threads.length, 0))
 
-  const who = (p: CommentPerson | null) => p?.name || 'Unknown author'
+  const who = (p: CommentPerson | null) => p?.name || m.drive_pptx_unknown_author()
   const mine = (p: CommentPerson | null) => me !== null && isMember(p, me)
 
   function when(iso: string | null): string {
@@ -91,7 +93,7 @@
     const d = new Date(iso)
     return Number.isNaN(d.getTime())
       ? iso
-      : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+      : d.toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
   }
 
   async function run(fn: () => Promise<boolean>, after: () => void) {
@@ -175,18 +177,18 @@
     <div class="mt-1 flex flex-wrap gap-1 text-xs text-muted-foreground">
       {#if t.status === 'resolved'}<span
           class="rounded-full border px-1.5"
-          data-testid="pptx-thread-resolved">Resolved</span
+          data-testid="pptx-thread-resolved">{m.drive_sheet_comment_resolved()}</span
         >{/if}
-      {#if t.status === 'closed'}<span class="rounded-full border px-1.5">Closed</span>{/if}
+      {#if t.status === 'closed'}<span class="rounded-full border px-1.5">{m.drive_pptx_comment_closed()}</span>{/if}
       {#if t.anchor.kind === 'shape'}<span class="rounded-full border px-1.5"
-          >On {on ? `“${on}”` : `shape ${t.anchor.shape} (no longer on the slide)`}</span
+          >{on ? m.drive_pptx_comment_on_shape({ name: on }) : m.drive_pptx_comment_on_gone_shape({ shape: t.anchor.shape })}</span
         >{/if}
       {#if t.anchor.kind === 'text'}<span class="rounded-full border px-1.5"
-          >On text in {on ? `“${on}”` : `shape ${t.anchor.shape} (no longer on the slide)`}</span
+          >{on ? m.drive_pptx_comment_on_text({ name: on }) : m.drive_pptx_comment_on_text_gone_shape({ shape: t.anchor.shape })}</span
         >{/if}
       {#if legacy}<span
           class="rounded-full border border-amber-400 px-1.5 text-amber-800 dark:text-amber-300"
-          data-testid="pptx-thread-legacy">Older-format comment, read-only</span
+          data-testid="pptx-thread-legacy">{m.drive_pptx_comment_legacy()}</span
         >{/if}
     </div>
     {#if editing === t.id}
@@ -198,7 +200,7 @@
         ><textarea
           bind:this={editEl}
           class="block min-h-14 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-          aria-label="Edit comment"
+          aria-label={m.drive_pptx_edit_comment()}
           bind:value={editText}
           onkeydown={(e) => onComposerKey(e, () => saveEdit(slide, t, null))}
           data-testid="pptx-comment-edit-text"></textarea></DictationField
@@ -209,17 +211,17 @@
           class="h-7"
           disabled={busy || !editText.trim()}
           onclick={() => saveEdit(slide, t, null)}
-          data-testid="pptx-comment-save">Save</Button
+          data-testid="pptx-comment-save">{m.drive_dialog_save()}</Button
         >
         <Button size="sm" variant="ghost" class="h-7" onclick={() => (editing = null)}
-          >Cancel</Button
+          >{m.drive_dialog_cancel()}</Button
         >
       </div>
     {:else}
       <p class="mt-1 whitespace-pre-wrap" data-testid="pptx-thread-text">{t.text}</p>
     {/if}
     {#if t.replies.length}
-      <ol class="mt-2 flex flex-col gap-2 border-l-2 pl-2.5" aria-label="Replies">
+      <ol class="mt-2 flex flex-col gap-2 border-l-2 pl-2.5" aria-label={m.drive_pptx_replies()}>
         {#each t.replies as r (r.id)}
           <li data-testid="pptx-reply" data-id={r.id}>
             <div class="flex items-baseline gap-1.5">
@@ -235,7 +237,7 @@
                 ><textarea
                   bind:this={editEl}
                   class="block min-h-12 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-                  aria-label="Edit reply"
+                  aria-label={m.drive_pptx_edit_reply()}
                   bind:value={editText}
                   onkeydown={(e) => onComposerKey(e, () => saveEdit(slide, t, r.id))}
                   data-testid="pptx-comment-edit-text"></textarea></DictationField
@@ -246,10 +248,10 @@
                   class="h-7"
                   disabled={busy || !editText.trim()}
                   onclick={() => saveEdit(slide, t, r.id)}
-                  data-testid="pptx-comment-save">Save</Button
+                  data-testid="pptx-comment-save">{m.drive_dialog_save()}</Button
                 >
                 <Button size="sm" variant="ghost" class="h-7" onclick={() => (editing = null)}
-                  >Cancel</Button
+                  >{m.drive_dialog_cancel()}</Button
                 >
               </div>
             {:else}
@@ -260,7 +262,7 @@
                     type="button"
                     class="text-muted-foreground hover:text-foreground"
                     onclick={() => startEdit(`${t.id}/${r.id}`, r.text)}
-                    data-testid="pptx-reply-edit">Edit</button
+                    data-testid="pptx-reply-edit">{m.drive_doc_edit()}</button
                   >
                   <button
                     type="button"
@@ -271,7 +273,7 @@
                         () => ondelete(slide.part, t.id, r.id),
                         () => {},
                       )}
-                    data-testid="pptx-reply-delete">Delete</button
+                    data-testid="pptx-reply-delete">{m.drive_sheet_comment_delete()}</button
                   >
                 </div>
               {/if}
@@ -288,7 +290,7 @@
           scope = 'slide'
           onjump(index, t.id)
         }}
-        data-testid="pptx-thread-jump">Go to slide {index + 1}</button
+        data-testid="pptx-thread-jump">{m.drive_pptx_go_to_slide({ n: index + 1 })}</button
       >
     {:else if canComment && !legacy}
       {#if replyFor === t.id}
@@ -300,8 +302,8 @@
           ><textarea
             bind:this={replyEl}
             class="block min-h-12 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-            aria-label="Reply"
-            placeholder="Reply"
+            aria-label={m.drive_sheet_comment_reply()}
+            placeholder={m.drive_sheet_comment_reply()}
             bind:value={replyText}
             onkeydown={(e) => onComposerKey(e, () => sendReply(slide, t))}
             data-testid="pptx-reply-text-input"></textarea></DictationField
@@ -312,10 +314,10 @@
             class="h-7"
             disabled={busy || !replyText.trim()}
             onclick={() => sendReply(slide, t)}
-            data-testid="pptx-reply-send">Reply</Button
+            data-testid="pptx-reply-send">{m.drive_sheet_comment_reply()}</Button
           >
           <Button size="sm" variant="ghost" class="h-7" onclick={() => (replyFor = null)}
-            >Cancel</Button
+            >{m.drive_dialog_cancel()}</Button
           >
         </div>
       {:else}
@@ -324,7 +326,7 @@
             type="button"
             class="text-muted-foreground hover:text-foreground"
             onclick={() => startReply(t.id)}
-            data-testid="pptx-thread-reply">Reply</button
+            data-testid="pptx-thread-reply">{m.drive_sheet_comment_reply()}</button
           >
           {#if t.status === 'resolved'}
             <button
@@ -336,7 +338,7 @@
                   () => onstatus(slide.part, t.id, 'active'),
                   () => {},
                 )}
-              data-testid="pptx-thread-reopen">Reopen</button
+              data-testid="pptx-thread-reopen">{m.drive_sheet_comment_reopen()}</button
             >
           {:else}
             <button
@@ -348,7 +350,7 @@
                   () => onstatus(slide.part, t.id, 'resolved'),
                   () => {},
                 )}
-              data-testid="pptx-thread-resolve">Resolve</button
+              data-testid="pptx-thread-resolve">{m.drive_sheet_comment_resolve()}</button
             >
           {/if}
           {#if mine(t.author)}
@@ -356,7 +358,7 @@
               type="button"
               class="text-muted-foreground hover:text-foreground"
               onclick={() => startEdit(t.id, t.text)}
-              data-testid="pptx-thread-edit">Edit</button
+              data-testid="pptx-thread-edit">{m.drive_doc_edit()}</button
             >
             <button
               type="button"
@@ -367,7 +369,7 @@
                   () => ondelete(slide.part, t.id, null),
                   () => {},
                 )}
-              data-testid="pptx-thread-delete">Delete</button
+              data-testid="pptx-thread-delete">{m.drive_sheet_comment_delete()}</button
             >
           {/if}
         </div>
@@ -382,11 +384,9 @@
       class="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
       data-testid="pptx-legacy-ignored"
     >
-      This slide also has {slide.comments.legacyIgnored} older-format comment{slide.comments
-        .legacyIgnored === 1
-        ? ''
-        : 's'}. Its threaded comments replace them, as in PowerPoint, so they are kept in the file
-      but not shown.
+      {slide.comments.legacyIgnored === 1
+        ? m.drive_pptx_legacy_ignored_one()
+        : m.drive_pptx_legacy_ignored_many({ count: slide.comments.legacyIgnored })}
     </p>
   {/if}
   {#if slide.comments.error && slide.comments.error !== deckError}
@@ -394,21 +394,21 @@
       class="text-xs"
       testid="pptx-comments-error"
       error={slide.comments.error}
-      attempted="Reading this slide’s comments from the presentation file in the browser"
+      attempted={m.drive_pptx_attempt_read_slide_comments()}
     />
   {/if}
 {/snippet}
 
 <aside
   class="flex w-72 shrink-0 flex-col border-l"
-  aria-label="Comments"
+  aria-label={m.drive_sheet_comments_toggle()}
   data-testid="pptx-comments"
 >
   <div class="flex items-center gap-1 border-b px-2 py-1.5">
     <div
       class="flex gap-0.5 rounded-md bg-muted p-0.5 text-xs"
       role="tablist"
-      aria-label="Which comments"
+      aria-label={m.drive_pptx_which_comments()}
     >
       <button
         type="button"
@@ -416,7 +416,7 @@
         aria-selected={scope === 'slide'}
         class={`rounded px-2 py-0.5 ${scope === 'slide' ? 'bg-background shadow-sm' : ''}`}
         onclick={() => (scope = 'slide')}
-        data-testid="pptx-comments-slide">This slide</button
+        data-testid="pptx-comments-slide">{m.drive_pptx_this_slide()}</button
       >
       <button
         type="button"
@@ -424,13 +424,13 @@
         aria-selected={scope === 'all'}
         class={`rounded px-2 py-0.5 ${scope === 'all' ? 'bg-background shadow-sm' : ''}`}
         onclick={() => (scope = 'all')}
-        data-testid="pptx-comments-all">All slides ({total})</button
+        data-testid="pptx-comments-all">{m.drive_pptx_all_slides({ count: total })}</button
       >
     </div>
     <button
       type="button"
       class="ml-auto rounded p-1 text-muted-foreground hover:text-foreground"
-      aria-label="Close comments"
+      aria-label={m.drive_sheet_comments_close()}
       onclick={onclose}><XIcon class="size-3.5" aria-hidden="true" /></button
     >
   </div>
@@ -441,7 +441,7 @@
         class="text-xs"
         testid="pptx-comments-error"
         error={deckError}
-        attempted="Reading or changing the presentation’s comments"
+        attempted={m.drive_pptx_attempt_comments()}
       />
     {/if}
     {#if offReason}
@@ -460,8 +460,8 @@
               ><textarea
                 bind:this={draftEl}
                 class="block min-h-16 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-                aria-label="New comment"
-                placeholder="Write a comment"
+                aria-label={m.drive_pptx_new_comment()}
+                placeholder={m.drive_pptx_write_comment()}
                 autofocus
                 bind:value={draft}
                 onkeydown={(e) => onComposerKey(e, post)}
@@ -473,14 +473,14 @@
                 class="h-7"
                 disabled={busy || !draft.trim()}
                 onclick={post}
-                data-testid="pptx-comment-post">Comment</Button
+                data-testid="pptx-comment-post">{m.drive_pptx_comment()}</Button
               >
               <Button
                 size="sm"
                 variant="ghost"
                 class="h-7"
                 onclick={cancelPending}
-                data-testid="pptx-comment-cancel">Cancel</Button
+                data-testid="pptx-comment-cancel">{m.drive_dialog_cancel()}</Button
               >
             </div>
           </div>
@@ -489,10 +489,10 @@
             class="rounded-md border border-dashed px-2 py-1.5 text-xs"
             data-testid="pptx-comment-placing"
           >
-            Click the slide where the comment goes. <button
+            {m.drive_pptx_click_to_place()} <button
               type="button"
               class="text-primary hover:underline"
-              onclick={oncancel}>Cancel</button
+              onclick={oncancel}>{m.drive_dialog_cancel()}</button
             >
           </p>
         {:else}
@@ -503,7 +503,7 @@
               class="h-7 text-xs"
               onclick={() => onstart('slide')}
               data-testid="pptx-comment-new"
-              ><MessageSquarePlusIcon class="size-3.5" aria-hidden="true" /> Comment on slide</Button
+              ><MessageSquarePlusIcon class="size-3.5" aria-hidden="true" /> {m.drive_pptx_comment_on_slide()}</Button
             >
             <Button
               size="sm"
@@ -511,7 +511,7 @@
               class="h-7 text-xs"
               onclick={() => onstart('point')}
               data-testid="pptx-comment-point"
-              ><MapPinIcon class="size-3.5" aria-hidden="true" /> At a point</Button
+              ><MapPinIcon class="size-3.5" aria-hidden="true" /> {m.drive_pptx_comment_at_point()}</Button
             >
             {#if selectedShape}
               <Button
@@ -519,7 +519,7 @@
                 variant="outline"
                 class="h-7 text-xs"
                 onclick={() => onstart('shape')}
-                data-testid="pptx-comment-shape">On “{selectedShape.name}”</Button
+                data-testid="pptx-comment-shape">{m.drive_pptx_comment_on_shape({ name: selectedShape.name })}</Button
               >
             {/if}
           </div>
@@ -528,10 +528,10 @@
       {@render notes(here)}
       {#if here.comments.threads.length === 0}
         <p class="text-xs text-muted-foreground" data-testid="pptx-comments-none">
-          No comments on this slide.
+          {m.drive_pptx_no_comments_slide()}
         </p>
       {:else}
-        <ol class="flex flex-col gap-2" aria-label={`Comments on slide ${current + 1}`}>
+        <ol class="flex flex-col gap-2" aria-label={m.drive_pptx_comments_on_slide({ n: current + 1 })}>
           {#each here.comments.threads as t, n (t.id)}{@render thread(
               here,
               current,
@@ -543,17 +543,17 @@
     {:else if scope === 'all'}
       {#if total === 0}
         <p class="text-xs text-muted-foreground" data-testid="pptx-comments-none">
-          No comments in this presentation.
+          {m.drive_pptx_no_comments_deck()}
         </p>
       {/if}
       {#each slides as s, i (s.part)}
         {#if s.comments.threads.length || s.comments.legacyIgnored || (s.comments.error && s.comments.error !== deckError)}
           <section
             class="flex flex-col gap-2"
-            aria-label={`Slide ${i + 1}`}
+            aria-label={m.drive_pptx_slide_n({ n: i + 1 })}
             data-testid="pptx-comments-group"
           >
-            <h3 class="text-xs font-medium text-muted-foreground">Slide {i + 1}</h3>
+            <h3 class="text-xs font-medium text-muted-foreground">{m.drive_pptx_slide_n({ n: i + 1 })}</h3>
             {@render notes(s)}
             <ol class="flex flex-col gap-2">
               {#each s.comments.threads as t, n (t.id)}{@render thread(s, i, t, n + 1)}{/each}

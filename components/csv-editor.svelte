@@ -16,6 +16,7 @@
     moveRow,
     parseClipboardBlock,
     parseCsv,
+    CsvParseError,
     pasteBlock,
     removeColumn,
     removeRow,
@@ -45,7 +46,13 @@
       const g = parseCsv(text)
       return { grid: g.length === 0 ? emptyGrid(3) : g, error: null }
     } catch (err) {
-      return { grid: [], error: err instanceof Error ? err.message : String(err) }
+      const error =
+        err instanceof CsvParseError
+          ? m.drive_csv_invalid({ detail: err.detail, row: String(err.row) })
+          : err instanceof Error
+            ? err.message
+            : String(err)
+      return { grid: [], error }
     }
   }
   const start = initial(untrack(() => content))

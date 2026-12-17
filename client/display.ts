@@ -1,5 +1,9 @@
 import type { DriveItem } from './api'
-import { OFFICE_MIME, XLSM_MIME } from 'eigen-sdk/official/ui'
+import { OFFICE_MIME, XLSM_MIME, uiLocale } from 'eigen-sdk/official/ui'
+import { m } from '../m'
+
+/** The BCP 47 locale for dates and numbers in the page's UI language. */
+export const intlLocale = (): string => (uiLocale() === 'de' ? 'de-DE' : 'en-US')
 
 /** How a Drive row looks: folder, document (.md/.txt), table (.csv), image, PDF, Word (.docx), slides (.pptx), or any other file. */
 export type DriveItemKind =
@@ -79,21 +83,32 @@ export function shortWhen(at: string | Date, now: Date = new Date()): string {
   const d = new Date(at)
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
   const diffDays = Math.round((day(now) - day(d)) / 86_400_000)
-  if (diffDays === 0) return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-  if (diffDays === 1) return 'Yesterday'
-  return d.toLocaleDateString(undefined, {
+  if (diffDays === 0) return d.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
+  if (diffDays === 1) return m.drive_sheet_tp_yesterday()
+  return d.toLocaleDateString(intlLocale(), {
     day: 'numeric',
     month: 'short',
     ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   })
 }
 
-const DATED_KIND = {
-  taken: 'Taken',
-  created: 'Created',
-  uploaded: 'Uploaded',
-  added: 'Added',
+const DATED_FULL = {
+  taken: (month: string) => m.drive_dated_taken({ month }),
+  created: (month: string) => m.drive_dated_created({ month }),
+  uploaded: (month: string) => m.drive_dated_uploaded({ month }),
+  added: (month: string) => m.drive_dated_added({ month }),
 } as const
+
+const DATED_KIND = {
+  taken: () => m.drive_dated_kind_taken(),
+  created: () => m.drive_dated_kind_created(),
+  uploaded: () => m.drive_dated_kind_uploaded(),
+  added: () => m.drive_dated_kind_added(),
+} as const
+
+/** The kind of a file's date as the list shows it under the month ("taken", "uploaded"…), in the UI language. */
+export const datedKindLabel = (kind: NonNullable<DriveItem['dated']>['kind']): string =>
+  DATED_KIND[kind]()
 
 /**
  * When a file is from, to the month (Contribute `0c945439`): "Mar 2019" plus
@@ -108,7 +123,7 @@ export function datedLabel(dated: NonNullable<DriveItem['dated']>): {
 } {
   const at = new Date(dated.at)
   const timeZone = dated.kind === 'taken' || dated.kind === 'created' ? 'UTC' : undefined
-  const month = at.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone })
-  const long = at.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone })
-  return { month, kind: dated.kind, full: `${DATED_KIND[dated.kind]} ${long}` }
+  const month = at.toLocaleDateString(intlLocale(), { month: 'short', year: 'numeric', timeZone })
+  const long = at.toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric', timeZone })
+  return { month, kind: dated.kind, full: DATED_FULL[dated.kind](long) }
 }

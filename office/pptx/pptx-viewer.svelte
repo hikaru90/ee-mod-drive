@@ -27,6 +27,8 @@
     type AutosaveState,
   } from '../../client/autosave'
   import { driveShownError } from '../../client/shown-error'
+  import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import { createOfficeEditSession } from '../edit-session'
   import { readPackage } from 'eigen-sdk/official/office/ooxml/package'
@@ -235,12 +237,12 @@
         )
       const what =
         s.kind === 'pic'
-          ? 'Picture'
+          ? m.drive_pptx_kind_picture()
           : s.kind === 'group'
-            ? 'Group'
+            ? m.drive_pptx_kind_group()
             : s.kind === 'frame'
-              ? 'Frame'
-              : 'Shape'
+              ? m.drive_pptx_kind_frame()
+              : m.drive_pptx_kind_shape()
       return [
         {
           id: s.id,
@@ -378,7 +380,7 @@
       try {
         if (
           save.status === 'error' &&
-          !confirm('Your latest changes could not be saved. Leave anyway and lose them?')
+          !confirm(m.drive_sheet_leave_unsaved())
         )
           return
         // The navigation the person already started (an app URL SvelteKit resolved).
@@ -690,8 +692,7 @@
           if (base && !sameBytes(now, base)) {
             open(now)
             failure = null
-            notice =
-              'Someone saved a newer version of this presentation, so it was reloaded. Make your change again.'
+            notice = m.drive_pptx_reloaded_newer()
             return false
           }
           return true
@@ -703,7 +704,7 @@
           return false
         }
         failure = {
-          error: 'The presentation could not be opened for editing. Try again.',
+          error: m.drive_pptx_open_edit_failed(),
           agent: null,
         }
         return false
@@ -750,7 +751,7 @@
       const view = await session.start({ takeover: true })
       if (view.state !== 'held') {
         failure = {
-          error: 'The presentation could not be opened for editing. Try again.',
+          error: m.drive_pptx_open_edit_failed(),
           agent: null,
         }
         return
@@ -776,7 +777,7 @@
     await autosave.flush()
     if (save.status === 'error') {
       failure = {
-        error: 'Your latest changes could not be saved yet. Retry, or keep editing.',
+        error: m.drive_pptx_not_saved_yet(),
         agent: null,
       }
       return
@@ -994,7 +995,7 @@
     const root = box ? textContainer(box) : null
     if (!root) {
       failure = null
-      notice = 'This shape has no text to edit.'
+      notice = m.drive_pptx_no_text()
       return
     }
     typing = id
@@ -1005,7 +1006,7 @@
     root.setAttribute('aria-multiline', 'true')
     root.setAttribute(
       'aria-label',
-      `Text of ${items.find((i) => i.id === id)?.name ?? 'the shape'}`,
+      m.drive_pptx_text_of({ name: items.find((i) => i.id === id)?.name ?? m.drive_pptx_the_shape() }),
     )
     root.dataset.testid = 'pptx-text-editor'
     root.style.outline = 'none'
@@ -1198,7 +1199,7 @@
     const master = layout ? deck.masters[layout.master] : Object.values(deck.masters)[0]
     return (master?.layouts ?? []).map((part) => ({
       part,
-      name: deck.layouts[part]?.name || 'Layout',
+      name: deck.layouts[part]?.name || m.drive_pptx_layout(),
     }))
   })
 
@@ -1272,12 +1273,12 @@
 
   const markers = $derived(deck && slide ? markerSpots(deck, slide) : [])
   const commentsOff = $derived.by<string | null>(() => {
-    if (!author) return 'Commenting is off here: who is signed in is not known to this viewer.'
-    if (!canEdit) return 'You can read the comments. Adding them needs edit access to this file.'
+    if (!author) return m.drive_pptx_comments_off_no_author()
+    if (!canEdit) return m.drive_pptx_comments_off_no_edit()
     if (mode.kind === 'watching')
-      return `${mode.holder.name} is editing. You can comment once they are done, or after taking over.`
+      return m.drive_pptx_comments_off_watching({ name: mode.holder.name })
     if (mode.kind === 'lost')
-      return 'Someone else took over editing, so comments are read-only in your copy.'
+      return m.drive_pptx_comments_off_lost()
     return null
   })
   const canComment = $derived(commentsOff === null)
@@ -1308,9 +1309,9 @@
       pending = {
         anchor: { kind: 'shape', shape: selectedShape.id },
         pos: null,
-        label: `On “${selectedShape.name}”`,
+        label: m.drive_pptx_comment_on_shape({ name: selectedShape.name }),
       }
-    else pending = { anchor: { kind: 'slide' }, pos: null, label: 'On this slide' }
+    else pending = { anchor: { kind: 'slide' }, pos: null, label: m.drive_pptx_pending_on_slide() }
   }
 
   function placeAt(e: MouseEvent) {
@@ -1324,7 +1325,7 @@
     pending = {
       anchor: { kind: 'slide' },
       pos: { x, y },
-      label: 'At the marked point on the slide',
+      label: m.drive_pptx_pending_at_point(),
     }
   }
 
@@ -1382,7 +1383,24 @@
     focusedComment = id
   }
 
-  const fmtTime = (d: Date) => d.toLocaleTimeString(undefined, { timeStyle: 'short' })
+  const fmtTime = (d: Date) => d.toLocaleTimeString(intlLocale(), { timeStyle: 'short' })
+
+  /** The holder's name, bold, inside a whole translated sentence. */
+  const NAME_SLOT = '\u0000'
+  function aroundName(message: string): [string, string] {
+    const at = message.indexOf(NAME_SLOT)
+    return [message.slice(0, at), message.slice(at + NAME_SLOT.length)]
+  }
+
+  /** A thumbnail's name: its number, hidden or not, and its open comments. */
+  function thumbLabel(n: number, hidden: boolean, open: number): string {
+    if (open === 0) return hidden ? m.drive_pptx_thumb_hidden({ n }) : m.drive_pptx_slide_n({ n })
+    if (open === 1)
+      return hidden ? m.drive_pptx_thumb_hidden_comments_one({ n }) : m.drive_pptx_thumb_comments_one({ n })
+    return hidden
+      ? m.drive_pptx_thumb_hidden_comments_many({ n, count: open })
+      : m.drive_pptx_thumb_comments_many({ n, count: open })
+  }
 </script>
 
 {#snippet slideBox(index: number, place: 'main' | 'thumb' | 'show')}
@@ -1395,20 +1413,20 @@
       class="flex h-full w-full items-center justify-center bg-white p-4 text-center text-sm text-destructive"
       data-testid="pptx-slide-error"
     >
-      Slide {index + 1} could not be drawn: {out.error}
+      {m.drive_pptx_slide_draw_failed({ n: index + 1, error: out.error })}
     </div>
   {:else}
     <ErrorNotice
       class="h-full w-full items-center justify-center bg-white p-4 text-center"
       testid="pptx-slide-error"
-      error={`Slide ${index + 1} could not be drawn: ${out.error}`}
-      attempted={`Drawing slide ${index + 1} of ${name} in the browser`}
+      error={m.drive_pptx_slide_draw_failed({ n: index + 1, error: out.error })}
+      attempted={m.drive_pptx_attempt_draw({ n: index + 1, name })}
     />
   {/if}
 {/snippet}
 
 {#snippet layoutList(at: number)}
-  <div class="flex flex-col py-1" role="menu" aria-label="Layouts" data-testid="pptx-layouts">
+  <div class="flex flex-col py-1" role="menu" aria-label={m.drive_pptx_layouts()} data-testid="pptx-layouts">
     {#each layoutsHere as l (l.part)}
       <button
         type="button"
@@ -1428,7 +1446,7 @@
   class="pptx-viewer outline-none"
   tabindex="-1"
   role="region"
-  aria-label={`Slides of ${name}`}
+  aria-label={m.drive_pptx_slides_of({ name })}
   onkeydown={onKeydown}
   data-testid="pptx-viewer"
 >
@@ -1437,23 +1455,24 @@
       class="flex flex-1 items-center justify-center text-sm text-muted-foreground"
       data-testid="pptx-loading"
     >
-      Opening {name}…
+      {m.drive_sheet_opening({ name })}
     </div>
   {:else if view.status === 'error'}
     <ErrorNotice
       class="m-6"
       testid="pptx-error"
-      title="This presentation could not be opened."
+      title={m.drive_pptx_open_failed()}
       error={view.error}
       agent={view.agent}
-      attempted={`Opening the presentation ${name} in the browser viewer`}
+      attempted={m.drive_pptx_attempt_open({ name })}
     />
   {:else if count === 0}
     <p class="m-6 text-sm text-muted-foreground" data-testid="pptx-empty">
-      This presentation has no slides.
+      {m.drive_pptx_no_slides()}
     </p>
   {:else}
     {#if mode.kind === 'watching'}
+      {@const [before, after] = aroundName(m.drive_pptx_lock_editing({ name: NAME_SLOT }))}
       <div
         class="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-4 py-2 text-sm"
         role="status"
@@ -1461,18 +1480,18 @@
       >
         <LockIcon class="size-4 text-muted-foreground" aria-hidden="true" />
         <span class="flex-1"
-          ><strong data-testid="pptx-lock-holder">{mode.holder.name}</strong> is editing. You see the
-          last saved version, read-only.</span
+          >{before}<strong data-testid="pptx-lock-holder">{mode.holder.name}</strong>{after}</span
         >
         <Button
           size="sm"
           variant="outline"
           disabled={locking}
           onclick={() => void takeOver()}
-          data-testid="pptx-takeover">Take over</Button
+          data-testid="pptx-takeover">{m.drive_sheet_take_over()}</Button
         >
       </div>
     {:else if mode.kind === 'lost'}
+      {@const [before, after] = aroundName(m.drive_pptx_lost_taken_over({ name: NAME_SLOT }))}
       <div
         class="flex flex-wrap items-center gap-3 border-b border-destructive/40 bg-destructive/5 px-4 py-2 text-sm"
         role="alert"
@@ -1480,18 +1499,17 @@
       >
         <CircleAlertIcon class="size-4 text-destructive" aria-hidden="true" />
         <span class="flex-1"
-          ><strong data-testid="pptx-lost-holder">{mode.holder?.name ?? 'Someone'}</strong> took over
-          editing. Your copy stays here, read-only; changes not saved yet are only in it.</span
+          >{before}<strong data-testid="pptx-lost-holder">{mode.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
         >
         <Button size="sm" variant="outline" onclick={downloadCopy} data-testid="pptx-download-copy"
-          ><DownloadIcon class="size-4" aria-hidden="true" /> Download my copy</Button
+          ><DownloadIcon class="size-4" aria-hidden="true" /> {m.drive_pptx_download_copy()}</Button
         >
         <Button
           size="sm"
           variant="outline"
           disabled={locking}
           onclick={() => void takeOver()}
-          data-testid="pptx-takeover">Take it back</Button
+          data-testid="pptx-takeover">{m.drive_doc_take_back()}</Button
         >
       </div>
     {/if}
@@ -1500,8 +1518,8 @@
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Previous slide"
-        title="Previous slide (←)"
+        aria-label={m.drive_pptx_prev_slide()}
+        title={m.drive_pptx_prev_slide_hint()}
         disabled={current === 0}
         onclick={() => step(-1)}
         data-testid="pptx-prev"
@@ -1511,13 +1529,13 @@
       <span
         class="min-w-24 text-center text-sm tabular-nums"
         aria-live="polite"
-        data-testid="pptx-counter">Slide {current + 1} of {count}</span
+        data-testid="pptx-counter">{m.drive_pptx_counter({ n: current + 1, total: count })}</span
       >
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Next slide"
-        title="Next slide (→)"
+        aria-label={m.drive_pptx_next_slide()}
+        title={m.drive_pptx_next_slide_hint()}
         disabled={current === count - 1}
         onclick={() => step(1)}
         data-testid="pptx-next"
@@ -1529,7 +1547,7 @@
           class="inline-flex items-center gap-1 rounded-full border px-2 py-px text-xs text-muted-foreground"
           data-testid="pptx-hidden-badge"
         >
-          <EyeOffIcon class="size-3" aria-hidden="true" /> Hidden in the slide show
+          <EyeOffIcon class="size-3" aria-hidden="true" /> {m.drive_pptx_hidden_in_show()}
         </span>
       {/if}
       <div class="ml-auto flex items-center gap-2">
@@ -1542,38 +1560,38 @@
             aria-live="polite"
           >
             {#if locking}
-              <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" /> Opening for editing…
+              <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" /> {m.drive_pptx_opening_for_edit()}
             {:else if save.status === 'saving'}
-              <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" /> Saving…
+              <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" /> {m.drive_sheet_saving()}
             {:else if save.status === 'dirty'}
-              Unsaved changes
+              {m.drive_sheet_unsaved()}
             {:else if save.status === 'error'}
               <CircleAlertIcon class="size-3.5 text-destructive" aria-hidden="true" /><span
                 class="text-destructive"
-                title={save.error ?? ''}>Couldn’t save</span
+                title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
               >
               <Button
                 size="sm"
                 variant="outline"
                 class="h-6 px-2 text-xs"
                 onclick={() => void autosave.retry()}
-                data-testid="pptx-save-retry">Retry</Button
+                data-testid="pptx-save-retry">{m.drive_sheet_retry()}</Button
               >
             {:else if save.savedAt}
-              <CheckIcon class="size-3.5" aria-hidden="true" /> Saved {fmtTime(save.savedAt)}
+              <CheckIcon class="size-3.5" aria-hidden="true" /> {m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })}
             {:else}
-              Editing — changes save automatically
+              {m.drive_pptx_editing_autosave()}
             {/if}
           </span>
           <Button
             variant="outline"
             size="sm"
             onclick={() => void stopEditing()}
-            data-testid="pptx-done">Done</Button
+            data-testid="pptx-done">{m.drive_doc_done()}</Button
           >
         {:else if canEdit && mode.kind === 'viewing'}
           <Button variant="outline" size="sm" onclick={startEditing} data-testid="pptx-edit"
-            ><PencilIcon class="size-4" aria-hidden="true" /> Edit</Button
+            ><PencilIcon class="size-4" aria-hidden="true" /> {m.drive_doc_edit()}</Button
           >
         {/if}
         <Button
@@ -1583,7 +1601,7 @@
           onclick={() => (showComments = !showComments)}
           data-testid="pptx-comments-toggle"
         >
-          <MessageSquareIcon class="size-4" aria-hidden="true" /> Comments{#if slide && slide.comments.threads.length}<span
+          <MessageSquareIcon class="size-4" aria-hidden="true" /> {m.drive_sheet_comments_toggle()}{#if slide && slide.comments.threads.length}<span
               class="tabular-nums"
               data-testid="pptx-comments-count">({slide.comments.threads.length})</span
             >{/if}
@@ -1595,15 +1613,15 @@
           onclick={() => (showNotes = !showNotes)}
           data-testid="pptx-notes-toggle"
         >
-          <NotebookTextIcon class="size-4" aria-hidden="true" /> Notes
+          <NotebookTextIcon class="size-4" aria-hidden="true" /> {m.drive_pptx_notes()}
         </Button>
         <Button
           size="sm"
           onclick={() => void present()}
-          title="Present full screen (Esc to stop)"
+          title={m.drive_pptx_present_hint()}
           data-testid="pptx-present"
         >
-          <PresentationIcon class="size-4" aria-hidden="true" /> Present
+          <PresentationIcon class="size-4" aria-hidden="true" /> {m.drive_pptx_present()}
         </Button>
       </div>
     </div>
@@ -1633,12 +1651,12 @@
         testid="pptx-notice"
         error={failure.error}
         agent={failure.agent}
-        attempted={`Editing the presentation ${name}`}
+        attempted={m.drive_pptx_attempt_edit({ name })}
       >
         <button
           type="button"
           class="ml-auto rounded p-0.5 hover:bg-black/5 dark:hover:bg-white/10"
-          aria-label="Dismiss"
+          aria-label={m.drive_pptx_dismiss()}
           onclick={() => (failure = null)}><XIcon class="size-3.5" aria-hidden="true" /></button
         >
       </ErrorNotice>
@@ -1652,7 +1670,7 @@
         <button
           type="button"
           class="rounded p-0.5 hover:bg-black/5 dark:hover:bg-white/10"
-          aria-label="Dismiss"
+          aria-label={m.drive_pptx_dismiss()}
           onclick={() => (notice = null)}><XIcon class="size-3.5" aria-hidden="true" /></button
         >
       </div>
@@ -1663,7 +1681,7 @@
         <ol
           bind:this={railEl}
           class="pptx-rail gap-3 p-3"
-          aria-label="Slides"
+          aria-label={m.drive_pptx_slides()}
           data-testid="pptx-rail"
         >
           {#each deck!.slides as s, i (s.part)}
@@ -1692,7 +1710,7 @@
                 type="button"
                 class={`pptx-thumb block w-full overflow-hidden rounded-sm border bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring ${i === current ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-foreground/40'} ${s.hidden ? 'opacity-50' : ''} ${dragFrom === i ? 'opacity-40' : ''}`}
                 style={`aspect-ratio:${aspect}`}
-                aria-label={`Slide ${i + 1}${s.hidden ? ' (hidden)' : ''}${openCount(s) ? `, ${openCount(s)} open comment${openCount(s) === 1 ? '' : 's'}` : ''}`}
+                aria-label={thumbLabel(i + 1, s.hidden, openCount(s))}
                 aria-current={i === current ? 'true' : undefined}
                 draggable={editing}
                 ondragstart={(e) => onDragStart(e, i)}
@@ -1727,7 +1745,7 @@
                 <button
                   type="button"
                   class="absolute top-1 right-1 rounded bg-background/90 p-0.5 text-muted-foreground shadow-sm hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  aria-label={`Actions for slide ${i + 1}`}
+                  aria-label={m.drive_pptx_slide_actions({ n: i + 1 })}
                   aria-haspopup="menu"
                   aria-expanded={menuFor === i}
                   onclick={() => {
@@ -1747,20 +1765,20 @@
                   {#if layoutMenu === i}
                     {@render layoutList(i + 1)}
                   {:else}
-                    <div class="flex flex-col py-1" role="menu" aria-label={`Slide ${i + 1}`}>
+                    <div class="flex flex-col py-1" role="menu" aria-label={m.drive_pptx_slide_n({ n: i + 1 })}>
                       <button
                         type="button"
                         role="menuitem"
                         class="px-3 py-1.5 text-left text-xs hover:bg-muted"
                         onclick={() => (layoutMenu = i)}
-                        data-testid="pptx-slide-add">New slide after…</button
+                        data-testid="pptx-slide-add">{m.drive_pptx_new_slide_after()}</button
                       >
                       <button
                         type="button"
                         role="menuitem"
                         class="px-3 py-1.5 text-left text-xs hover:bg-muted"
                         onclick={() => void slideAction(i, 'duplicate')}
-                        data-testid="pptx-slide-duplicate">Duplicate</button
+                        data-testid="pptx-slide-duplicate">{m.drive_pptx_duplicate()}</button
                       >
                       <button
                         type="button"
@@ -1768,7 +1786,7 @@
                         class="px-3 py-1.5 text-left text-xs hover:bg-muted"
                         onclick={() => void slideAction(i, 'hide')}
                         data-testid="pptx-slide-hide"
-                        >{s.hidden ? 'Show in slide show' : 'Hide in slide show'}</button
+                        >{s.hidden ? m.drive_pptx_show_in_show() : m.drive_pptx_hide_in_show()}</button
                       >
                       <button
                         type="button"
@@ -1776,7 +1794,7 @@
                         class="px-3 py-1.5 text-left text-xs hover:bg-muted disabled:opacity-50"
                         disabled={i === 0}
                         onclick={() => void slideAction(i, 'up')}
-                        data-testid="pptx-slide-up">Move up</button
+                        data-testid="pptx-slide-up">{m.drive_pptx_move_up()}</button
                       >
                       <button
                         type="button"
@@ -1784,16 +1802,16 @@
                         class="px-3 py-1.5 text-left text-xs hover:bg-muted disabled:opacity-50"
                         disabled={i === count - 1}
                         onclick={() => void slideAction(i, 'down')}
-                        data-testid="pptx-slide-down">Move down</button
+                        data-testid="pptx-slide-down">{m.drive_pptx_move_down()}</button
                       >
                       <button
                         type="button"
                         role="menuitem"
                         class="px-3 py-1.5 text-left text-xs text-destructive hover:bg-muted disabled:opacity-50"
                         disabled={count === 1}
-                        title={count === 1 ? 'A presentation keeps at least one slide' : undefined}
+                        title={count === 1 ? m.drive_pptx_keep_one_slide() : undefined}
                         onclick={() => void slideAction(i, 'delete')}
-                        data-testid="pptx-slide-delete">Delete</button
+                        data-testid="pptx-slide-delete">{m.drive_sheet_comment_delete()}</button
                       >
                     </div>
                   {/if}
@@ -1813,7 +1831,7 @@
               onclick={() => (layoutMenu = layoutMenu === 'rail' ? null : 'rail')}
               data-testid="pptx-new-slide"
             >
-              <PlusIcon class="size-4" aria-hidden="true" /> New slide
+              <PlusIcon class="size-4" aria-hidden="true" /> {m.drive_pptx_new_slide()}
             </Button>
             {#if layoutMenu === 'rail'}
               <div
@@ -1851,18 +1869,18 @@
                 onedittext={(id) => void beginText(id, 'end')}
               />
             {/if}
-            {#each markers as m (m.id)}
+            {#each markers as mk (mk.id)}
               <button
                 type="button"
-                class={`absolute z-10 inline-flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full rounded-bl-none text-xs font-semibold shadow ring-1 ring-black/20 ${focusedComment === m.id ? 'bg-primary text-primary-foreground' : 'bg-amber-300 text-amber-950'}`}
-                style={`left:${m.x * 100}%;top:${m.y * 100}%`}
-                aria-label={`Comment ${m.n}${m.legacy ? ' (older format)' : ''}`}
+                class={`absolute z-10 inline-flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full rounded-bl-none text-xs font-semibold shadow ring-1 ring-black/20 ${focusedComment === mk.id ? 'bg-primary text-primary-foreground' : 'bg-amber-300 text-amber-950'}`}
+                style={`left:${mk.x * 100}%;top:${mk.y * 100}%`}
+                aria-label={mk.legacy ? m.drive_pptx_marker_legacy({ n: mk.n }) : m.drive_pptx_marker({ n: mk.n })}
                 onclick={(e) => {
                   e.stopPropagation()
-                  openThread(m.id)
+                  openThread(mk.id)
                 }}
                 data-testid="pptx-comment-marker"
-                data-id={m.id}>{m.n}</button
+                data-id={mk.id}>{mk.n}</button
               >
             {/each}
             {#if pending?.pos && deck}
@@ -1877,7 +1895,7 @@
               <button
                 type="button"
                 class="absolute inset-0 z-20 cursor-crosshair bg-primary/5"
-                aria-label="Place the comment here"
+                aria-label={m.drive_pptx_place_comment()}
                 onclick={placeAt}
                 data-testid="pptx-comment-place"
               ></button>
@@ -1887,21 +1905,21 @@
         {#if showNotes}
           <section
             class="max-h-48 shrink-0 overflow-y-auto border-t px-4 py-3 text-sm"
-            aria-label="Speaker notes"
+            aria-label={m.drive_pptx_speaker_notes()}
             data-testid="pptx-notes"
           >
             {#if editing}
               <textarea
                 bind:this={notesEl}
                 class="block min-h-20 w-full resize-y rounded-md border bg-background px-2 py-1.5 text-sm"
-                aria-label="Speaker notes"
-                placeholder="Add speaker notes"
+                aria-label={m.drive_pptx_speaker_notes()}
+                placeholder={m.drive_pptx_add_speaker_notes()}
                 value={notesText}
                 onfocus={() => void onNotesFocus()}
                 onchange={(e) => commitNotes(e.currentTarget.value)}
                 data-testid="pptx-notes-editor"></textarea>
             {:else if notes.length === 0}
-              <p class="text-muted-foreground">No speaker notes on this slide.</p>
+              <p class="text-muted-foreground">{m.drive_pptx_no_speaker_notes()}</p>
             {:else}
               {#each notes as line, i (i)}
                 <p class="whitespace-pre-wrap">{line}</p>
@@ -1947,7 +1965,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black"
       role="dialog"
       aria-modal="true"
-      aria-label={`Presenting ${name}`}
+      aria-label={m.drive_pptx_presenting({ name })}
       tabindex="0"
       onclick={onPresenterClick}
       data-testid="pptx-presenter"
@@ -1961,13 +1979,13 @@
       </div>
       <div class="absolute top-3 right-3 flex items-center gap-2 text-xs text-white/70">
         {#if fullscreenRefused}<span data-testid="pptx-no-fullscreen"
-            >Full screen is not available here — presenting in the window.</span
+            >{m.drive_pptx_no_fullscreen()}</span
           >{/if}
         <span class="tabular-nums">{current + 1} / {count}</span>
         <button
           type="button"
           class="rounded p-1 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-          aria-label="Stop presenting (Esc)"
+          aria-label={m.drive_pptx_stop_presenting()}
           onclick={() => void stopPresenting()}
           data-testid="pptx-presenter-close"
         >

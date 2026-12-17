@@ -1,5 +1,6 @@
 /** Browser client for /api/drive/*: every call throws the server's plain error sentence (and its agent report) on failure. */
 import { shownErrorOf, type AgentReport } from 'eigen-sdk/official/ui'
+import { m } from '../m'
 import type {
   JoinView,
   LogEntry,
@@ -181,7 +182,7 @@ export function driveApiErrorOf(status: number, body: unknown): DriveApiError {
   } | null
   const shown = shownErrorOf(body)
   return new DriveApiError(
-    shown?.error ?? `Drive request failed (${status}).`,
+    shown?.error ?? m.drive_api_request_failed({ status: String(status) }),
     status,
     b?.code ?? null,
     b?.holder ?? null,
@@ -363,7 +364,7 @@ export const driveApi = {
     const res = await fetch(`/api/drive/files/${fileId}/content`)
     if (!res.ok)
       throw new DriveApiError(
-        (await res.text()) || `Loading the file failed (${res.status}).`,
+        (await res.text()) || m.drive_api_load_failed({ status: String(res.status) }),
         res.status,
         null,
         null,

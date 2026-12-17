@@ -14,6 +14,7 @@
   import XIcon from '@lucide/svelte/icons/x'
   import { Button, Textarea, enterSends } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
 
   /**
    * Side panel for worksheet threaded comments (with company member
@@ -163,7 +164,7 @@
     const d = new Date(iso)
     return Number.isNaN(d.getTime())
       ? iso
-      : d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+      : d.toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' })
   }
 
   const hiddenIds = $derived(new Set(hidden))

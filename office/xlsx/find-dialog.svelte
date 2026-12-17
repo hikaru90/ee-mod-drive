@@ -157,7 +157,7 @@
             type="text"
             class={inputCls}
             bind:value={gotoInput}
-            placeholder="B12, Sheet2!A1:C5"
+            placeholder={m.drive_sheet_goto_placeholder()}
             data-testid="xlsx-goto-input"
           />
         </label>

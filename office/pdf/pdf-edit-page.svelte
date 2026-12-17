@@ -17,7 +17,6 @@
   import { Button, DictationField } from 'eigen-sdk/official/ui'
   import {
     appearanceOf,
-    kindLabel,
     moveShape,
     normRect,
     quadOf,
@@ -29,6 +28,8 @@
     type Rgb,
   } from 'eigen-sdk/official/office/pdf/annotate-model'
   import { linesOf, svgOf } from './annotate-svg'
+  import { m } from '../../m'
+  import { pdfDrawLabel, pdfKindLabel } from './labels'
   import { drawEditPage, layOutText } from './edit-page-view'
   import { type PdfJs, type PdfPage } from 'eigen-sdk/official/office/pdf/pdfjs'
 
@@ -360,7 +361,7 @@
   style:height={`${Math.floor(viewport.height)}px`}
   style:--total-scale-factor={scale}
   role="group"
-  aria-label={`Page ${index + 1}`}
+  aria-label={m.drive_pdf_org_tile({ page: index + 1 })}
   data-testid="pdf-edit-page"
   data-page={index}
 >
@@ -455,7 +456,9 @@
         style:height={`${Math.max(8, place.height)}px`}
         role="button"
         tabindex="0"
-        aria-label={`${kindLabel(d.a.kind)}${d.a.author ? ` by ${d.a.author}` : ''}`}
+        aria-label={d.a.author
+          ? m.drive_pdf_annotation_by({ kind: pdfKindLabel(d.a.kind), author: d.a.author })
+          : pdfKindLabel(d.a.kind)}
         aria-pressed={d.a.id === selected}
         data-testid="pdf-edit-hit"
         data-annotation={d.a.id}
@@ -473,7 +476,7 @@
       bind:this={surface}
       class="pdf-edit-surface"
       role="application"
-      aria-label={`Draw a ${kindLabel(tool as AnnotationKind).toLowerCase()} on page ${index + 1}`}
+      aria-label={pdfDrawLabel(tool as AnnotationKind, index + 1)}
       data-testid="pdf-edit-surface"
       onpointerdown={onSurfaceDown}
       onpointermove={onSurfaceMove}
@@ -561,8 +564,8 @@
             >{/each}
         </select>
       {:else if f.type === 'signature'}
-        <span class="pdf-edit-sig" title="Signature fields are shown, not signed, here"
-          >{f.signed ? 'Signed' : 'Signature (not signed)'}</span
+        <span class="pdf-edit-sig" title={m.drive_pdf_signature_hint()}
+          >{f.signed ? m.drive_pdf_signed() : m.drive_pdf_signature_unsigned()}</span
         >
       {:else}
         <span class="pdf-edit-sig">{f.name}</span>
@@ -592,8 +595,8 @@
       <textarea
         bind:this={draftEl}
         class="h-20 w-full rounded border bg-background p-1 pr-10 text-sm"
-        aria-label={draft.shape.kind === 'Text' ? 'Note text' : 'Text box text'}
-        placeholder={draft.shape.kind === 'Text' ? 'Write a note…' : 'Text for the box…'}
+        aria-label={draft.shape.kind === 'Text' ? m.drive_pdf_note_text() : m.drive_pdf_textbox_text()}
+        placeholder={draft.shape.kind === 'Text' ? m.drive_sheet_note_placeholder() : m.drive_pdf_textbox_placeholder()}
         bind:value={draftText}
         {@attach (el: HTMLTextAreaElement) => el.focus()}
         onkeydown={(e) => {
@@ -608,13 +611,13 @@
       </DictationField>
       <div class="mt-1 flex justify-end gap-1">
         <Button type="button" size="sm" variant="ghost" onclick={() => (draft = null)}
-          >Cancel</Button
+          >{m.drive_dialog_cancel()}</Button
         >
         <Button
           type="submit"
           size="sm"
           disabled={!draftText.trim()}
-          data-testid="pdf-edit-draft-add">Add</Button
+          data-testid="pdf-edit-draft-add">{m.drive_pdf_add()}</Button
         >
       </div>
     </form>

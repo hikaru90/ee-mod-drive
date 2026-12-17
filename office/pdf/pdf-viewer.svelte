@@ -52,6 +52,7 @@
     type PageSize,
   } from './layout'
   import { drawThumbnail, PageView, type Highlight } from './page-view'
+  import { m } from '../../m'
   import {
     loadPdfJs,
     openPdf,
@@ -127,7 +128,7 @@
   )
   const selectedIndex = $derived(
     selected
-      ? matches.findIndex((m) => m.page === selected!.page && m.start === selected!.start)
+      ? matches.findIndex((hit) => hit.page === selected!.page && hit.start === selected!.start)
       : -1,
   )
   const findStatus = $derived(
@@ -135,9 +136,11 @@
       ? ''
       : matches.length === 0
         ? searching
-          ? 'Searching…'
-          : 'No matches'
-        : `${selectedIndex + 1} of ${matches.length}${searching ? '…' : ''}`,
+          ? m.drive_pdf_find_searching()
+          : m.drive_pdf_find_none()
+        : searching
+          ? m.drive_pdf_find_position_more({ current: selectedIndex + 1, total: matches.length })
+          : m.drive_pdf_find_position({ current: selectedIndex + 1, total: matches.length }),
   )
   const zoomLabel = $derived(`${Math.round(zoom * 100)}%`)
   /** Organise or Annotate & fill covers the reading view. */
@@ -200,7 +203,7 @@
     try {
       bytes = await driveApi.readBytes(fileId)
     } catch (err) {
-      fail('The file could not be loaded.', err)
+      fail(m.drive_pdf_load_failed(), err)
       return
     }
     await openBytes(bytes)
@@ -234,9 +237,9 @@
     } catch (err) {
       if (destroyed) return
       if (lib && err instanceof lib.InvalidPDFException) {
-        fail('This file is damaged or is not a PDF, so it can’t be shown.', err)
+        fail(m.drive_pdf_damaged(), err)
       } else {
-        fail('The PDF could not be opened.', err)
+        fail(m.drive_pdf_open_failed(), err)
       }
       return
     }
@@ -272,7 +275,9 @@
       organiser ??= (await import('./pdf-organiser.svelte')).default
       organising = true
     } catch (err) {
-      organiseError = `Organise could not be opened: ${err instanceof Error ? err.message : String(err)}`
+      organiseError = m.drive_pdf_organise_open_failed({
+        error: err instanceof Error ? err.message : String(err),
+      })
     }
   }
 
@@ -283,14 +288,16 @@
       editor ??= (await import('./pdf-editor.svelte')).default
       editing = 'annotate'
     } catch (err) {
-      organiseError = `Annotate could not be opened: ${err instanceof Error ? err.message : String(err)}`
+      organiseError = m.drive_pdf_annotate_open_failed({
+        error: err instanceof Error ? err.message : String(err),
+      })
     }
   }
 
   function onEdited(file: DriveItem, bytes: Uint8Array, warnings: string[]) {
     editing = null
     savedNotice = {
-      text: `Saved the changes as a new version${warnings.length ? '. Note:' : '.'}`,
+      text: warnings.length ? m.drive_pdf_saved_changes_note() : m.drive_pdf_saved_changes(),
       warnings,
     }
     onsaved?.(file)
@@ -307,7 +314,7 @@
   function onOrganised(file: DriveItem, bytes: Uint8Array, warnings: string[]) {
     organising = false
     savedNotice = {
-      text: `Saved the pages as a new version${warnings.length ? '. Not everything could be kept:' : '.'}`,
+      text: warnings.length ? m.drive_pdf_saved_pages_partial() : m.drive_pdf_saved_pages(),
       warnings,
     }
     onsaved?.(file)
@@ -401,7 +408,7 @@
 
   function showDrawError(err: unknown) {
     if (destroyed) return
-    navError = `A page could not be drawn: ${err instanceof Error ? err.message : String(err)}`
+    navError = m.drive_pdf_draw_failed({ error: err instanceof Error ? err.message : String(err) })
   }
 
   function textOf(i: number) {
@@ -452,7 +459,7 @@
     if (pageDraft === null) return
     const target = resolvePageInput(pageDraft, labels, count)
     if (target === null) {
-      pageError = `There is no page “${pageDraft.trim()}”.`
+      pageError = m.drive_pdf_no_such_page({ page: pageDraft.trim() })
       return
     }
     pageDraft = null
@@ -466,7 +473,7 @@
     try {
       const dest = typeof node.dest === 'string' ? await doc.getDestination(node.dest) : node.dest
       if (!Array.isArray(dest) || dest.length === 0)
-        throw new Error(`the bookmark “${node.title}” points nowhere`)
+        throw new Error(m.drive_pdf_bookmark_nowhere({ title: node.title }))
       const ref = dest[0]
       const index =
         typeof ref === 'number'
@@ -481,7 +488,9 @@
       }
       goToPage(index, offset)
     } catch (err) {
-      navError = `That bookmark can’t be opened: ${err instanceof Error ? err.message : String(err)}`
+      navError = m.drive_pdf_bookmark_failed({
+        error: err instanceof Error ? err.message : String(err),
+      })
     }
   }
 
@@ -840,15 +849,15 @@
   <div
     class="flex flex-wrap items-center gap-1 border-b bg-muted/30 px-2 py-1.5 text-sm"
     role="toolbar"
-    aria-label="PDF tools"
+    aria-label={m.drive_pdf_tools()}
     style:display={hidden ? 'none' : undefined}
   >
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Page thumbnails"
+      aria-label={m.drive_pdf_thumbnails()}
       aria-pressed={sidebar === 'thumbnails'}
-      title="Page thumbnails"
+      title={m.drive_pdf_thumbnails()}
       disabled={status.kind !== 'ready'}
       onclick={() => toggleSidebar('thumbnails')}
       data-testid="pdf-toggle-thumbnails"><PanelLeftIcon class="size-4" /></Button
@@ -857,19 +866,19 @@
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Bookmarks"
+        aria-label={m.drive_pdf_bookmarks()}
         aria-pressed={sidebar === 'outline'}
-        title="Bookmarks"
+        title={m.drive_pdf_bookmarks()}
         onclick={() => toggleSidebar('outline')}
         data-testid="pdf-toggle-outline"><ListTreeIcon class="size-4" /></Button
       >
     {/if}
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <label class="flex items-center gap-1.5 text-muted-foreground">
-      <span class="sr-only">Page</span>
+      <span class="sr-only">{m.drive_file_html_view_page()}</span>
       <input
         class="h-7 w-14 rounded-md border bg-background px-1.5 text-center text-sm text-foreground tabular-nums"
-        aria-label="Page"
+        aria-label={m.drive_file_html_view_page()}
         aria-invalid={pageError ? 'true' : undefined}
         value={pageDraft ?? (count ? pageName(labels, current) : '')}
         disabled={status.kind !== 'ready'}
@@ -885,15 +894,17 @@
         data-testid="pdf-page-input"
       />
       <span class="tabular-nums whitespace-nowrap" data-testid="pdf-page-count"
-        >{labels && count ? `(${current + 1} of ${count})` : `of ${count}`}</span
+        >{labels && count
+          ? m.drive_pdf_page_of_labelled({ current: current + 1, total: count })
+          : m.drive_pdf_page_of({ total: count })}</span
       >
     </label>
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Zoom out"
-      title="Zoom out (⌘−)"
+      aria-label={m.drive_pdf_zoom_out()}
+      title={m.drive_pdf_zoom_out_hint()}
       disabled={status.kind !== 'ready'}
       onclick={() => setZoom(stepZoom(zoom, -1), 'custom')}
       data-testid="pdf-zoom-out"><ZoomOutIcon class="size-4" /></Button
@@ -906,8 +917,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Zoom in"
-      title="Zoom in (⌘+)"
+      aria-label={m.drive_pdf_zoom_in()}
+      title={m.drive_pdf_zoom_in_hint()}
       disabled={status.kind !== 'ready'}
       onclick={() => setZoom(stepZoom(zoom, 1), 'custom')}
       data-testid="pdf-zoom-in"><ZoomInIcon class="size-4" /></Button
@@ -915,9 +926,9 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Fit width"
+      aria-label={m.drive_pdf_fit_width()}
       aria-pressed={zoomMode === 'fit-width'}
-      title="Fit width"
+      title={m.drive_pdf_fit_width()}
       disabled={status.kind !== 'ready'}
       onclick={() => applyFit('fit-width')}
       data-testid="pdf-fit-width"><MoveHorizontalIcon class="size-4" /></Button
@@ -925,9 +936,9 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Fit page"
+      aria-label={m.drive_pdf_fit_page()}
       aria-pressed={zoomMode === 'fit-page'}
-      title="Fit page"
+      title={m.drive_pdf_fit_page()}
       disabled={status.kind !== 'ready'}
       onclick={() => applyFit('fit-page')}
       data-testid="pdf-fit-page"><MaximizeIcon class="size-4" /></Button
@@ -937,29 +948,29 @@
         variant="ghost"
         size="sm"
         title={needsPassword
-          ? 'Password-protected PDFs can’t be organised yet'
-          : 'Rotate, delete, reorder, insert and extract pages'}
+          ? m.drive_pdf_organise_locked()
+          : m.drive_pdf_organise_hint()}
         disabled={status.kind !== 'ready' || needsPassword}
         onclick={startOrganising}
-        data-testid="pdf-organise"><LayoutGridIcon class="size-4" /> Organise pages</Button
+        data-testid="pdf-organise"><LayoutGridIcon class="size-4" /> {m.drive_pdf_org_toolbar()}</Button
       >
       <Button
         variant="ghost"
         size="sm"
         title={needsPassword
-          ? 'Password-protected PDFs can’t be annotated yet'
-          : 'Notes, highlights, drawings, the form and the properties'}
+          ? m.drive_pdf_annotate_locked()
+          : m.drive_pdf_annotate_hint()}
         disabled={status.kind !== 'ready' || needsPassword}
         onclick={startEditing}
-        data-testid="pdf-annotate"><PencilLineIcon class="size-4" /> Annotate &amp; fill</Button
+        data-testid="pdf-annotate"><PencilLineIcon class="size-4" /> {m.drive_pdf_annotate()}</Button
       >
     {/if}
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Dark pages"
+      aria-label={m.drive_pdf_dark_pages()}
       aria-pressed={darkPages}
-      title="Dark pages (inverts the page colours on screen)"
+      title={m.drive_pdf_dark_pages_hint()}
       disabled={status.kind !== 'ready'}
       onclick={() => (darkPages = !darkPages)}
       data-testid="pdf-dark-pages"><MoonIcon class="size-4" /></Button
@@ -974,8 +985,8 @@
           bind:value={query}
           type="search"
           class="h-7 w-44 rounded-md border bg-background pr-2 pl-7 text-sm"
-          placeholder="Find in document"
-          aria-label="Find in document"
+          placeholder={m.drive_pdf_find()}
+          aria-label={m.drive_pdf_find()}
           disabled={status.kind !== 'ready'}
           oninput={onFindInput}
           onkeydown={onFindKeydown}
@@ -990,8 +1001,8 @@
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Previous match"
-        title="Previous match (Shift+Enter)"
+        aria-label={m.drive_pdf_find_prev()}
+        title={m.drive_pdf_find_prev_hint()}
         disabled={matches.length === 0}
         onclick={() => step(-1)}
         data-testid="pdf-find-prev"><ChevronUpIcon class="size-4" /></Button
@@ -999,14 +1010,14 @@
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Next match"
-        title="Next match (Enter)"
+        aria-label={m.drive_pdf_find_next()}
+        title={m.drive_pdf_find_next_hint()}
         disabled={matches.length === 0}
         onclick={() => step(1)}
         data-testid="pdf-find-next"><ChevronDownIcon class="size-4" /></Button
       >
       {#if query}
-        <Button variant="ghost" size="icon-sm" aria-label="Clear find" onclick={clearFind}
+        <Button variant="ghost" size="icon-sm" aria-label={m.drive_pdf_find_clear()} onclick={clearFind}
           ><XIcon class="size-4" /></Button
         >
       {/if}
@@ -1017,7 +1028,7 @@
       class="border-b border-destructive/40 bg-destructive/10 px-3 py-1.5"
       testid="pdf-organise-notice"
       error={organiseError}
-      attempted="Opening the PDF organiser or annotator in the browser"
+      attempted={m.drive_pdf_organise_attempted()}
     />
   {:else if !hidden && savedNotice}
     <div
@@ -1031,7 +1042,7 @@
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Dismiss"
+            aria-label={m.drive_pdf_dismiss()}
             onclick={() => (savedNotice = null)}><XIcon class="size-4" /></Button
           >
         </p>
@@ -1048,7 +1059,7 @@
       class="border-b border-destructive/40 bg-destructive/10 px-3 py-1.5"
       testid="pdf-nav-error"
       error={pageError ?? navError ?? ''}
-      attempted="Going to a page or bookmark in the PDF viewer"
+      attempted={m.drive_pdf_nav_attempted()}
     />
   {/if}
 
@@ -1057,7 +1068,7 @@
       <nav
         bind:this={sidebarEl}
         class="pdf-sidebar border-r bg-muted/20 p-2"
-        aria-label={sidebar === 'thumbnails' ? 'Page thumbnails' : 'Bookmarks'}
+        aria-label={sidebar === 'thumbnails' ? m.drive_pdf_thumbnails() : m.drive_pdf_bookmarks()}
         data-testid={sidebar === 'thumbnails' ? 'pdf-thumbnails' : 'pdf-outline'}
       >
         {#if sidebar === 'thumbnails'}
@@ -1067,7 +1078,7 @@
                 <button
                   type="button"
                   class="pdf-thumb flex flex-col items-center gap-1 rounded-md p-1 text-xs text-muted-foreground hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
-                  aria-label={`Page ${pageName(labels, i)}`}
+                  aria-label={m.drive_pdf_org_tile({ page: pageName(labels, i) })}
                   aria-current={i === current ? 'page' : undefined}
                   onclick={() => goToPage(i)}
                   data-testid="pdf-thumb"
@@ -1095,7 +1106,7 @@
         class="pdf-scroller bg-muted/40"
         class:dark-pages={darkPages}
         role="region"
-        aria-label={`Pages of ${name}`}
+        aria-label={m.drive_pdf_org_grid({ name })}
         tabindex="-1"
         onscroll={onScroll}
         onpointerdown={onPointerDown}
@@ -1118,7 +1129,7 @@
                 style:width={`${Math.floor(size.width * zoom)}px`}
                 style:height={`${Math.floor(size.height * zoom)}px`}
                 role="group"
-                aria-label={`Page ${pageName(labels, i)}`}
+                aria-label={m.drive_pdf_org_tile({ page: pageName(labels, i) })}
                 data-testid="pdf-page"
                 data-page={i}
                 {@attach pageSlot(i)}
@@ -1133,7 +1144,7 @@
           class="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
           data-testid="pdf-loading"
         >
-          Opening {name}…
+          {m.drive_sheet_opening({ name })}
         </div>
       {:else if status.kind === 'password'}
         <div class="absolute inset-0 flex items-center justify-center p-6">
@@ -1143,17 +1154,17 @@
             data-testid="pdf-password"
           >
             <p class="flex items-center gap-2 font-medium">
-              <LockIcon class="size-4" /> This PDF is password-protected
+              <LockIcon class="size-4" /> {m.drive_pdf_password_title()}
             </p>
             <label class="flex flex-col gap-1 text-sm">
-              <span class="text-muted-foreground">Enter the password to open it.</span>
+              <span class="text-muted-foreground">{m.drive_pdf_password_prompt()}</span>
               <input
                 bind:this={passwordInput}
                 bind:value={password}
                 type="password"
                 autocomplete="off"
                 class="h-8 rounded-md border bg-background px-2 text-sm"
-                aria-label="Password"
+                aria-label={m.drive_pdf_password()}
                 aria-invalid={status.incorrect ? 'true' : undefined}
                 data-testid="pdf-password-input"
               />
@@ -1161,15 +1172,15 @@
             {#if status.incorrect}
               <ErrorNotice
                 testid="pdf-password-wrong"
-                error="That password is not right. Try again."
-                attempted="Opening a password-protected PDF in the browser (the typed password was refused; it is never copied)"
+                error={m.drive_pdf_password_wrong()}
+                attempted={m.drive_pdf_password_attempted()}
               />
             {/if}
             <Button
               type="submit"
               class="self-end"
               disabled={!password}
-              data-testid="pdf-password-submit">Open</Button
+              data-testid="pdf-password-submit">{m.drive_sheet_link_open()}</Button
             >
           </form>
         </div>
@@ -1179,7 +1190,7 @@
           testid="pdf-error"
           error={status.message}
           agent={status.agent}
-          attempted="Opening a PDF in the browser viewer"
+          attempted={m.drive_pdf_view_attempted()}
         >
           {#if status.detail}
             <p
@@ -1189,7 +1200,7 @@
               {status.detail}
             </p>
           {/if}
-          <p class="text-sm font-normal text-muted-foreground">You can still download the file.</p>
+          <p class="text-sm font-normal text-muted-foreground">{m.drive_pdf_download_still()}</p>
         </ErrorNotice>
       {/if}
     </div>

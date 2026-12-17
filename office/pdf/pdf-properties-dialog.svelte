@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { PdfProperties, PropertiesPatch } from 'eigen-sdk/official/office/pdf/properties'
   import { Button, Dialog, DictationField } from 'eigen-sdk/official/ui'
+  import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
 
   /**
    * The PDF's document properties (P3): title, author, subject and keywords
@@ -30,16 +32,16 @@
   })
 
   const fields = [
-    { key: 'title', label: 'Title' },
-    { key: 'author', label: 'Author' },
-    { key: 'subject', label: 'Subject' },
-    { key: 'keywords', label: 'Keywords' },
+    { key: 'title', label: () => m.drive_sheet_chart_title() },
+    { key: 'author', label: () => m.drive_pdf_prop_author() },
+    { key: 'subject', label: () => m.drive_pdf_prop_subject() },
+    { key: 'keywords', label: () => m.drive_pdf_prop_keywords() },
   ] as const
   /** Each field's input, for dictation. */
   const propEls = $state<Partial<Record<(typeof fields)[number]['key'], HTMLInputElement>>>({})
 
   const date = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+    iso ? new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 
   function apply(event: SubmitEvent) {
     event.preventDefault()
@@ -59,19 +61,19 @@
 >
   <Dialog.Content class="max-w-md" data-testid="pdf-properties">
     <Dialog.Header>
-      <Dialog.Title>Document properties</Dialog.Title>
+      <Dialog.Title>{m.drive_pdf_props_title()}</Dialog.Title>
       <Dialog.Description>
-        Saved with the other changes, into the file’s document information and its XMP metadata.
+        {m.drive_pdf_props_description()}
       </Dialog.Description>
     </Dialog.Header>
     <form class="flex flex-col gap-3" onsubmit={apply}>
       {#each fields as f (f.key)}
         <label class="flex flex-col gap-1 text-sm">
-          <span class="text-muted-foreground">{f.label}</span>
+          <span class="text-muted-foreground">{f.label()}</span>
           <DictationField field={propEls[f.key] ?? null} kind="input" disabled={!canStage} testid={`pdf-prop-${f.key}-voice`}>
             <input
               bind:this={propEls[f.key]}
-              aria-label={f.label}
+              aria-label={f.label()}
               class="h-8 w-full rounded-md border bg-background pr-9 pl-2 text-sm"
               bind:value={draft[f.key]}
               disabled={!canStage}
@@ -81,13 +83,13 @@
         </label>
       {/each}
       <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <dt>Made with</dt>
+        <dt>{m.drive_pdf_props_made_with()}</dt>
         <dd>{properties.creator || '—'}</dd>
-        <dt>PDF written by</dt>
+        <dt>{m.drive_pdf_props_written_by()}</dt>
         <dd>{properties.producer || '—'}</dd>
-        <dt>Created</dt>
+        <dt>{m.drive_pdf_props_created()}</dt>
         <dd>{date(properties.created)}</dd>
-        <dt>Changed</dt>
+        <dt>{m.drive_file_detail_changed()}</dt>
         <dd>{date(properties.modified)}</dd>
       </dl>
       <Dialog.Footer>
@@ -97,9 +99,9 @@
           onclick={() => {
             open = false
             onclose()
-          }}>Cancel</Button
+          }}>{m.drive_dialog_cancel()}</Button
         >
-        <Button type="submit" disabled={!canStage} data-testid="pdf-prop-apply">Apply</Button>
+        <Button type="submit" disabled={!canStage} data-testid="pdf-prop-apply">{m.drive_md_link_apply()}</Button>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

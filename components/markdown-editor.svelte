@@ -185,7 +185,7 @@
         size="icon"
         variant="ghost"
         class="size-8"
-        title={`${m.drive_sheet_link_btn()} (Ctrl/⌘-K)`}
+        title={m.drive_md_link_shortcut()}
         aria-label={m.drive_sheet_link_btn()}
         onmousedown={(e: MouseEvent) => e.preventDefault()}
         onclick={openLink}

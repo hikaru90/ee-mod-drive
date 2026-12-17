@@ -14,7 +14,8 @@
   import { invalidateAll, resolve, ErrorNotice, Button, nextSort, sortRows, type SortState, SortableHead } from 'eigen-sdk/official/ui'
   import { driveApi, formatSize, type ArchiveGroup, type DriveItem } from '../client/api'
   import { bulkOutcome, runBulk, type BulkOutcome, type BulkRequest } from '../client/bulk'
-  import { driveItemKind, shortWhen, type DriveItemKind } from '../client/display'
+  import { rootLabel } from '../client/root-label'
+  import { driveItemKind, intlLocale, shortWhen, type DriveItemKind } from '../client/display'
   import {
     bulkActions,
     clickSelect,
@@ -117,11 +118,11 @@
   }
 
   const placeOf = (g: ArchiveGroup) =>
-    g.folder?.name ?? g.path[g.path.length - 1]?.name ?? g.root.label
+    g.folder?.name ?? g.path[g.path.length - 1]?.name ?? rootLabel(g.root)
   const openHref = (item: DriveItem) =>
     item.type === 'folder' ? resolve(`/drive/folder/${item.id}`) : resolve(`/drive/file/${item.id}`)
   const fullWhen = (d: string | Date) =>
-    new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    new Date(d).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
 
   async function unarchive(group: ArchiveGroup, item: Row) {
     error = null
@@ -269,7 +270,7 @@
             data-testid="drive-archive-group-title"
           >
             <a href={group.root.href} class="text-muted-foreground hover:text-foreground"
-              >{group.root.label}</a
+              >{rootLabel(group.root)}</a
             >
             {#each group.path as crumb (crumb.id)}
               <span class="text-muted-foreground" aria-hidden="true">&nbsp;/&nbsp;</span>

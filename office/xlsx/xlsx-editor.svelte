@@ -3222,7 +3222,7 @@
         onblur={() => (refBoxEditing = false)}
         data-testid="xlsx-ref"
       />
-      <span class="font-serif text-sm text-muted-foreground italic" aria-hidden="true">fx</span>
+      <span class="font-serif text-sm text-muted-foreground italic" aria-hidden="true">{m.drive_sheet_formula_bar_fx()}</span>
       <div class="relative min-w-0 flex-1">
         {#if formulaHighlightSegs}
           <div
@@ -4110,7 +4110,7 @@
     {:else if hoverNote.thread}
       {@const root = hoverNote.thread.comments[0]}
       <div class="flex items-center gap-1.5 font-semibold text-violet-700 dark:text-violet-300">
-        <span>{root?.author || 'Comment'}</span>
+        <span>{root?.author || m.drive_sheet_comment_hover_fallback()}</span>
         {#if hoverNote.thread.comments.length > 1}
           <span class="text-muted-foreground">({hoverNote.thread.comments.length})</span>
         {/if}

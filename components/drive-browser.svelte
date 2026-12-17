@@ -30,8 +30,11 @@
     type ItemDescription,
   } from '../client/api'
   import { bulkOutcome, runBulk, type BulkOutcome, type BulkRequest } from '../client/bulk'
+  import { rootLabel } from '../client/root-label'
   import {
     datedLabel,
+    datedKindLabel,
+    intlLocale,
     driveItemKind,
     hasThumbnail,
     textPreviewOf,
@@ -328,7 +331,7 @@
         ? path[path.length - 1]!.name
         : hasOverviewOrigins || root.label === 'Overview'
           ? m.drive_browser_my_drive()
-          : root.label,
+          : rootLabel(root),
   )
   /** A folder row that takes drops: one the person may edit, never the item being dragged itself. */
   const takesDrops = (item: Listed) =>
@@ -763,7 +766,7 @@
   const descOf = (item: DriveItem): ItemDescription | undefined =>
     describe[`${item.type}:${item.id}`]
   const fullWhen = (d: string | Date) =>
-    new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    new Date(d).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
   const whenOf = (item: DriveItem) =>
     trashView && item.trashedAt ? item.trashedAt : item.updatedAt
   /** Search results mark what is archived (itself or with its folder); listings never show archived items. */
@@ -777,7 +780,7 @@
   {@const label = datedLabel(d)}
   <span class="whitespace-nowrap" title={label.full} data-testid="drive-dated"
     ><time datetime={new Date(d.at).toISOString()}>{label.month}</time>
-    <span class="text-xs text-muted-foreground">{label.kind}</span></span
+    <span class="text-xs text-muted-foreground">{datedKindLabel(label.kind)}</span></span
   >
 {/snippet}
 
@@ -831,7 +834,7 @@
           class={path.length === 0
             ? 'font-semibold text-foreground'
             : 'text-muted-foreground hover:text-foreground'}
-          data-testid="drive-path-root">{root.label}</a
+          data-testid="drive-path-root">{rootLabel(root)}</a
         >
         {#each path as crumb (crumb.id)}
           <span class="text-muted-foreground" aria-hidden="true">/</span>
@@ -1604,9 +1607,9 @@
       >
       <span class="text-muted-foreground tabular-nums" data-testid="drive-page-summary"
         >{m.drive_browser_page_summary({
-          from: (firstShown + 1).toLocaleString('en-US'),
-          to: Math.min(firstShown + PAGE_SIZE, shown.length).toLocaleString('en-US'),
-          total: shown.length.toLocaleString('en-US'),
+          from: (firstShown + 1).toLocaleString(intlLocale()),
+          to: Math.min(firstShown + PAGE_SIZE, shown.length).toLocaleString(intlLocale()),
+          total: shown.length.toLocaleString(intlLocale()),
         })}</span
       >
       <button

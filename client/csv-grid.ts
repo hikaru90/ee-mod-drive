@@ -9,12 +9,23 @@ import Papa from 'papaparse'
 
 export type Grid = string[][]
 
+/** Text that isn't valid CSV: the parser's own reason and the 1-based row it stopped at. */
+export class CsvParseError extends Error {
+  readonly detail: string
+  readonly row: number
+  constructor(detail: string, row: number) {
+    super(`This file is not valid CSV: ${detail} (row ${row}).`)
+    this.detail = detail
+    this.row = row
+  }
+}
+
 /** RFC 4180 text → a rectangular grid (short rows padded with ''). Empty text is an empty grid. */
 export function parseCsv(text: string): Grid {
   if (text.trim() === '') return []
   const out = Papa.parse<string[]>(text, { delimiter: ',', newline: undefined, quoteChar: '"', escapeChar: '"', skipEmptyLines: false, header: false })
   const fatal = out.errors.filter((e) => e.code !== 'UndetectableDelimiter')
-  if (fatal.length > 0) throw new Error(`This file is not valid CSV: ${fatal[0]!.message} (row ${(fatal[0]!.row ?? 0) + 1}).`)
+  if (fatal.length > 0) throw new CsvParseError(fatal[0]!.message, (fatal[0]!.row ?? 0) + 1)
   let rows = out.data
   // A trailing line break ends the last record; it is not an extra empty record.
   if (rows.length > 0 && rows.at(-1)!.length === 1 && rows.at(-1)![0] === '' && /\r?\n$/.test(text)) rows = rows.slice(0, -1)

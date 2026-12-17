@@ -11,6 +11,7 @@
   import ListXIcon from '@lucide/svelte/icons/list-x'
   import XIcon from '@lucide/svelte/icons/x'
   import { Button } from 'eigen-sdk/official/ui'
+  import { m } from '../../m'
   import {
     changeAt,
     decideAll,
@@ -45,24 +46,30 @@
   const current = $derived(changeAt(pmState, changes))
   const index = $derived(current ? changes.indexOf(current) + 1 : 0)
   const WHAT = {
-    insert: 'Insertion',
-    delete: 'Deletion',
-    format: 'Formatting',
-    paragraph: 'Paragraph formatting',
-    'mark-insert': 'New paragraph',
-    'mark-delete': 'Joined paragraphs',
+    insert: m.drive_docx_change_insert,
+    delete: m.drive_docx_change_delete,
+    format: m.drive_docx_change_format,
+    paragraph: m.drive_docx_change_paragraph,
+    'mark-insert': m.drive_docx_change_mark_insert,
+    'mark-delete': m.drive_docx_change_mark_delete,
   } as const
-  const describe = $derived(
-    current
-      ? `${current.move ? (current.kind === 'insert' ? 'Moved here' : 'Moved away') : WHAT[current.kind]} by ${current.author ?? 'an unknown author'}`
-      : null,
-  )
+  const describe = $derived.by(() => {
+    if (!current) return null
+    const what = current.move
+      ? current.kind === 'insert'
+        ? m.drive_docx_change_moved_here()
+        : m.drive_docx_change_moved_away()
+      : WHAT[current.kind]()
+    return current.author
+      ? m.drive_docx_change_by({ what, author: current.author })
+      : m.drive_docx_change_by_unknown({ what })
+  })
 </script>
 
 <div
   class="flex flex-wrap items-center gap-1 border-b bg-muted/10 px-2 py-1 text-xs"
   role="toolbar"
-  aria-label="Review"
+  aria-label={m.drive_docx_review()}
   data-testid="docx-review-bar"
 >
   <Button
@@ -73,17 +80,17 @@
     disabled={disabled || !reviewer}
     onclick={() => editor.run(setTracking(!tracking))}
     title={reviewer
-      ? 'Record edits as tracked changes'
-      : 'Your name isn’t known here, so changes can’t be tracked'}
+      ? m.drive_docx_track_hint()
+      : m.drive_docx_track_no_name_hint()}
     data-testid="docx-track-toggle"
   >
-    <FileDiffIcon />Track changes
+    <FileDiffIcon />{m.drive_docx_track_changes()}
   </Button>
   {#if !reviewer}
     <span class="text-destructive" data-testid="docx-track-off">
       {tracking
-        ? 'This document tracks changes, but your name isn’t known here, so it can’t take edits.'
-        : 'Your name isn’t known here, so changes can’t be tracked.'}
+        ? m.drive_docx_track_no_name_tracking()
+        : m.drive_docx_track_no_name()}
     </span>
   {/if}
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
@@ -93,22 +100,24 @@
     aria-live="polite"
   >
     {changes.length === 0
-      ? 'No tracked changes'
+      ? m.drive_docx_changes_none()
       : current
-        ? `Change ${index} of ${changes.length}`
-        : `${changes.length} tracked ${changes.length === 1 ? 'change' : 'changes'}`}
+        ? m.drive_docx_change_n_of({ n: index, total: changes.length })
+        : changes.length === 1
+          ? m.drive_docx_changes_one()
+          : m.drive_docx_changes_many({ count: changes.length })}
   </span>
   <Button
     variant="ghost"
     size="icon-sm"
-    aria-label="Previous change"
+    aria-label={m.drive_docx_change_previous()}
     disabled={changes.length === 0}
     onclick={() => editor.run(gotoChange(-1))}><ChevronUpIcon /></Button
   >
   <Button
     variant="ghost"
     size="icon-sm"
-    aria-label="Next change"
+    aria-label={m.drive_docx_change_next()}
     disabled={changes.length === 0}
     onclick={() => editor.run(gotoChange(1))}><ChevronDownIcon /></Button
   >
@@ -121,7 +130,7 @@
     class="h-7 text-xs"
     disabled={disabled || !current}
     onclick={() => current && editor.run(decideChange(session, current, true))}
-    data-testid="docx-change-accept"><CheckIcon />Accept</Button
+    data-testid="docx-change-accept"><CheckIcon />{m.drive_docx_accept()}</Button
   >
   <Button
     variant="ghost"
@@ -129,7 +138,7 @@
     class="h-7 text-xs"
     disabled={disabled || !current}
     onclick={() => current && editor.run(decideChange(session, current, false))}
-    data-testid="docx-change-reject"><XIcon />Reject</Button
+    data-testid="docx-change-reject"><XIcon />{m.drive_docx_reject()}</Button
   >
   <Button
     variant="ghost"
@@ -137,7 +146,7 @@
     class="h-7 text-xs"
     disabled={disabled || changes.length === 0}
     onclick={() => editor.run(decideAll(session, true))}
-    data-testid="docx-change-accept-all"><CheckCheckIcon />Accept all</Button
+    data-testid="docx-change-accept-all"><CheckCheckIcon />{m.drive_docx_accept_all()}</Button
   >
   <Button
     variant="ghost"
@@ -145,6 +154,6 @@
     class="h-7 text-xs"
     disabled={disabled || changes.length === 0}
     onclick={() => editor.run(decideAll(session, false))}
-    data-testid="docx-change-reject-all"><ListXIcon />Reject all</Button
+    data-testid="docx-change-reject-all"><ListXIcon />{m.drive_docx_reject_all()}</Button
   >
 </div>

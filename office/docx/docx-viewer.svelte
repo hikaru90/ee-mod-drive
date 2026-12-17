@@ -39,6 +39,8 @@
   import { LayoutAborted, paginate } from './paginate'
   import { PX_PER_PT } from './render'
   import ReviewBar from './review-bar.svelte'
+  import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
 
   /**
    * Word documents (plan/phase-office-files.md D1 + D2). The Print layout
@@ -257,7 +259,7 @@
         try {
           if (
             save.status === 'error' &&
-            !confirm('Your latest changes could not be saved. Leave anyway and lose them?')
+            !confirm(m.drive_docx_leave_unsaved())
           )
             return
           // eslint-disable-next-line svelte/no-navigation-without-resolve -- the navigation the person already started
@@ -392,7 +394,7 @@
     } catch (err) {
       lockError = {
         ...driveShownError(err),
-        error: `This document can't be edited here: ${err instanceof Error ? err.message : String(err)}`,
+        error: m.drive_docx_edit_failed({ error: err instanceof Error ? err.message : String(err) }),
       }
       layout = 'print'
     }
@@ -542,8 +544,7 @@
     event.preventDefault()
     const value = linkValue.trim()
     if (!LINK_TARGET.test(value)) {
-      linkError =
-        'Use a web address (https://…), an email (mailto:…), a phone number (tel:…) or #bookmark.'
+      linkError = m.drive_docx_link_invalid()
       return
     }
     editor?.run(setLink(value))
@@ -562,7 +563,7 @@
     input.value = ''
     if (!file || !session || !editor) return
     if (!IMAGE_TYPES[file.type]) {
-      imageError = { error: `${file.name} is not a PNG, JPEG or GIF picture.`, agent: null }
+      imageError = { error: m.drive_docx_picture_wrong_type({ name: file.name }), agent: null }
       return
     }
     try {
@@ -576,7 +577,7 @@
     } catch (err) {
       imageError = {
         ...driveShownError(err),
-        error: `${file.name} could not be added: ${err instanceof Error ? err.message : String(err)}`,
+        error: m.drive_docx_picture_failed({ name: file.name, error: err instanceof Error ? err.message : String(err) }),
       }
     }
   }
@@ -617,14 +618,21 @@
   }
 
   const readOnly = $derived(lock.kind === 'locked')
-  const fmtTime = (d: Date) => d.toLocaleTimeString(undefined, { timeStyle: 'short' })
+  const fmtTime = (d: Date) => d.toLocaleTimeString(intlLocale(), { timeStyle: 'short' })
+
+  /** A message with the lock holder's name in it, split around the name so it can be shown bold. */
+  const NAME_SLOT = '\u0000'
+  function aroundName(message: string): [string, string] {
+    const at = message.indexOf(NAME_SLOT)
+    return [message.slice(0, at), message.slice(at + NAME_SLOT.length)]
+  }
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col" data-testid="docx-viewer" data-layout={layout}>
   <div
     class="flex flex-wrap items-center gap-2 border-b px-3 py-2 text-sm"
     role="toolbar"
-    aria-label="Document view"
+    aria-label={m.drive_docx_document_view()}
   >
     {#if layout === 'print'}
       <span
@@ -633,25 +641,30 @@
         aria-live="polite"
       >
         {#if phase === 'ready'}
-          Page {current} of {pageCount}{pageLabels[current - 1] &&
-          pageLabels[current - 1] !== String(current)
-            ? ` (numbered ${pageLabels[current - 1]})`
-            : ''}
+          {pageLabels[current - 1] && pageLabels[current - 1] !== String(current)
+            ? m.drive_docx_page_of_numbered({
+                page: current,
+                total: pageCount,
+                label: pageLabels[current - 1]!,
+              })
+            : m.drive_docx_page_of({ page: current, total: pageCount })}
         {:else if phase === 'layout'}
-          Laying out pages… {pageCount > 0 ? pageCount : ''}
+          {pageCount > 0
+            ? m.drive_docx_laying_out_count({ count: pageCount })
+            : m.drive_docx_laying_out()}
         {:else if phase === 'loading'}
-          Opening {name}…
+          {m.drive_docx_opening({ name })}
         {/if}
       </span>
     {:else}
       <span class="text-muted-foreground" data-testid="docx-edit-mode" data-mode={lock.kind}>
         {lock.kind === 'editing'
-          ? 'Editing'
+          ? m.drive_doc_mode_editing()
           : lock.kind === 'starting'
-            ? 'Starting to edit…'
+            ? m.drive_doc_mode_starting()
             : lock.kind === 'locked'
-              ? 'Read-only'
-              : 'Edit layout — start typing to edit'}
+              ? m.drive_doc_mode_read_only()
+              : m.drive_docx_mode_edit_layout()}
       </span>
       {#if lock.kind === 'editing' || lock.kind === 'locked' || save.status !== 'saved' || save.savedAt}
         <span
@@ -661,25 +674,25 @@
           aria-live="polite"
         >
           {#if save.status === 'saving'}
-            <LoaderIcon class="size-3.5 animate-spin" /> Saving…
+            <LoaderIcon class="size-3.5 animate-spin" /> {m.drive_docx_saving()}
           {:else if save.status === 'dirty'}
-            Unsaved changes
+            {m.drive_docx_unsaved()}
           {:else if save.status === 'error'}
             <CircleAlertIcon class="size-3.5 text-destructive" /><span
               class="text-destructive"
-              title={save.error ?? ''}>Couldn’t save</span
+              title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
             >
             <Button
               size="sm"
               variant="outline"
               class="h-6 px-2 text-xs"
               onclick={() => autosave.retry()}
-              data-testid="docx-save-retry">Retry</Button
+              data-testid="docx-save-retry">{m.drive_docx_retry()}</Button
             >
           {:else if save.status === 'lost'}
-            Not saved — taken over
+            {m.drive_doc_save_lost()}
           {:else if save.savedAt}
-            <CheckIcon class="size-3.5" /> Saved {fmtTime(save.savedAt)}
+            <CheckIcon class="size-3.5" /> {m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })}
           {/if}
         </span>
       {/if}
@@ -694,13 +707,15 @@
         data-testid="docx-comments-toggle"
       >
         <MessageSquareIcon />
-        Comments{shownComments.length ? ` (${shownComments.length})` : ''}
+        {shownComments.length
+          ? m.drive_docx_comments_count({ count: shownComments.length })
+          : m.drive_docx_comments()}
       </Button>
       {#if layout === 'print'}
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Zoom out"
+          aria-label={m.drive_docx_zoom_out()}
           onclick={() => zoomBy(-0.1)}
           disabled={phase === 'error'}
         >
@@ -712,7 +727,7 @@
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Zoom in"
+          aria-label={m.drive_docx_zoom_in()}
           onclick={() => zoomBy(0.1)}
           disabled={phase === 'error'}
         >
@@ -730,7 +745,7 @@
           data-testid="docx-zoom-fit"
         >
           <MoveHorizontalIcon />
-          Fit width
+          {m.drive_docx_fit_width()}
         </Button>
         <Button
           variant={zoom === 1 ? 'secondary' : 'ghost'}
@@ -751,7 +766,7 @@
             data-testid="docx-edit"
           >
             <PencilIcon />
-            Edit
+            {m.drive_doc_edit()}
           </Button>
         {/if}
       {:else}
@@ -760,12 +775,17 @@
           size="sm"
           onclick={finishEdit}
           disabled={lock.kind === 'starting'}
-          data-testid="docx-done">Done</Button
+          data-testid="docx-done">{m.drive_doc_done()}</Button
         >
       {/if}
     </div>
   </div>
   {#if lock.kind === 'locked'}
+    {@const [before, after] = aroundName(
+      lock.tookOver
+        ? m.drive_doc_lost_taken_over({ name: NAME_SLOT })
+        : m.drive_docx_lock_editing({ name: NAME_SLOT }),
+    )}
     <div
       class="flex flex-col gap-2 border-b border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
       role="alert"
@@ -776,32 +796,27 @@
             class="size-4 text-muted-foreground"
           />{/if}
         <span class="flex-1">
-          {#if lock.tookOver}
-            <strong data-testid="docx-lock-holder">{lock.holder?.name ?? 'Someone'}</strong> took over
-            editing. This copy is read-only now.
-          {:else}
-            <strong data-testid="docx-lock-holder">{lock.holder?.name ?? 'Someone'}</strong> is editing
-            this document. This copy is read-only.
-          {/if}
+          {before}<strong data-testid="docx-lock-holder"
+            >{lock.holder?.name ?? m.drive_doc_someone()}</strong
+          >{after}
         </span>
         <Button
           size="sm"
           variant="outline"
           onclick={() => startEditing(true)}
-          data-testid="docx-takeover">{lock.tookOver ? 'Take it back' : 'Take over'}</Button
+          data-testid="docx-takeover">{lock.tookOver ? m.drive_doc_take_back() : m.drive_sheet_take_over()}</Button
         >
       </div>
       {#if dirty}
         <div class="flex flex-wrap items-center gap-3">
           <span class="flex-1"
-            >Your changes were not saved. They stay on screen below; download them to keep them —
-            taking over loads the saved version.</span
+            >{m.drive_docx_unsaved_download_hint()}</span
           >
           <Button
             size="sm"
             variant="outline"
             onclick={downloadDraft}
-            data-testid="docx-download-draft"><DownloadIcon />Download my changes</Button
+            data-testid="docx-download-draft"><DownloadIcon />{m.drive_docx_download_changes()}</Button
           >
         </div>
       {/if}
@@ -812,7 +827,7 @@
       testid="docx-lock-error"
       error={lockError.error}
       agent={lockError.agent}
-      attempted="Starting, keeping or finishing an edit session on this Word document"
+      attempted={m.drive_docx_lock_attempted()}
     />{/if}
   {#if notices.length > 0 && layout === 'print'}
     <ul
@@ -828,9 +843,9 @@
     <ErrorNotice
       class="m-6"
       testid="docx-error"
-      error={`This Word document could not be opened: ${error?.error ?? ''}`}
+      error={m.drive_docx_open_failed({ error: error?.error ?? '' })}
       agent={error?.agent ?? null}
-      attempted="Opening a Word document in the browser viewer"
+      attempted={m.drive_docx_open_attempted()}
     />
   {/if}
   {#if layout === 'edit' && session && editor && pmState}
@@ -847,8 +862,8 @@
       <ErrorNotice
         class="border-b px-3 py-1.5 text-xs"
         testid="docx-track-refused"
-        error="This document tracks changes, but your name isn’t known here, so your edit wasn’t made."
-        attempted="Editing a Word document that tracks changes without a known reviewer name"
+        error={m.drive_docx_track_refused()}
+        attempted={m.drive_docx_track_refused_attempted()}
       />
     {/if}
     {#if linkOpen}
@@ -857,17 +872,17 @@
         onsubmit={applyLink}
         data-testid="docx-link-form"
       >
-        <label class="text-xs text-muted-foreground" for="docx-link-target">Link to</label>
+        <label class="text-xs text-muted-foreground" for="docx-link-target">{m.drive_docx_link_to()}</label>
         <Input
           dictation={false}
           id="docx-link-target"
           class="h-7 max-w-md flex-1 text-xs"
-          placeholder="https://… or #bookmark"
+          placeholder={m.drive_docx_link_placeholder()}
           bind:value={linkValue}
           data-testid="docx-link-input"
         />
         <Button size="sm" class="h-7 text-xs" type="submit" data-testid="docx-link-apply"
-          >Apply</Button
+          >{m.drive_md_link_apply()}</Button
         >
         {#if pmState && linkAt(pmState)}
           <Button
@@ -876,7 +891,7 @@
             class="h-7 text-xs"
             type="button"
             onclick={removeLink}
-            data-testid="docx-link-remove">Remove link</Button
+            data-testid="docx-link-remove">{m.drive_docx_link_remove()}</Button
           >
         {/if}
         <Button
@@ -884,12 +899,12 @@
           variant="ghost"
           class="h-7 text-xs"
           type="button"
-          onclick={() => (linkOpen = false)}>Cancel</Button
+          onclick={() => (linkOpen = false)}>{m.drive_docx_cancel()}</Button
         >
         {#if linkError}<ErrorNotice
             class="w-full text-xs"
             error={linkError}
-            attempted="Adding a link in a Word document"
+            attempted={m.drive_docx_link_attempted()}
           />{/if}
       </form>
     {/if}
@@ -898,7 +913,7 @@
         testid="docx-image-error"
         error={imageError.error}
         agent={imageError.agent}
-        attempted="Adding a picture to a Word document"
+        attempted={m.drive_docx_picture_attempted()}
       />{/if}
   {/if}
   <input
@@ -953,7 +968,7 @@
         editable={layout === 'edit' && !readOnly && !!editor}
         canAdd={!!pmState && !pmState.selection.empty}
         active={activeComment}
-        hint={canEdit ? 'Choose Edit to add, answer or resolve comments.' : null}
+        hint={canEdit ? m.drive_docx_comments_edit_hint() : null}
         onselect={selectComment}
         onadd={(text) => onComment((who, s) => addComment(s, who, text))}
         onreply={(id, text) => onComment((who, s) => replyToComment(s, who, id, text))}

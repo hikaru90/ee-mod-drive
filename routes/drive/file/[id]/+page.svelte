@@ -22,12 +22,13 @@
   import RevisionsPanel from '../../../../components/revisions-panel.svelte'
   import ShareDialog from '../../../../components/share-dialog.svelte'
   import { driveApi, formatSize } from '../../../../client/api'
-  import { datedLabel, driveItemKind, initialsOf } from '../../../../client/display'
+  import { datedKindLabel, datedLabel, driveItemKind, initialsOf, intlLocale } from '../../../../client/display'
   import { driveShownError } from '../../../../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import OfficeViewerLoader from '../../../../office/office-viewer-loader.svelte'
   import { OFFICE_VIEWERS } from '../../../../office/viewers'
   import { m } from '../../../../m'
+  import { rootLabel } from '../../../../client/root-label'
 
   /**
    * Open a file, full width (P-3): the path and the file's name across the
@@ -43,7 +44,7 @@
   declarePresenceFocus(() => ({ kind: 'drive_file', id: data.file.id }))
   const contentUrl = $derived(`/api/drive/files/${data.file.id}/content`)
   const fmt = (d: string | Date) =>
-    new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    new Date(d).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
   const revisioned = $derived(data.kind === 'markdown' || data.kind === 'csv')
   /** The format's own viewer for PDF/Word/PowerPoint once it has one (plan/phase-office-files.md), else the old preview. */
   const officeViewer = $derived(
@@ -81,11 +82,11 @@
 
   /** Closing the viewer returns to Messages when opened from there, else the folder the file is in (or the path's root). */
   const back = $derived.by(() => {
-    if (data.returnTo) return data.returnTo
+    if (data.returnTo) return { href: data.returnTo.href, label: rootLabel(data.returnTo) }
     const parent = data.path.at(-1)
     return parent
       ? { href: resolve(`/drive/folder/${parent.id}`), label: parent.name }
-      : { href: data.root.href, label: data.root.label }
+      : { href: data.root.href, label: rootLabel(data.root) }
   })
 
   /** The details panel beside the viewer: shown unless put away (remembered per browser). */
@@ -291,7 +292,7 @@
           <a
             href={data.root.href}
             class="text-muted-foreground hover:text-foreground"
-            data-testid="drive-path-root">{data.root.label}</a
+            data-testid="drive-path-root">{rootLabel(data.root)}</a
           >
           {#each data.path as crumb (crumb.id)}
             <span class="text-muted-foreground">/</span>
@@ -316,7 +317,7 @@
         </h2>
         <p class="text-sm text-muted-foreground" data-testid="drive-file-meta">
           {#if dated}<span title={dated.full} data-testid="drive-file-dated"
-              >{dated.month} <span class="text-xs">{dated.kind}</span></span
+              >{dated.month} <span class="text-xs">{datedKindLabel(dated.kind)}</span></span
             > ·
           {/if}{data.canEdit
             ? m.drive_file_meta({ size: formatSize(meta.size), changed: fmt(meta.updatedAt) })

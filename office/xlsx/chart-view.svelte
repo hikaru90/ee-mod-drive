@@ -141,7 +141,7 @@
       <span
         class="cv-cached pointer-events-auto absolute top-1.5 left-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300"
         title={m.drive_sheet_chart_cached()}
-        data-testid="xlsx-chart-cached">cached</span
+        data-testid="xlsx-chart-cached">{m.drive_sheet_chart_cached_badge()}</span
       >
     {/if}
     {#if scene.unsupported.length > 0}

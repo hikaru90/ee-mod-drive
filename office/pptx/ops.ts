@@ -17,6 +17,7 @@ import {
   REL_MODERN_COMMENTS,
 } from 'eigen-sdk/official/office/pptx/comments'
 import { imageSize } from './media'
+import { m } from '../../m'
 import { PptxError, presentationPart, readDeck, sourceOf, walkShapes, type Deck, type GroupXfrm, type ShapeNode, type Slide, type Xfrm } from 'eigen-sdk/official/office/pptx/model'
 import { findPlaceholder, resolveSlide, type RNode } from './resolve'
 import { a, attr, children, intAttr, isEl, kids, NS, p, REL_TYPE } from 'eigen-sdk/official/office/pptx/xml'
@@ -622,11 +623,11 @@ function insertPicture(rec: Rec, op: Extract<DeckOp, { kind: 'insertPicture' }>)
   const slide = slideOf(deck, op.slide)
   const type = op.contentType.toLowerCase()
   const ext = PICTURE_TYPES[type]
-  if (!ext) throw new PptxError(`Pictures of type ${op.contentType || 'unknown'} can't be added. Use PNG, JPEG, GIF or BMP.`)
+  if (!ext) throw new PptxError(op.contentType ? m.drive_pptx_picture_type_refused({ type: op.contentType }) : m.drive_pptx_picture_type_unknown())
   let box = op.box
   if (!box) {
     const size = imageSize(op.bytes, type)
-    if (!size || size.width <= 0 || size.height <= 0) throw new PptxError(`${op.name || 'The picture'} could not be read as ${ext.toUpperCase()}.`)
+    if (!size || size.width <= 0 || size.height <= 0) throw new PptxError(op.name ? m.drive_pptx_picture_unreadable({ name: op.name, format: ext.toUpperCase() }) : m.drive_pptx_picture_unreadable_unnamed({ format: ext.toUpperCase() }))
     const k = Math.min(1, (deck.size.cx * 0.8) / (size.width * 9525), (deck.size.cy * 0.8) / (size.height * 9525))
     const cx = Math.round(size.width * 9525 * k)
     const cy = Math.round(size.height * 9525 * k)

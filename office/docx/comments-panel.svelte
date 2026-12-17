@@ -8,6 +8,8 @@
   import TrashIcon from '@lucide/svelte/icons/trash'
   import { Button, Textarea, enterSends } from 'eigen-sdk/official/ui'
   import { authorColor } from './review-colors'
+  import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
 
   /**
    * The comments margin of a Word document: threads in document order
@@ -89,7 +91,7 @@
   const fmtDate = (iso: string | null) => {
     if (!iso) return ''
     const d = new Date(iso)
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
   }
   const isDraft = (kind: Draft['kind'], id?: string) => draft?.kind === kind && (id === undefined || (draft.kind !== 'new' && draft.id === id))
 </script>
@@ -99,7 +101,7 @@
     <Textarea class="min-h-16 text-xs" aria-label={label} bind:value={text} onkeydown={enterSends()} data-testid="docx-comment-input" />
     <div class="flex gap-1.5">
       <Button size="sm" class="h-7 text-xs" type="submit" disabled={!text.trim()} data-testid="docx-comment-save">{label}</Button>
-      <Button size="sm" variant="ghost" class="h-7 text-xs" type="button" onclick={() => (draft = null)}>Cancel</Button>
+      <Button size="sm" variant="ghost" class="h-7 text-xs" type="button" onclick={() => (draft = null)}>{m.drive_docx_cancel()}</Button>
     </div>
   </form>
 {/snippet}
@@ -108,42 +110,42 @@
   <div class="flex flex-col gap-0.5" data-testid="docx-comment" data-comment-id={c.id}>
     <div class="flex items-center gap-1.5">
       <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white" style:background={authorColor(c.author)} aria-hidden="true">{c.initials || '?'}</span>
-      <span class="truncate text-xs font-medium" data-testid="docx-comment-author">{c.author || 'Unknown author'}</span>
+      <span class="truncate text-xs font-medium" data-testid="docx-comment-author">{c.author || m.drive_docx_unknown_author()}</span>
       <time class="ms-auto shrink-0 text-xs text-muted-foreground" datetime={c.date ?? undefined}>{fmtDate(c.date)}</time>
     </div>
     {#if isDraft('edit', c.id)}
-      {@render editor('Save')}
+      {@render editor(m.drive_docx_save())}
     {:else}
       <p class="whitespace-pre-wrap text-xs" data-testid="docx-comment-text">{c.text}</p>
     {/if}
     {#if canWrite && !draft}
       <div class="flex flex-wrap gap-0.5">
         {#if c.author === me}
-          <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => open({ kind: 'edit', id: c.id }, c.text)} aria-label="Edit comment"><PencilIcon class="size-3" />Edit</Button>
+          <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => open({ kind: 'edit', id: c.id }, c.text)} aria-label={m.drive_docx_comment_edit_label()}><PencilIcon class="size-3" />{m.drive_docx_comment_edit()}</Button>
         {/if}
-        <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => ondelete(c.id)} aria-label="Delete comment"><TrashIcon class="size-3" />Delete</Button>
+        <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => ondelete(c.id)} aria-label={m.drive_docx_comment_delete_label()}><TrashIcon class="size-3" />{m.drive_docx_comment_delete()}</Button>
       </div>
     {/if}
   </div>
 {/snippet}
 
-<aside class="flex w-72 shrink-0 flex-col border-s bg-background text-sm" aria-label="Comments" data-testid="docx-comments">
+<aside class="flex w-72 shrink-0 flex-col border-s bg-background text-sm" aria-label={m.drive_docx_comments()} data-testid="docx-comments">
   <div class="flex items-center gap-2 border-b px-3 py-2">
-    <h2 class="text-xs font-semibold">Comments ({comments.length})</h2>
+    <h2 class="text-xs font-semibold">{m.drive_docx_comments_count({ count: comments.length })}</h2>
     {#if canWrite}
-      <Button variant="outline" size="sm" class="ms-auto h-7 text-xs" disabled={!canAdd || draft !== null} onclick={() => open({ kind: 'new' })} title={canAdd ? 'Comment on the selected text' : 'Select some text to comment on it'} data-testid="docx-comment-add">
-        <MessageSquarePlusIcon />Comment
+      <Button variant="outline" size="sm" class="ms-auto h-7 text-xs" disabled={!canAdd || draft !== null} onclick={() => open({ kind: 'new' })} title={canAdd ? m.drive_docx_comment_add_hint() : m.drive_docx_comment_add_select()} data-testid="docx-comment-add">
+        <MessageSquarePlusIcon />{m.drive_docx_comment()}
       </Button>
     {/if}
   </div>
   {#if me === null}
-    <p class="border-b px-3 py-2 text-xs text-muted-foreground" data-testid="docx-comments-off">Your name isn't known here, so adding and answering comments is off.</p>
+    <p class="border-b px-3 py-2 text-xs text-muted-foreground" data-testid="docx-comments-off">{m.drive_docx_comments_off()}</p>
   {:else if !editable && hint}
     <p class="border-b px-3 py-2 text-xs text-muted-foreground" data-testid="docx-comments-hint">{hint}</p>
   {/if}
   <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2">
     {#if isDraft('new')}
-      <div class="rounded-md border p-2">{@render editor('Comment')}</div>
+      <div class="rounded-md border p-2">{@render editor(m.drive_docx_comment())}</div>
     {/if}
     {#each threads as t (t.root.id)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the thread's buttons are the keyboard path; a click anywhere shows its text) -->
@@ -156,26 +158,26 @@
         data-active={active === t.root.id ? '1' : '0'}
         onclick={() => onselect(t.root.id)}
       >
-        {#if t.root.done}<span class="text-xs font-medium text-muted-foreground" data-testid="docx-thread-resolved">Resolved</span>{/if}
+        {#if t.root.done}<span class="text-xs font-medium text-muted-foreground" data-testid="docx-thread-resolved">{m.drive_docx_resolved()}</span>{/if}
         {@render comment(t.root)}
         {#each t.replies as r (r.id)}
           <div class="border-s-2 ps-2">{@render comment(r)}</div>
         {/each}
         {#if isDraft('reply', t.root.id)}
-          {@render editor('Reply')}
+          {@render editor(m.drive_docx_reply())}
         {:else if canWrite && !draft}
           <div class="flex flex-wrap gap-0.5 border-t pt-1">
             {#if !t.root.done}
-              <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => open({ kind: 'reply', id: t.root.id })} data-testid="docx-comment-reply"><ReplyIcon class="size-3" />Reply</Button>
-              <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => ondone(t.root.id, true)} data-testid="docx-comment-resolve"><CircleCheckIcon class="size-3" />Resolve</Button>
+              <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => open({ kind: 'reply', id: t.root.id })} data-testid="docx-comment-reply"><ReplyIcon class="size-3" />{m.drive_docx_reply()}</Button>
+              <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => ondone(t.root.id, true)} data-testid="docx-comment-resolve"><CircleCheckIcon class="size-3" />{m.drive_docx_resolve()}</Button>
             {:else}
-              <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => ondone(t.root.id, false)} data-testid="docx-comment-reopen"><RotateCcwIcon class="size-3" />Reopen</Button>
+              <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs" onclick={() => ondone(t.root.id, false)} data-testid="docx-comment-reopen"><RotateCcwIcon class="size-3" />{m.drive_docx_reopen()}</Button>
             {/if}
           </div>
         {/if}
       </div>
     {:else}
-      <p class="px-1 py-2 text-xs text-muted-foreground">No comments yet.{canWrite ? ' Select text and choose Comment.' : ''}</p>
+      <p class="px-1 py-2 text-xs text-muted-foreground">{canWrite ? m.drive_docx_no_comments_hint() : m.drive_docx_no_comments()}</p>
     {/each}
   </div>
 </aside>

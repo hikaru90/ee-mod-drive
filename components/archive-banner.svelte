@@ -5,6 +5,7 @@
   import { driveShownError } from '../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import { m } from '../m'
+  import { intlLocale } from '../client/display'
 
   /**
    * On an opened file or folder: says when it is archived (or sits inside an
@@ -25,7 +26,7 @@
   let error = $state<ShownError | null>(null)
   let busy = $state(false)
   const when = (d: string | Date) =>
-    new Date(d).toLocaleDateString(undefined, { dateStyle: 'medium' })
+    new Date(d).toLocaleDateString(intlLocale(), { dateStyle: 'medium' })
 
   async function unarchive() {
     error = null

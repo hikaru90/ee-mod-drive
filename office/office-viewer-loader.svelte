@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { OfficeViewerModule, OfficeViewerProps } from './viewers'
+  import { m } from '../m'
   import { AppUpdatedError, AppUpdatedNotice, checkUpdated, ErrorNotice, loadChunk, reloadPage, type CheckUpdated } from 'eigen-sdk/official/ui'
 
   /**
@@ -29,7 +30,7 @@
     class="flex flex-1 items-center justify-center text-sm text-muted-foreground"
     data-testid="drive-office-loading"
   >
-    Opening {viewerProps.name}…
+    {m.drive_office_opening({ name: viewerProps.name })}
   </div>
 {:then viewer}
   <viewer.default {...viewerProps} />
@@ -39,14 +40,14 @@
       class="m-6"
       testid="drive-office-error"
       {reload}
-      attempted={`Loading the office viewer for ${viewerProps.name} in the browser`}
+      attempted={m.drive_office_load_attempted({ name: viewerProps.name })}
     />
   {:else}
     <ErrorNotice
       class="m-6"
       testid="drive-office-error"
-      error={`The viewer could not be loaded: ${err instanceof Error ? err.message : String(err)}`}
-      attempted={`Loading the office viewer for ${viewerProps.name} in the browser`}
+      error={m.drive_office_load_failed({ error: err instanceof Error ? err.message : String(err) })}
+      attempted={m.drive_office_load_attempted({ name: viewerProps.name })}
     />
   {/if}
 {/await}

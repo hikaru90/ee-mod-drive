@@ -38,6 +38,8 @@
   } from './organise-plan'
   import { drawThumbnail } from './page-view'
   import PdfPicker from './pdf-picker.svelte'
+  import { m } from '../../m'
+  import { aroundName, NAME_SLOT } from './labels'
   import { openPdf, type PdfLoadingTask } from 'eigen-sdk/official/office/pdf/pdfjs'
 
   /**
@@ -126,9 +128,11 @@
   const statusLine = $derived(
     [
       picked.length
-        ? `${picked.length} of ${items.length} selected`
-        : `${items.length} ${items.length === 1 ? 'page' : 'pages'}`,
-      dirty ? 'not saved' : '',
+        ? m.drive_pdf_org_selected({ count: picked.length, total: items.length })
+        : items.length === 1
+          ? m.drive_pdf_org_pages_one()
+          : m.drive_pdf_org_pages_many({ count: items.length }),
+      dirty ? m.drive_pdf_not_saved() : '',
     ]
       .filter(Boolean)
       .join(' · '),
@@ -182,7 +186,7 @@
         return
       }
       if (view.state !== 'held') {
-        lock = { kind: 'error', error: 'The file could not be opened for editing.', agent: null }
+        lock = { kind: 'error', error: m.drive_pdf_lock_open_failed(), agent: null }
         return
       }
       const now = await driveApi.readBytes(fileId)
@@ -291,7 +295,7 @@
       void task?.destroy()
       notice = {
         kind: 'error',
-        text: `Pages of “${file.name}” could not be added: ${messageOf(err)}`,
+        text: m.drive_pdf_org_add_failed({ name: file.name, error: messageOf(err) }),
         agent: driveShownError(err).agent,
       }
     } finally {
@@ -466,7 +470,7 @@
       } else
         notice = {
           kind: 'error',
-          text: `The changes could not be saved: ${messageOf(err)}`,
+          text: m.drive_pdf_save_failed({ error: messageOf(err) }),
           agent: driveShownError(err).agent,
         }
     } finally {
@@ -488,23 +492,26 @@
         sources,
         picked.map((i) => items[i]!),
       )
-      const fileName = `${baseName(name)} (pages ${pageRangesLabel(picked.map((i) => i + 1))}).pdf`
+      const fileName = `${m.drive_pdf_org_extract_name({ name: baseName(name), pages: pageRangesLabel(picked.map((i) => i + 1)) })}.pdf`
       const upload = new File([out.bytes.slice().buffer as ArrayBuffer], fileName, {
         type: 'application/pdf',
       })
       const res = await driveApi.upload(folderId, [upload], 'keep_both')
       const created = res.uploaded[0]
-      if (!created) throw new Error(res.errors.join(' ') || 'The Drive did not take the file.')
+      if (!created) throw new Error(res.errors.join(' ') || m.drive_pdf_org_upload_refused())
       notice = {
         kind: 'ok',
-        text: `Saved the ${picked.length === 1 ? 'page' : `${picked.length} pages`} as “${created.name}” next to this file.`,
-        link: { href: resolve(`/drive/file/${created.id}`), label: 'Open it' },
+        text:
+          picked.length === 1
+            ? m.drive_pdf_org_extracted_one({ name: created.name })
+            : m.drive_pdf_org_extracted_many({ count: picked.length, name: created.name }),
+        link: { href: resolve(`/drive/file/${created.id}`), label: m.drive_pdf_org_open_it() },
         warnings: out.warnings,
       }
     } catch (err) {
       notice = {
         kind: 'error',
-        text: `The pages could not be extracted: ${messageOf(err)}`,
+        text: m.drive_pdf_org_extract_failed({ error: messageOf(err) }),
         agent: driveShownError(err).agent,
       }
     } finally {
@@ -533,10 +540,13 @@
       const parts: File[] = []
       const warningsByPart: string[][] = []
       for (const [from, to] of runs) {
-        const label = from === to ? `page ${from + 1}` : `pages ${from + 1}–${to + 1}`
+        const partName =
+          from === to
+            ? m.drive_pdf_org_part_one({ name: baseName(name), page: from + 1 })
+            : m.drive_pdf_org_part_many({ name: baseName(name), from: from + 1, to: to + 1 })
         const out = await composePdf(sources, items.slice(from, to + 1))
         parts.push(
-          new File([out.bytes.slice().buffer as ArrayBuffer], `${baseName(name)} (${label}).pdf`, {
+          new File([out.bytes.slice().buffer as ArrayBuffer], `${partName}.pdf`, {
             type: 'application/pdf',
           }),
         )
@@ -545,13 +555,19 @@
       const res = await driveApi.upload(folderId, parts, 'keep_both')
       const created = res.uploaded
       if (created.length !== parts.length)
-        throw new Error(res.errors.join(' ') || 'The Drive did not take every file.')
+        throw new Error(res.errors.join(' ') || m.drive_pdf_org_upload_refused_many())
+      const names = created.map((c) => m.drive_archive_banner_folder_quoted({ name: c.name })).join(', ')
       notice = {
         kind: 'ok',
-        text: `Split ${picked.length === 1 ? '1 page' : `${picked.length} pages`} into ${created.length === 1 ? '1 file' : `${created.length} files`} next to this one: ${created.map((c) => `“${c.name}”`).join(', ')}.`,
+        text:
+          picked.length === 1
+            ? m.drive_pdf_org_split_one({ names })
+            : created.length === 1
+              ? m.drive_pdf_org_split_many_one({ count: picked.length, names })
+              : m.drive_pdf_org_split_many({ count: picked.length, files: created.length, names }),
         link: {
           href: folderId ? resolve(`/drive/folder/${folderId}`) : resolve('/drive'),
-          label: 'Open the folder',
+          label: m.drive_pdf_org_open_folder(),
         },
         warnings: created.flatMap((c, k) =>
           (warningsByPart[k] ?? []).map((w) => `${c.name}: ${w}`),
@@ -560,7 +576,7 @@
     } catch (err) {
       notice = {
         kind: 'error',
-        text: `The pages could not be split off: ${messageOf(err)}`,
+        text: m.drive_pdf_org_split_failed({ error: messageOf(err) }),
         agent: driveShownError(err).agent,
       }
     } finally {
@@ -590,13 +606,13 @@
   <div
     class="flex flex-wrap items-center gap-1 border-b bg-muted/30 px-2 py-1.5 text-sm"
     role="toolbar"
-    aria-label="Organise pages"
+    aria-label={m.drive_pdf_org_toolbar()}
   >
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Rotate left"
-      title="Rotate left"
+      aria-label={m.drive_pdf_org_rotate_left()}
+      title={m.drive_pdf_org_rotate_left()}
       disabled={!canStage || picked.length === 0}
       onclick={() => rotate(-90)}
       data-testid="pdf-org-rotate-left"><RotateCcwIcon class="size-4" /></Button
@@ -604,8 +620,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Rotate right"
-      title="Rotate right"
+      aria-label={m.drive_pdf_org_rotate_right()}
+      title={m.drive_pdf_org_rotate_right()}
       disabled={!canStage || picked.length === 0}
       onclick={() => rotate(90)}
       data-testid="pdf-org-rotate-right"><RotateCwIcon class="size-4" /></Button
@@ -613,8 +629,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Delete pages"
-      title="Delete pages (Delete)"
+      aria-label={m.drive_pdf_org_delete()}
+      title={m.drive_pdf_org_delete_hint()}
       disabled={!canStage || picked.length === 0}
       onclick={remove}
       data-testid="pdf-org-delete"><Trash2Icon class="size-4" /></Button
@@ -625,39 +641,39 @@
       size="sm"
       disabled={!canStage}
       onclick={insertBlank}
-      data-testid="pdf-org-insert-blank"><SquarePlusIcon class="size-4" /> Blank page</Button
+      data-testid="pdf-org-insert-blank"><SquarePlusIcon class="size-4" /> {m.drive_pdf_org_blank_page()}</Button
     >
     <Button
       variant="ghost"
       size="sm"
       disabled={!canStage}
       onclick={() => (picking = true)}
-      data-testid="pdf-org-insert-pdf"><FilePlusIcon class="size-4" /> From a PDF…</Button
+      data-testid="pdf-org-insert-pdf"><FilePlusIcon class="size-4" /> {m.drive_pdf_org_from_pdf()}</Button
     >
     {#if folderId !== undefined}
       <Button
         variant="ghost"
         size="sm"
-        title="Save the selected pages as a new PDF next to this file"
+        title={m.drive_pdf_org_extract_hint()}
         disabled={picked.length === 0 || busy !== null || lock.kind === 'starting'}
         onclick={extract}
-        data-testid="pdf-org-extract"><FileOutputIcon class="size-4" /> Extract</Button
+        data-testid="pdf-org-extract"><FileOutputIcon class="size-4" /> {m.drive_pdf_org_extract()}</Button
       >
       <Button
         variant="ghost"
         size="sm"
-        title="One new PDF per run of selected pages, next to this file"
+        title={m.drive_pdf_org_split_hint()}
         disabled={picked.length === 0 || busy !== null || lock.kind === 'starting'}
         onclick={split}
-        data-testid="pdf-org-split"><ScissorsIcon class="size-4" /> Split</Button
+        data-testid="pdf-org-split"><ScissorsIcon class="size-4" /> {m.drive_pdf_org_split()}</Button
       >
     {/if}
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Undo"
-      title="Undo (⌘Z)"
+      aria-label={m.drive_md_undo()}
+      title={m.drive_sheet_undo()}
       disabled={!canStage || undoStack.length === 0}
       onclick={undo}
       data-testid="pdf-org-undo"><Undo2Icon class="size-4" /></Button
@@ -665,8 +681,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Redo"
-      title="Redo (⇧⌘Z)"
+      aria-label={m.drive_md_redo()}
+      title={m.drive_sheet_redo()}
       disabled={!canStage || redoStack.length === 0}
       onclick={redo}
       data-testid="pdf-org-redo"><Redo2Icon class="size-4" /></Button
@@ -676,33 +692,34 @@
       aria-live="polite"
       data-testid="pdf-org-status"
       >{busy === 'saving'
-        ? 'Saving…'
+        ? m.drive_sheet_saving()
         : busy === 'extracting'
-          ? 'Extracting…'
+          ? m.drive_pdf_org_extracting()
           : busy === 'splitting'
-            ? 'Splitting…'
+            ? m.drive_pdf_org_splitting()
             : busy === 'inserting'
-              ? 'Adding pages…'
+              ? m.drive_pdf_org_adding()
               : statusLine}</span
     >
     <div class="ml-auto flex items-center gap-1">
       <Button variant="outline" size="sm" onclick={discard} data-testid="pdf-org-discard"
-        >{dirty ? 'Discard' : 'Done'}</Button
+        >{dirty ? m.drive_pdf_discard() : m.drive_doc_done()}</Button
       >
       <Button
         size="sm"
         disabled={lock.kind !== 'held' || !dirty || busy !== null}
         onclick={save}
-        data-testid="pdf-org-save">Save</Button
+        data-testid="pdf-org-save">{m.drive_dialog_save()}</Button
       >
     </div>
   </div>
 
   {#if lock.kind === 'starting'}
     <p class="border-b px-3 py-2 text-sm text-muted-foreground" role="status">
-      Opening for editing…
+      {m.drive_pdf_opening_for_editing()}
     </p>
   {:else if lock.kind === 'locked'}
+    {@const [before, after] = aroundName(m.drive_pdf_org_locked({ name: NAME_SLOT }))}
     <div
       class="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm"
       role="status"
@@ -710,14 +727,14 @@
     >
       <LockIcon class="size-4 text-muted-foreground" />
       <span class="flex-1"
-        ><strong data-testid="pdf-org-lock-holder">{lock.holder.name}</strong> is editing. You see the
-        last saved version and can arrange pages once they are done.</span
+        >{before}<strong data-testid="pdf-org-lock-holder">{lock.holder.name}</strong>{after}</span
       >
       <Button size="sm" variant="outline" onclick={() => begin(true)} data-testid="pdf-org-takeover"
-        >Take over</Button
+        >{m.drive_sheet_take_over()}</Button
       >
     </div>
   {:else if lock.kind === 'lost'}
+    {@const [before, after] = aroundName(m.drive_pdf_org_lost({ name: NAME_SLOT }))}
     <div
       class="flex flex-wrap items-center gap-3 border-b border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
       role="alert"
@@ -725,11 +742,10 @@
     >
       <CircleAlertIcon class="size-4 text-destructive" />
       <span class="flex-1"
-        ><strong>{lock.holder?.name ?? 'Someone'}</strong> took over editing. Your page changes are not
-        saved; they are still here.</span
+        >{before}<strong>{lock.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
       >
       <Button size="sm" variant="outline" onclick={() => begin(true)} data-testid="pdf-org-takeover"
-        >Take it back</Button
+        >{m.drive_doc_take_back()}</Button
       >
     </div>
   {:else if lock.kind === 'stale'}
@@ -738,8 +754,7 @@
       role="alert"
       data-testid="pdf-org-stale"
     >
-      This file changed since you opened it, so these page changes can’t be saved over it. Extract
-      the pages you need, or discard to see the new version.
+      {m.drive_pdf_org_stale()}
     </p>
   {:else if lock.kind === 'error'}
     <ErrorNotice
@@ -747,7 +762,7 @@
       testid="pdf-org-lock-error"
       error={lock.error}
       agent={lock.agent}
-      attempted="Taking the edit lock on this PDF to organise its pages"
+      attempted={m.drive_pdf_org_lock_attempted()}
     />
   {/if}
 
@@ -757,7 +772,7 @@
       testid="pdf-org-notice"
       error={notice.text}
       agent={notice.agent ?? null}
-      attempted="Organising this PDF’s pages (adding, drawing, saving, extracting or splitting)"
+      attempted={m.drive_pdf_org_attempted()}
     />
   {:else if notice}
     <div class="border-b bg-muted/40 px-4 py-2 text-sm" role="status" data-testid="pdf-org-notice">
@@ -778,7 +793,7 @@
       class="pdf-org-grid"
       role="listbox"
       aria-multiselectable="true"
-      aria-label={`Pages of ${name}`}
+      aria-label={m.drive_pdf_org_grid({ name })}
       data-testid="pdf-org-grid"
     >
       {#each items as item, i (item.id)}
@@ -788,7 +803,11 @@
           class:drop-after={dropAt === items.length && i === items.length - 1}
           role="option"
           aria-selected={selected.has(item.id)}
-          aria-label={`Page ${i + 1}${item.kind === 'blank' ? ', blank' : item.source !== 0 ? `, from ${sources[item.source]!.name}` : ''}`}
+          aria-label={item.kind === 'blank'
+            ? m.drive_pdf_org_tile_blank({ page: i + 1 })
+            : item.source !== 0
+              ? m.drive_pdf_org_tile_from({ page: i + 1, name: sources[item.source]!.name })
+              : m.drive_pdf_org_tile({ page: i + 1 })}
           tabindex="0"
           draggable={canStage}
           data-testid="pdf-org-page"
@@ -810,7 +829,7 @@
             {@attach thumb(item)}
           ></span>
           <span class="text-xs text-muted-foreground tabular-nums">
-            {i + 1}{item.kind === 'blank' ? ' · blank' : ''}
+            {item.kind === 'blank' ? m.drive_pdf_org_tile_number_blank({ page: i + 1 }) : i + 1}
           </span>
         </li>
       {/each}

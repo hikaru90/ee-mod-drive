@@ -31,7 +31,6 @@
   import {
     foldEdits,
     hexRgb,
-    kindLabel,
     newKey,
     PdfEditError,
     rgbHex,
@@ -42,6 +41,8 @@
   } from 'eigen-sdk/official/office/pdf/annotate-model'
   import { CSS_PER_POINT } from './layout'
   import PdfComments from './pdf-comments.svelte'
+  import { m } from '../../m'
+  import { aroundName, NAME_SLOT, pdfKindLabel } from './labels'
   import PdfEditPage, { type EditTool } from './pdf-edit-page.svelte'
   import { type PdfJs, type PdfPage } from 'eigen-sdk/official/office/pdf/pdfjs'
 
@@ -95,18 +96,18 @@
 
   const EMPTY: Staged = { edits: [], fields: {}, flatten: false, properties: {} }
   const COLOURS = ['#ffd400', '#ff5c5c', '#3b82f6', '#22c55e', '#a855f7', '#000000']
-  const TOOLS: Array<{ tool: EditTool; label: string; icon: Component }> = [
-    { tool: 'select', label: 'Select and move', icon: MousePointerIcon },
-    { tool: 'Highlight', label: 'Highlight text', icon: HighlighterIcon },
-    { tool: 'Underline', label: 'Underline text', icon: UnderlineIcon },
-    { tool: 'StrikeOut', label: 'Strike text through', icon: StrikethroughIcon },
-    { tool: 'Squiggly', label: 'Squiggly underline', icon: WavesIcon },
-    { tool: 'Text', label: 'Note', icon: StickyNoteIcon },
-    { tool: 'FreeText', label: 'Text box', icon: TypeIcon },
-    { tool: 'Ink', label: 'Draw', icon: PenLineIcon },
-    { tool: 'Square', label: 'Rectangle', icon: SquareIcon },
-    { tool: 'Circle', label: 'Ellipse', icon: CircleIcon },
-    { tool: 'Line', label: 'Arrow', icon: MoveUpRightIcon },
+  const TOOLS: Array<{ tool: EditTool; label: () => string; icon: Component }> = [
+    { tool: 'select', label: m.drive_pdf_tool_select, icon: MousePointerIcon },
+    { tool: 'Highlight', label: m.drive_pdf_tool_highlight, icon: HighlighterIcon },
+    { tool: 'Underline', label: m.drive_pdf_tool_underline, icon: UnderlineIcon },
+    { tool: 'StrikeOut', label: m.drive_pdf_tool_strikeout, icon: StrikethroughIcon },
+    { tool: 'Squiggly', label: m.drive_pdf_kind_squiggly, icon: WavesIcon },
+    { tool: 'Text', label: m.drive_sheet_note_label, icon: StickyNoteIcon },
+    { tool: 'FreeText', label: m.drive_sheet_insert_textbox, icon: TypeIcon },
+    { tool: 'Ink', label: m.drive_pdf_tool_draw, icon: PenLineIcon },
+    { tool: 'Square', label: m.drive_sheet_shape_rect, icon: SquareIcon },
+    { tool: 'Circle', label: m.drive_pdf_kind_circle, icon: CircleIcon },
+    { tool: 'Line', label: m.drive_sheet_shape_arrow, icon: MoveUpRightIcon },
   ]
 
   let contents = $state.raw<PdfContents | null>(null)
@@ -235,7 +236,7 @@
         return
       }
       if (view.state !== 'held') {
-        lock = { kind: 'error', error: 'The file could not be opened for editing.', agent: null }
+        lock = { kind: 'error', error: m.drive_pdf_lock_open_failed(), agent: null }
         return
       }
       const now = await driveApi.readBytes(fileId)
@@ -356,7 +357,7 @@
       PropertiesDialog ??= (await import('./pdf-properties-dialog.svelte')).default
       propertiesOpen = true
     } catch (err) {
-      notice = { error: `The properties could not be opened: ${messageOf(err)}`, agent: null }
+      notice = { error: m.drive_pdf_properties_open_failed({ error: messageOf(err) }), agent: null }
     }
   }
 
@@ -384,7 +385,7 @@
       } else
         notice = {
           ...driveShownError(err),
-          error: `The changes could not be saved: ${messageOf(err)}`,
+          error: m.drive_pdf_save_failed({ error: messageOf(err) }),
         }
     } finally {
       busy = null
@@ -440,9 +441,9 @@
   <div
     class="flex flex-wrap items-center gap-1 border-b bg-muted/30 px-2 py-1.5 text-sm"
     role="toolbar"
-    aria-label="Annotate and fill"
+    aria-label={m.drive_pdf_editor_toolbar()}
   >
-    <div class="flex rounded-md border p-0.5" role="tablist" aria-label="Mode">
+    <div class="flex rounded-md border p-0.5" role="tablist" aria-label={m.drive_pdf_mode()}>
       <button
         type="button"
         role="tab"
@@ -450,10 +451,10 @@
         aria-selected={mode === 'annotate'}
         disabled={!author}
         title={author
-          ? 'Notes, markups and drawings'
-          : 'Annotating needs your name, which this page doesn’t have'}
+          ? m.drive_pdf_mode_annotate_hint()
+          : m.drive_pdf_mode_annotate_no_author()}
         onclick={() => (mode = 'annotate')}
-        data-testid="pdf-edit-mode-annotate">Annotate</button
+        data-testid="pdf-edit-mode-annotate">{m.drive_pdf_mode_annotate()}</button
       >
       <button
         type="button"
@@ -464,7 +465,7 @@
           mode = 'form'
           selected = null
         }}
-        data-testid="pdf-edit-mode-form">Fill form</button
+        data-testid="pdf-edit-mode-form">{m.drive_pdf_mode_form()}</button
       >
     </div>
     {#if mode === 'annotate'}
@@ -474,8 +475,8 @@
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={t.label}
-          title={t.label}
+          aria-label={t.label()}
+          title={t.label()}
           aria-pressed={tool === t.tool}
           disabled={!canAnnotate}
           onclick={() => {
@@ -486,7 +487,7 @@
         >
       {/each}
       <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-      <div class="flex items-center gap-0.5" role="radiogroup" aria-label="Colour">
+      <div class="flex items-center gap-0.5" role="radiogroup" aria-label={m.drive_pdf_colour()}>
         {#each COLOURS as c (c)}
           <button
             type="button"
@@ -494,7 +495,7 @@
             class="size-5 rounded-full border-2 aria-checked:border-foreground"
             style:background={c}
             aria-checked={colour === c}
-            aria-label={`Colour ${c}`}
+            aria-label={m.drive_pdf_colour_named({ colour: c })}
             disabled={!canAnnotate}
             onclick={() => pickColour(c)}
             data-testid="pdf-colour"
@@ -502,7 +503,7 @@
         {/each}
       </div>
       <label class="ml-1 flex items-center gap-1 text-xs text-muted-foreground">
-        Opacity
+        {m.drive_pdf_opacity()}
         <input
           type="range"
           min="0.1"
@@ -511,13 +512,13 @@
           value={opacity}
           disabled={!canAnnotate}
           onchange={(e) => pickOpacity(Number(e.currentTarget.value))}
-          aria-label="Opacity"
+          aria-label={m.drive_pdf_opacity()}
           data-testid="pdf-opacity"
         />
       </label>
       {#if tool === 'Ink' || tool === 'Square' || tool === 'Circle' || tool === 'Line'}
         <label class="ml-1 flex items-center gap-1 text-xs text-muted-foreground">
-          Width
+          {m.drive_pdf_width()}
           <input
             type="number"
             class="h-6 w-12 rounded border bg-background px-1"
@@ -525,15 +526,15 @@
             max="20"
             step="0.5"
             bind:value={strokeWidth}
-            aria-label="Line width"
+            aria-label={m.drive_pdf_line_width()}
           />
         </label>
       {/if}
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Delete the selected annotation"
-        title="Delete (Delete)"
+        aria-label={m.drive_pdf_delete_selected()}
+        title={m.drive_pdf_delete_selected_hint()}
         disabled={!canAnnotate || !selected}
         onclick={removeSelected}
         data-testid="pdf-edit-delete"><Trash2Icon class="size-4" /></Button
@@ -542,7 +543,7 @@
       <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
       <label
         class="flex items-center gap-1.5 text-xs"
-        title="Turns the form into page content for good"
+        title={m.drive_pdf_flatten_hint()}
       >
         <input
           type="checkbox"
@@ -551,17 +552,17 @@
           onchange={(e) => stage({ ...staged, flatten: e.currentTarget.checked })}
           data-testid="pdf-flatten"
         />
-        Flatten the form on save
+        {m.drive_pdf_flatten()}
       </label>
     {/if}
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Zoom out"
+      aria-label={m.drive_pdf_zoom_out()}
       onclick={() => setZoom(zoom / 1.25)}><ZoomOutIcon class="size-4" /></Button
     >
-    <Button variant="ghost" size="icon-sm" aria-label="Zoom in" onclick={() => setZoom(zoom * 1.25)}
+    <Button variant="ghost" size="icon-sm" aria-label={m.drive_pdf_zoom_in()} onclick={() => setZoom(zoom * 1.25)}
       ><ZoomInIcon class="size-4" /></Button
     >
     <Button
@@ -569,13 +570,13 @@
       size="sm"
       disabled={!contents}
       onclick={openProperties}
-      data-testid="pdf-edit-properties"><FileTextIcon class="size-4" /> Properties</Button
+      data-testid="pdf-edit-properties"><FileTextIcon class="size-4" /> {m.drive_pdf_properties()}</Button
     >
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Undo"
-      title="Undo (⌘Z)"
+      aria-label={m.drive_md_undo()}
+      title={m.drive_sheet_undo()}
       disabled={!canStage || undoStack.length === 0}
       onclick={undo}
       data-testid="pdf-edit-undo"><Undo2Icon class="size-4" /></Button
@@ -583,8 +584,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Redo"
-      title="Redo (⇧⌘Z)"
+      aria-label={m.drive_md_redo()}
+      title={m.drive_sheet_redo()}
       disabled={!canStage || redoStack.length === 0}
       onclick={redo}
       data-testid="pdf-edit-redo"><Redo2Icon class="size-4" /></Button
@@ -592,17 +593,17 @@
     <span
       class="ml-1 text-xs text-muted-foreground"
       aria-live="polite"
-      data-testid="pdf-edit-status">{busy === 'saving' ? 'Saving…' : dirty ? 'not saved' : ''}</span
+      data-testid="pdf-edit-status">{busy === 'saving' ? m.drive_sheet_saving() : dirty ? m.drive_pdf_not_saved() : ''}</span
     >
     <div class="ml-auto flex items-center gap-1">
       <Button variant="outline" size="sm" onclick={discard} data-testid="pdf-edit-discard"
-        >{dirty ? 'Discard' : 'Done'}</Button
+        >{dirty ? m.drive_pdf_discard() : m.drive_doc_done()}</Button
       >
       <Button
         size="sm"
         disabled={lock.kind !== 'held' || !dirty || busy !== null}
         onclick={save}
-        data-testid="pdf-edit-save">Save</Button
+        data-testid="pdf-edit-save">{m.drive_dialog_save()}</Button
       >
     </div>
   </div>
@@ -613,15 +614,15 @@
       role="status"
       data-testid="pdf-edit-no-author"
     >
-      Annotating is off: notes are signed with your name, and this page doesn’t know it. You can
-      still fill the form and set the properties.
+      {m.drive_pdf_no_author()}
     </p>
   {/if}
   {#if lock.kind === 'starting'}
     <p class="border-b px-3 py-2 text-sm text-muted-foreground" role="status">
-      Opening for editing…
+      {m.drive_pdf_opening_for_editing()}
     </p>
   {:else if lock.kind === 'locked'}
+    {@const [before, after] = aroundName(m.drive_pdf_editor_locked({ name: NAME_SLOT }))}
     <div
       class="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm"
       role="status"
@@ -629,17 +630,17 @@
     >
       <LockIcon class="size-4 text-muted-foreground" />
       <span class="flex-1"
-        ><strong data-testid="pdf-edit-lock-holder">{lock.holder.name}</strong> is editing. You see the
-        last saved version and can make changes once they are done.</span
+        >{before}<strong data-testid="pdf-edit-lock-holder">{lock.holder.name}</strong>{after}</span
       >
       <Button
         size="sm"
         variant="outline"
         onclick={() => begin(true)}
-        data-testid="pdf-edit-takeover">Take over</Button
+        data-testid="pdf-edit-takeover">{m.drive_sheet_take_over()}</Button
       >
     </div>
   {:else if lock.kind === 'lost'}
+    {@const [before, after] = aroundName(m.drive_pdf_editor_lost({ name: NAME_SLOT }))}
     <div
       class="flex flex-wrap items-center gap-3 border-b border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
       role="alert"
@@ -647,14 +648,13 @@
     >
       <CircleAlertIcon class="size-4 text-destructive" />
       <span class="flex-1"
-        ><strong>{lock.holder?.name ?? 'Someone'}</strong> took over editing. Your changes are not saved;
-        they are still here.</span
+        >{before}<strong>{lock.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
       >
       <Button
         size="sm"
         variant="outline"
         onclick={() => begin(true)}
-        data-testid="pdf-edit-takeover">Take it back</Button
+        data-testid="pdf-edit-takeover">{m.drive_doc_take_back()}</Button
       >
     </div>
   {:else if lock.kind === 'stale'}
@@ -663,8 +663,7 @@
       role="alert"
       data-testid="pdf-edit-stale"
     >
-      This file changed since you opened it, so these changes can’t be saved over it. Discard to see
-      the new version.
+      {m.drive_pdf_editor_stale()}
     </p>
   {:else if lock.kind === 'error'}
     <ErrorNotice
@@ -672,7 +671,7 @@
       testid="pdf-edit-lock-error"
       error={lock.error}
       agent={lock.agent}
-      attempted="Taking the edit lock on this PDF"
+      attempted={m.drive_pdf_lock_attempted()}
     />
   {/if}
   {#if loadError}
@@ -681,7 +680,7 @@
       testid="pdf-edit-load-error"
       error={loadError.error}
       agent={loadError.agent}
-      attempted="Reading this PDF’s annotations and form in the browser editor"
+      attempted={m.drive_pdf_load_attempted()}
     />
   {/if}
   {#if notice}
@@ -690,29 +689,26 @@
       testid="pdf-edit-notice"
       error={notice.error}
       agent={notice.agent}
-      attempted="Editing this PDF (staging, saving or opening its properties)"
+      attempted={m.drive_pdf_edit_attempted()}
     />
   {/if}
   {#if contents && mode === 'form'}
     {#if contents.form.kind === 'xfa-only'}
       <p class="border-b bg-muted/40 px-3 py-1.5 text-sm" role="status" data-testid="pdf-form-xfa">
-        This is an XFA form, a format PDF 2.0 retired: it can’t be filled here. Fill it in a reader
-        that supports XFA.
+        {m.drive_pdf_form_xfa()}
       </p>
     {:else if contents.form.kind === 'none'}
       <p class="border-b bg-muted/40 px-3 py-1.5 text-sm" role="status" data-testid="pdf-form-none">
-        This PDF has no form fields.
+        {m.drive_pdf_form_none()}
       </p>
     {:else if contents.form.kind === 'hybrid'}
       <p class="border-b bg-muted/40 px-3 py-1.5 text-sm" role="status">
-        This form also carries an XFA copy; saving fills the standard form and removes the XFA copy,
-        so every reader shows the same values.
+        {m.drive_pdf_form_hybrid()}
       </p>
     {/if}
     {#if staged.flatten}
       <p class="border-b bg-amber-50 dark:bg-warning/10 px-3 py-1.5 text-sm text-amber-900 dark:text-warning" role="status">
-        On save the form is flattened: the values become part of the pages and can no longer be
-        changed as fields.
+        {m.drive_pdf_form_flatten_note()}
       </p>
     {/if}
   {/if}
@@ -722,10 +718,7 @@
       role="status"
       data-testid="pdf-edit-others"
     >
-      {others === 1 ? '1 annotation' : `${others} annotations`} of other kinds (links, stamps, …) {others ===
-      1
-        ? 'is'
-        : 'are'} outlined while you edit and kept as they are.
+      {others === 1 ? m.drive_pdf_others_one() : m.drive_pdf_others_many({ count: others })}
     </p>
   {/if}
 
@@ -755,12 +748,12 @@
               onselect={onSelectAnnotation}
               {onmove}
               {onfield}
-              onerror={(m) => (notice = { error: m, agent: null })}
+              onerror={(message) => (notice = { error: message, agent: null })}
             />
           {/each}
         </div>
       {:else if !loadError}
-        <p class="p-6 text-sm text-muted-foreground">Reading the annotations and the form…</p>
+        <p class="p-6 text-sm text-muted-foreground">{m.drive_pdf_reading_annotations()}</p>
       {/if}
     </div>
     {#if contents && author}
@@ -782,7 +775,7 @@
   </div>
   {#if selectedAnnotation && mode === 'annotate'}
     <p class="sr-only" aria-live="polite">
-      {kindLabel(selectedAnnotation.kind)} selected
+      {m.drive_pdf_selected({ kind: pdfKindLabel(selectedAnnotation.kind) })}
     </p>
   {/if}
 </div>

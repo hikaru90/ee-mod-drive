@@ -8,6 +8,7 @@
   import { driveShownError } from '../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import { m } from '../m'
+  import { intlLocale } from '../client/display'
 
   /**
    * An HTML file: the page itself in its sandboxed frame, or its source. A
@@ -161,7 +162,7 @@
         {#if saving}{m.drive_file_html_saving()}
         {:else if dirty}{m.drive_file_html_unsaved()}
         {:else if savedAt}{m.drive_doc_saved_at({
-            time: savedAt.toLocaleTimeString(undefined, { timeStyle: 'short' }),
+            time: savedAt.toLocaleTimeString(intlLocale(), { timeStyle: 'short' }),
           })}{/if}
       </span>
       <Button size="sm" disabled={!dirty || saving} onclick={save} data-testid="drive-html-save"

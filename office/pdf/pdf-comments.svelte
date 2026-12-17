@@ -2,7 +2,10 @@
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check'
   import Trash2Icon from '@lucide/svelte/icons/trash-2'
   import { Button, DictationField, enterSends } from 'eigen-sdk/official/ui'
-  import { kindLabel, rgbHex, type PdfAnnotation } from 'eigen-sdk/official/office/pdf/annotate-model'
+  import { rgbHex, type PdfAnnotation } from 'eigen-sdk/official/office/pdf/annotate-model'
+  import { m } from '../../m'
+  import { intlLocale } from '../../client/display'
+  import { pdfKindLabel, pdfReviewState } from './labels'
 
   /**
    * The comments list of the PDF editor (P3): every note and markup with its
@@ -39,8 +42,8 @@
 
   const date = (iso: string | null) =>
     iso
-      ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-      : 'no date'
+      ? new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' })
+      : m.drive_pdf_comment_no_date()
   const reviewed = (a: PdfAnnotation) => a.review?.state === 'Completed'
 
   function sendReply(id: string) {
@@ -56,13 +59,13 @@
   }
 </script>
 
-<aside class="pdf-comments border-l bg-muted/20" aria-label="Comments" data-testid="pdf-comments">
+<aside class="pdf-comments border-l bg-muted/20" aria-label={m.drive_sheet_comments_toggle()} data-testid="pdf-comments">
   <h3 class="border-b px-3 py-2 text-sm font-medium">
-    Comments <span class="text-muted-foreground tabular-nums">({threads.length})</span>
+    {m.drive_sheet_comments_toggle()} <span class="text-muted-foreground tabular-nums">({threads.length})</span>
   </h3>
   {#if threads.length === 0}
     <p class="px-3 py-4 text-sm text-muted-foreground">
-      No notes or markups yet. Pick a tool and mark up the page.
+      {m.drive_pdf_comments_empty()}
     </p>
   {/if}
   <ol class="flex flex-col">
@@ -85,34 +88,34 @@
             style:background={a.color ? rgbHex(a.color) : 'transparent'}
             aria-hidden="true"
           ></span>
-          <span class="font-medium">{kindLabel(a.kind)}</span>
-          <span class="text-xs text-muted-foreground">p. {a.page + 1}</span>
+          <span class="font-medium">{pdfKindLabel(a.kind)}</span>
+          <span class="text-xs text-muted-foreground">{m.drive_pdf_comment_page({ page: a.page + 1 })}</span>
           {#if reviewed(a)}
-            <CircleCheckIcon class="ml-auto size-4 text-emerald-600 dark:text-success" aria-label="Reviewed" />
+            <CircleCheckIcon class="ml-auto size-4 text-emerald-600 dark:text-success" aria-label={m.drive_pdf_comment_reviewed()} />
           {:else if a.review && a.review.state !== 'None'}
-            <span class="ml-auto text-xs text-muted-foreground">{a.review.state}</span>
+            <span class="ml-auto text-xs text-muted-foreground">{pdfReviewState(a.review.state)}</span>
           {/if}
         </button>
         <p class="text-xs text-muted-foreground">
-          {a.author ?? 'Unknown author'} · {date(a.modified ?? a.created)}
+          {a.author ?? m.drive_pdf_comment_unknown_author()} · {date(a.modified ?? a.created)}
         </p>
         {#if editing === a.id}
           <DictationField field={editEl} kind="textarea" testid="pdf-comment-edit-voice" class="mt-1">
             <textarea
               bind:this={editEl}
               class="h-16 w-full rounded border bg-background p-1 pr-10 text-sm"
-              aria-label="Comment text"
+              aria-label={m.drive_pdf_comment_text()}
               onkeydown={enterSends(() => {
                 if (a.kind !== 'FreeText' || editText.trim()) saveEdit(a.id)
               })}
               bind:value={editText}></textarea>
           </DictationField>
           <div class="flex justify-end gap-1">
-            <Button size="sm" variant="ghost" onclick={() => (editing = null)}>Cancel</Button>
+            <Button size="sm" variant="ghost" onclick={() => (editing = null)}>{m.drive_dialog_cancel()}</Button>
             <Button
               size="sm"
               disabled={a.kind === 'FreeText' && !editText.trim()}
-              onclick={() => saveEdit(a.id)}>Apply</Button
+              onclick={() => saveEdit(a.id)}>{m.drive_md_link_apply()}</Button
             >
           </div>
         {:else if a.contents}
@@ -123,7 +126,7 @@
             {#each t.replies as r (r.id)}
               <li data-testid="pdf-comment-reply">
                 <p class="text-xs text-muted-foreground">
-                  {r.author ?? 'Unknown author'} · {date(r.modified ?? r.created)}
+                  {r.author ?? m.drive_pdf_comment_unknown_author()} · {date(r.modified ?? r.created)}
                 </p>
                 <p class="whitespace-pre-wrap">{r.contents}</p>
               </li>
@@ -143,18 +146,18 @@
                 <textarea
                   bind:this={replyEl}
                   class="h-14 w-full rounded border bg-background p-1 pr-10 text-sm"
-                  aria-label="Reply"
-                  placeholder="Reply…"
+                  aria-label={m.drive_sheet_comment_reply()}
+                  placeholder={m.drive_pdf_comment_reply_placeholder()}
                   onkeydown={enterSends()}
                   bind:value={replyText}></textarea>
               </DictationField>
               <div class="flex justify-end gap-1">
-                <Button size="sm" variant="ghost" onclick={() => (replying = null)}>Cancel</Button>
+                <Button size="sm" variant="ghost" onclick={() => (replying = null)}>{m.drive_dialog_cancel()}</Button>
                 <Button
                   size="sm"
                   type="submit"
                   disabled={!replyText.trim()}
-                  data-testid="pdf-comment-send">Reply</Button
+                  data-testid="pdf-comment-send">{m.drive_sheet_comment_reply()}</Button
                 >
               </div>
             </form>
@@ -167,7 +170,7 @@
                   replying = a.id
                   replyText = ''
                 }}
-                data-testid="pdf-comment-reply-start">Reply</Button
+                data-testid="pdf-comment-reply-start">{m.drive_sheet_comment_reply()}</Button
               >
               {#if a.kind === 'Text' || a.kind === 'FreeText' || a.contents}
                 <Button
@@ -176,7 +179,7 @@
                   onclick={() => {
                     editing = a.id
                     editText = a.contents
-                  }}>Edit</Button
+                  }}>{m.drive_sheet_comment_edit()}</Button
                 >
               {/if}
               <label class="flex items-center gap-1 text-xs">
@@ -186,14 +189,14 @@
                   onchange={(e) => onreview(a.id, e.currentTarget.checked)}
                   data-testid="pdf-comment-reviewed"
                 />
-                Reviewed
+                {m.drive_pdf_comment_reviewed()}
               </label>
               <Button
                 size="icon-sm"
                 variant="ghost"
                 class="ml-auto"
-                aria-label="Delete"
-                title="Delete (with its replies)"
+                aria-label={m.drive_sheet_comment_delete()}
+                title={m.drive_pdf_comment_delete_hint()}
                 onclick={() => ondelete(a.id)}><Trash2Icon class="size-4" /></Button
               >
             </div>

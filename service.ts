@@ -200,6 +200,8 @@ export type SourceRootView = { source: string; folderId: string; name: string; h
 export type Crumb = { id: string; name: string }
 /** Where a path starts: "My drive", "Shared with me" or "Messages" (a conversation's attachment folder). */
 export type PathRoot = { label: string; href: string }
+/** The Drive overview's root (all top-level items); the UI shows it in its language (client/root-label.ts). */
+export const OVERVIEW_ROOT: PathRoot = { label: 'Overview', href: '/drive' }
 
 /** One folder's archived items as the Archived view shows them (see `archived`). */
 export type ArchiveGroup = {

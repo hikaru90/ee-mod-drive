@@ -2,6 +2,7 @@ import type { Theme } from 'eigen-sdk/official/office/xlsx/chart-color'
 import type { SeriesData } from 'eigen-sdk/official/office/xlsx/chart-data'
 import type { AxisModel, ChartModel, LabelOptions, PlotModel } from 'eigen-sdk/official/office/xlsx/chart-read'
 import { displayValue, type SheetLocale } from 'eigen-sdk/official/office/xlsx/format'
+import { m } from '../../m'
 
 /**
  * A chart as marks to draw (rectangles, paths, circles, lines, text) in a
@@ -194,7 +195,7 @@ function polyline(pts: Array<[number, number] | null>, smooth: boolean, span: bo
 export function shownTitle(model: ChartModel, data: SeriesData[][]): string | null {
   if (model.title !== null && model.title !== '') return model.title
   const all = data.flat()
-  if (model.autoTitle) return all.length === 1 ? all[0]!.name : 'Chart Title'
+  if (model.autoTitle) return all.length === 1 ? all[0]!.name : m.drive_sheet_chart_default_title()
   if (!model.autoTitleDeleted && all.length === 1 && model.title === null) return all[0]!.name
   return null
 }

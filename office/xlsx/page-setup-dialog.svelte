@@ -150,7 +150,7 @@
           class={inputCls}
           bind:value={printArea}
           disabled={!editable}
-          placeholder="A1:F40"
+          placeholder={m.drive_sheet_page_print_area_sample()}
           data-testid="xlsx-page-print-area"
         />
       </label>
@@ -174,7 +174,7 @@
             class={inputCls}
             bind:value={repeatCols}
             disabled={!editable}
-            placeholder="A:A"
+            placeholder={m.drive_sheet_page_repeat_cols_sample()}
             data-testid="xlsx-page-repeat-cols"
           />
         </label>

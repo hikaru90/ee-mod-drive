@@ -5,6 +5,7 @@
   import { driveShownError } from '../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
   import { m } from '../m'
+  import { intlLocale } from '../client/display'
   import CsvEditor from './csv-editor.svelte'
   import MarkdownEditor from './markdown-editor.svelte'
 
@@ -122,7 +123,7 @@
   }
 
   const fmt = (d: string | Date) =>
-    new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+    new Date(d).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'medium' })
   const author = (id: string) =>
     authors[id] ??
     (id.startsWith('agent') ? m.drive_revisions_author_agent() : m.drive_revisions_author_former())
