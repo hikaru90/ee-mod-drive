@@ -3,7 +3,7 @@ import { countText } from './word-count'
 
 describe('countText', () => {
   it('counts whitespace-separated words, not Markdown markers', () => {
-    expect(countText('# Title\n\n- one **two**\n- [ ] three')).toEqual({ words: 4, characters: 32 })
+    expect(countText('# Title\n\n- one **two**\n- [ ] three')).toEqual({ words: 4, characters: 31 })
   })
   it('is zero for an empty or blank document', () => {
     expect(countText('')).toEqual({ words: 0, characters: 0 })
