@@ -7,7 +7,7 @@ export const load = (async (event) => {
   event.depends(DRIVE_LISTING)
   const actor = requestActor(event)
   const drive = await driveService()
-  return drivePage(async () => {
+  return drivePage(event, async () => {
     const items = await drive.messagesFolders(actor)
     return { items, describe: await drive.describeItems(actor, items) }
   })

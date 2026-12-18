@@ -1,4 +1,6 @@
 import type { RequestHandler } from 'eigen-sdk/official/ui/types'
+import { readerLocale } from 'eigen-sdk/official'
+import { localizeDriveError } from '../../../../../../service'
 import { json } from '@sveltejs/kit'
 import { z } from 'zod'
 import { OpcError } from 'eigen-sdk/official/office/ooxml/package'
@@ -29,13 +31,13 @@ const pdfBody = z
   })
   .strict()
 
-function failResponse(
+async function failResponse(
   event: Parameters<RequestHandler>[0],
   err: DriveError,
   input: unknown,
-): Response {
+): Promise<Response> {
   return json(
-    driveErrorReport(err, {
+    driveErrorReport(localizeDriveError(err, await readerLocale(event)), {
       attempted: driveAttempted(event),
       tool: 'drive.sheet_export_pdf',
       input,

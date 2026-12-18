@@ -8,7 +8,7 @@ export const load = (async (event) => {
   const actor = requestActor(event)
   const drive = await driveService()
   const q = event.url.searchParams.get('q')?.trim() ?? ''
-  return drivePage(async () => {
+  return drivePage(event, async () => {
     // The listing and a search don't depend on each other: one round trip, not two.
     const [listing, results] = await Promise.all([drive.listFolder(actor, event.params.id), q ? drive.search(actor, q) : null])
     return {

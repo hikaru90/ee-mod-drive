@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { toolError, parseS3Settings, s3SettingsInput, type DriveStorageAdmin } from 'eigen-sdk/official'
+import { toolError, toolLocale, parseS3Settings, s3SettingsInput, type DriveStorageAdmin } from 'eigen-sdk/official'
 import { isAdminRole, type MemberRole, type ModuleHosting, type ToolContext, type ToolDescriptor } from 'eigen-sdk/official'
 import { DRIVE_MODULE_ID } from './manifest'
+import { srv } from './server-messages'
 
 export { DRIVE_STORAGE_TOOL_NAMES, DRIVE_STORAGE_WRITE_TOOLS } from './manifest'
 
@@ -28,7 +29,7 @@ export type DriveStorageToolDeps = {
 export function createDriveStorageTools(deps: DriveStorageToolDeps): ToolDescriptor[] {
   const requireAdmin = async (ctx: ToolContext) => {
     if (ctx.principal.kind !== 'human' || !isAdminRole(await deps.roleOf(ctx.principal.id)))
-      throw toolError('permission_denied', 'Only the owner or an admin can see or change where Drive keeps its files.')
+      throw toolError('permission_denied', srv('srv_storage_admin_only', await toolLocale(ctx)))
   }
   const requireAdminHuman = async (ctx: ToolContext, tool: string) => {
     const author = deps.hosting().requireHuman(ctx, tool, WHERE)

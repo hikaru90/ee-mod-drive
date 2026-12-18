@@ -74,7 +74,7 @@ function encodeFrame(e: StreamEvent): string {
  * errors return JSON 401/403/404/400 before SSE headers are committed.
  */
 export async function sheetLiveStreamResponse(
-  event: Pick<RequestEvent, 'request' | 'url'>,
+  event: Pick<RequestEvent, 'request' | 'url' | 'locals'>,
   live: SheetLive,
   actor: Actor,
   fileId: string,

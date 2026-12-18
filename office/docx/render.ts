@@ -1,3 +1,4 @@
+import { m } from '../../m'
 import type { Block, DocxDocument, Inline, Paragraph, PlaceholderInline, Table, TableCell } from 'eigen-sdk/official/office/docx/model'
 import type { Border, EdgeBorders, ParagraphProps, RunProps } from 'eigen-sdk/official/office/docx/properties'
 import { fontStack } from './fonts'
@@ -234,7 +235,7 @@ function badge(env: RenderEnv, text: string): HTMLElement {
 function image(env: RenderEnv, i: Extract<Inline, { type: 'image' }>): HTMLElement {
   const url = i.part ? env.imageUrl(i.part, i.contentType) : null
   if (!url) {
-    return box(env, { label: i.part ? 'Picture format not shown' : 'Picture missing from the file', widthPt: i.widthPt || null, heightPt: i.heightPt || null })
+    return box(env, { label: i.part ? m.docx_picture_format_not_shown() : m.docx_picture_missing(), widthPt: i.widthPt || null, heightPt: i.heightPt || null })
   }
   const img = el(env, 'img', 'docx-image')
   img.src = url
@@ -267,10 +268,10 @@ function placeholder(env: RenderEnv, i: PlaceholderInline): HTMLElement {
   if (i.blocks.length > 0) {
     const wrap = el(env, 'span', 'docx-atom docx-textbox')
     wrap.style.cssText = `position:relative;display:inline-block;vertical-align:top;box-sizing:border-box;border:1px dashed #9ca3af;padding:12pt 4pt 4pt;max-width:100%;${i.widthPt ? `width:${i.widthPt}pt;` : ''}`
-    wrap.append(renderFlow(i.blocks, env), badge(env, i.floating ? `${i.label} (floating, shown in line)` : i.label))
+    wrap.append(renderFlow(i.blocks, env), badge(env, i.floating ? m.docx_floating_inline({ label: i.label }) : i.label))
     return wrap
   }
-  const b = box(env, { ...i, label: i.floating ? `${i.label} (floating)` : i.label })
+  const b = box(env, { ...i, label: i.floating ? m.docx_floating({ label: i.label }) : i.label })
   return b
 }
 

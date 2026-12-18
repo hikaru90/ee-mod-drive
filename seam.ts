@@ -87,7 +87,8 @@ export {
 
 import { json, type RequestEvent } from '@sveltejs/kit'
 import type { PageErrorReport as ErrorReport } from 'eigen-sdk/official'
-import { pageHost } from 'eigen-sdk/official'
+import { pageHost, readerLocale } from 'eigen-sdk/official'
+import { localizeDriveError } from './service'
 import { DRIVE_STATUS, driveErrorBody } from './http'
 import { DriveError as DriveFailure } from './index'
 
@@ -140,14 +141,14 @@ export const driveAttempted = (event: Pick<RequestEvent, 'request' | 'url'>): st
 
 /** Runs a Drive JSON API handler: DriveError becomes { error, code, agent } with its status; anything else is a real failure (500). */
 export async function driveJson(
-  event: Pick<RequestEvent, 'request' | 'url'>,
+  event: Pick<RequestEvent, 'request' | 'url' | 'locals'>,
   run: () => Promise<unknown>,
 ): Promise<Response> {
   try {
     return json((await run()) ?? { ok: true })
   } catch (err) {
     if (err instanceof DriveFailure)
-      return json(driveErrorReport(err, { attempted: driveAttempted(event) }), {
+      return json(driveErrorReport(localizeDriveError(err, await readerLocale(event)), { attempted: driveAttempted(event) }), {
         status: DRIVE_STATUS[err.code],
       })
     throw err

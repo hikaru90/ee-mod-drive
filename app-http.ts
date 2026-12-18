@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { json, type RequestEvent } from '@sveltejs/kit'
-import { authOf, isAdminRole, pageActions, pageHost, toolErrorCode, toolErrorStatus } from 'eigen-sdk/official'
+import { authOf, isAdminRole, pageActions, pageHost, readerLocale, toolErrorCode, toolErrorStatus } from 'eigen-sdk/official'
 import { driveContext } from './context'
 import { driveErrorReport } from './seam'
 import { DRIVE_STATUS } from './http'
-import { DriveError } from './service'
+import { DriveError, localizeDriveError } from './service'
 
 /**
  * The Drive folder page's app controls run the drive.app_* registry tools as
@@ -21,7 +21,7 @@ const ATTEMPTED: Record<'drive.app_status' | 'drive.app_run' | 'drive.app_stop',
 }
 
 export async function driveAppTool(
-  event: Pick<RequestEvent, 'locals'>,
+  event: Pick<RequestEvent, 'locals' | 'request'>,
   tool: 'drive.app_status' | 'drive.app_run' | 'drive.app_stop',
   input: unknown,
 ): Promise<Response> {
@@ -50,7 +50,7 @@ export async function driveAppTool(
     )
   } catch (err) {
     if (err instanceof DriveError)
-      return json(driveErrorReport(err, { attempted, tool, input }), {
+      return json(driveErrorReport(localizeDriveError(err, await readerLocale(event)), { attempted, tool, input }), {
         status: DRIVE_STATUS[err.code],
       })
     const code = toolErrorCode(err)

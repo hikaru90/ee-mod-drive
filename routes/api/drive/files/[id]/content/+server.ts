@@ -1,4 +1,6 @@
 import type { RequestHandler } from 'eigen-sdk/official/ui/types'
+import { readerLocale } from 'eigen-sdk/official'
+import { localizeDriveError } from '../../../../../../service'
 import { error } from '@sveltejs/kit'
 import { z } from 'zod'
 import {
@@ -85,7 +87,7 @@ export const GET: RequestHandler = async (event) => {
     })
   } catch (err) {
     if (err instanceof DriveError)
-      error(err.code === 'forbidden' ? 403 : err.code === 'not_found' ? 404 : 400, err.message)
+      error(err.code === 'forbidden' ? 403 : err.code === 'not_found' ? 404 : 400, localizeDriveError(err, await readerLocale(event)).message)
     throw err
   }
 }

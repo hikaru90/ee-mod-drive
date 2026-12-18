@@ -1,5 +1,7 @@
 import type { Actor, DriveService } from './service'
-import { blobsOf, type ViewScope, actsAsMember, toolError } from 'eigen-sdk/official'
+import { blobsOf, type ViewScope, actsAsMember, toolError, toolLocale } from 'eigen-sdk/official'
+import { srv } from './server-messages'
+import { DriveError, localizeDriveError } from './service'
 import { driveContext } from './context'
 import { z } from 'zod'
 import type { ToolContext, ToolDescriptor } from 'eigen-sdk/official'
@@ -132,7 +134,7 @@ async function requireAppAdmin(
 ): Promise<string> {
   const author = hosting.requireHuman(ctx, tool, 'the folder’s page in Drive')
   // drive.run_apps is an owner-or-admin capability (the core's capability rules).
-  if (!isAdminRole(await roleOf(ctx.principal.id))) throw toolError('permission_denied', 'Only an owner or admin can run or stop apps in Drive.')
+  if (!isAdminRole(await roleOf(ctx.principal.id))) throw toolError('permission_denied', srv('srv_apps_admin_only', await toolLocale(ctx)))
   return author
 }
 
@@ -162,7 +164,26 @@ async function liveSheetLive(): Promise<SheetLive> {
   return sheetLive()
 }
 
+/** Every Drive tool's refusals (DriveError from the service) in the caller's language (toolLocale). */
+function inCallerLanguage(tools: ToolDescriptor[]): ToolDescriptor[] {
+  return tools.map((t) => ({
+    ...t,
+    handler: async (ctx: ToolContext, input: unknown) => {
+      try {
+        return await t.handler(ctx, input)
+      } catch (err) {
+        if (err instanceof DriveError && err.text) throw localizeDriveError(err, await toolLocale(ctx))
+        throw err
+      }
+    },
+  }) as ToolDescriptor)
+}
+
 export function createDriveTools(opts: DriveToolDeps = {}): ToolDescriptor[] {
+  return inCallerLanguage(driveTools(opts))
+}
+
+function driveTools(opts: DriveToolDeps): ToolDescriptor[] {
   const service = opts.service ?? liveService
   const sheetLive = opts.sheetLive ?? (opts.service ? undefined : liveSheetLive)
   const chat = opts.chat ?? liveSuggestChat

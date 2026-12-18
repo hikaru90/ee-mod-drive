@@ -35,7 +35,7 @@ export const load = (async (event) => {
   const actor = requestActor(event)
   const drive = await driveService()
   const returnTo = safeReturnTo(event.url.searchParams.get('from'))
-  return drivePage(async () => {
+  return drivePage(event, async () => {
     const info = await drive.fileInfo(actor, event.params.id)
     const kind = previewKind(info.file.name, info.file.mime ?? '')
     let html: string | null = null

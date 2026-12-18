@@ -1,3 +1,4 @@
+import { m } from '../../m'
 import type {
   Background,
   Deck,
@@ -802,11 +803,11 @@ function resolveShape(ctx: Ctx, shape: ShapeNode, groups: GroupXfrm[], groupFill
         return pic
       }
       const label =
-        c.kind === 'chart' ? 'Chart' : c.kind === 'diagram' ? 'SmartArt graphic' : c.kind === 'ole' ? `Embedded object${c.progId ? ` (${c.progId})` : ''}` : 'Embedded content'
-      return { kind: 'placeholder', id: shape.id, name: shape.name, frame, label: `${label} — not shown yet` }
+        c.kind === 'chart' ? m.pptx_chart() : c.kind === 'diagram' ? m.pptx_smartart() : c.kind === 'ole' ? (c.progId ? m.pptx_embedded_object_named({ name: c.progId }) : m.pptx_embedded_object()) : m.pptx_embedded_content()
+      return { kind: 'placeholder', id: shape.id, name: shape.name, frame, label: m.pptx_not_shown_yet({ label }) }
     }
     case 'other':
-      return { kind: 'placeholder', id: shape.id, name: shape.name, frame, label: `${shape.what} — not shown yet` }
+      return { kind: 'placeholder', id: shape.id, name: shape.name, frame, label: m.pptx_not_shown_yet({ label: shape.what }) }
   }
 }
 

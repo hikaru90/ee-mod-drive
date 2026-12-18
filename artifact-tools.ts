@@ -1,7 +1,8 @@
 import type { BrowserProbe } from 'eigen-sdk/official/browser'
 import type { ViewScope, ToolContext, ToolDescriptor } from 'eigen-sdk/official'
 import { z } from 'zod'
-import { toolError, actsAsMember } from 'eigen-sdk/official'
+import { toolError, toolLocale, actsAsMember } from 'eigen-sdk/official'
+import { srv } from './server-messages'
 import type { PdfBrowserLauncher } from './office/xlsx/print-pdf'
 import {
   applySlideOps,
@@ -326,7 +327,7 @@ export function createArtifactTools(deps: ArtifactToolDeps): ToolDescriptor[] {
         let viewUrl: string | undefined
         if (i.view_url) {
           // The address signs its bearer in as this person on the view route only (an hour): never for an agent's context.
-          if (ctx.principal.kind !== 'human' || !actsAsMember(ctx.principal)) throw toolError('permission_denied', 'Only a person opens an artifact’s view address.')
+          if (ctx.principal.kind !== 'human' || !actsAsMember(ctx.principal)) throw toolError('permission_denied', srv('srv_artifact_view_person_only', await toolLocale(ctx)))
           if (!deps.viewUrl) throw new Error('artifacts.read: no view address minter wired')
           viewUrl = (await artifactViewFor(await service(), ctx.principal.id, file.id, deps.viewUrl)).viewUrl
         }

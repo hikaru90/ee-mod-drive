@@ -1,0 +1,97 @@
+import { defineMessages, type Locale } from 'eigen-sdk/official'
+
+/**
+ * Drive's server-side strings (coreApi 1.12.0): refusals, endpoint and page errors a person reads,
+ * in the reader's language (readerLocale / toolLocale). A DriveError built with `driveError(…)`
+ * carries its key and params; the seams (seam.ts driveJson / drivePage, the tool list in tools.ts)
+ * render it in the reader's language.
+ */
+export const driveServerMessages = defineMessages('drive-server', {
+  en: {
+    srv_sign_in: 'Sign in to use Drive.',
+    srv_body_not_json: 'The request body is not JSON.',
+    srv_upload_too_large: 'That upload is {size}; files can be at most {limit}.',
+    srv_file_too_large: 'That is {size}; files can be at most {limit}.',
+    srv_named_file_too_large: '“{name}” is {size}; files can be at most {limit}.',
+    srv_no_such_item: 'No such item.',
+    srv_no_such_folder: 'No such folder.',
+    srv_no_such_file: 'No such file.',
+    srv_folder_in_trash: 'That folder is in the trash.',
+    srv_file_in_trash: 'That file is in the trash.',
+    srv_cant_manage_folder: 'You can’t manage this folder.',
+    srv_cant_manage_file: 'You can’t manage this file.',
+    srv_view_only_folder: 'You can view this folder but not change it.',
+    srv_view_only_file: 'You can view this file but not change it.',
+    srv_name_missing: 'Give it a name.',
+    srv_name_too_long: 'That name is too long (255 characters at most).',
+    srv_name_slash: 'A name can’t contain / or \\.',
+    srv_taken_over: '{name} took over editing; your changes were not saved.',
+    srv_taken_over_someone: 'Someone took over editing; your changes were not saved.',
+    srv_locked_by: '{name} is editing this file right now; try again when they are done.',
+    srv_already_archived: '“{name}” is already archived.',
+    srv_not_archived: '“{name}” is not archived.',
+    srv_folder_into_itself: 'A folder can’t move into itself.',
+    srv_folder_not_in_trash: 'That folder is not in the trash.',
+    srv_file_not_in_trash: 'That file is not in the trash.',
+    srv_trash_first: 'Move it to the trash first.',
+    srv_no_such_revision: 'No such revision.',
+    srv_named_once: 'Each person or group can be named once.',
+    srv_changed_while_editing: '“{name}” was changed while this edit was made; read it again and redo the edit.',
+    srv_changed_since_opened: '“{name}” was changed since you opened it (saved {when} UTC). Your changes were not saved; reload to see the newer version.',
+    srv_view_link_expired: 'This view link has expired. Open the file from Drive again.',
+    srv_view_link_other: 'This view link belongs to someone else.',
+    srv_page_top_only_itself: 'A page at the top of a drive can load only itself.',
+    srv_storage_admin_only: 'Only the owner or an admin can see or change where Drive keeps its files.',
+    srv_apps_admin_only: 'Only an owner or admin can run or stop apps in Drive.',
+    srv_artifact_view_person_only: 'Only a person opens an artifact’s view address.',
+    srv_image_too_large: '“{name}” is {size} MB; an image or PDF can be looked at up to 10 MB.',
+    srv_not_image: '“{name}” is not an image (PNG, JPEG, WebP) or a PDF; read text files with drive.read.',
+  },
+  de: {
+    srv_sign_in: 'Melde dich an, um Drive zu nutzen.',
+    srv_body_not_json: 'Der Inhalt der Anfrage ist kein JSON.',
+    srv_upload_too_large: 'Dieser Upload ist {size} groß; Dateien dürfen höchstens {limit} groß sein.',
+    srv_file_too_large: 'Das sind {size}; Dateien dürfen höchstens {limit} groß sein.',
+    srv_named_file_too_large: '„{name}“ ist {size} groß; Dateien dürfen höchstens {limit} groß sein.',
+    srv_no_such_item: 'Dieses Element gibt es nicht.',
+    srv_no_such_folder: 'Diesen Ordner gibt es nicht.',
+    srv_no_such_file: 'Diese Datei gibt es nicht.',
+    srv_folder_in_trash: 'Dieser Ordner liegt im Papierkorb.',
+    srv_file_in_trash: 'Diese Datei liegt im Papierkorb.',
+    srv_cant_manage_folder: 'Du kannst diesen Ordner nicht verwalten.',
+    srv_cant_manage_file: 'Du kannst diese Datei nicht verwalten.',
+    srv_view_only_folder: 'Du kannst diesen Ordner ansehen, aber nicht ändern.',
+    srv_view_only_file: 'Du kannst diese Datei ansehen, aber nicht ändern.',
+    srv_name_missing: 'Gib ihm einen Namen.',
+    srv_name_too_long: 'Dieser Name ist zu lang (höchstens 255 Zeichen).',
+    srv_name_slash: 'Ein Name darf weder / noch \\ enthalten.',
+    srv_taken_over: '{name} hat das Bearbeiten übernommen; deine Änderungen wurden nicht gespeichert.',
+    srv_taken_over_someone: 'Jemand hat das Bearbeiten übernommen; deine Änderungen wurden nicht gespeichert.',
+    srv_locked_by: '{name} bearbeitet diese Datei gerade; versuch es noch mal, wenn sie fertig sind.',
+    srv_already_archived: '„{name}“ ist schon archiviert.',
+    srv_not_archived: '„{name}“ ist nicht archiviert.',
+    srv_folder_into_itself: 'Ein Ordner kann nicht in sich selbst verschoben werden.',
+    srv_folder_not_in_trash: 'Dieser Ordner liegt nicht im Papierkorb.',
+    srv_file_not_in_trash: 'Diese Datei liegt nicht im Papierkorb.',
+    srv_trash_first: 'Leg es zuerst in den Papierkorb.',
+    srv_no_such_revision: 'Diese Version gibt es nicht.',
+    srv_named_once: 'Jede Person und jede Gruppe darf nur einmal genannt werden.',
+    srv_changed_while_editing: '„{name}“ wurde geändert, während diese Bearbeitung lief; lies die Datei neu und mach die Änderung noch einmal.',
+    srv_changed_since_opened: '„{name}“ wurde geändert, seit du die Datei geöffnet hast (gespeichert {when} UTC). Deine Änderungen wurden nicht gespeichert; lade neu, um die neuere Version zu sehen.',
+    srv_view_link_expired: 'Dieser Ansichtslink ist abgelaufen. Öffne die Datei noch einmal aus Drive.',
+    srv_view_link_other: 'Dieser Ansichtslink gehört jemand anderem.',
+    srv_page_top_only_itself: 'Eine Seite ganz oben in einem Drive kann nur sich selbst laden.',
+    srv_storage_admin_only: 'Nur der Inhaber oder ein Admin kann sehen oder ändern, wo Drive seine Dateien ablegt.',
+    srv_apps_admin_only: 'Nur der Inhaber oder ein Admin kann Apps in Drive starten oder stoppen.',
+    srv_artifact_view_person_only: 'Nur eine Person öffnet die Ansichtsadresse eines Artefakts.',
+    srv_image_too_large: '„{name}“ ist {size} MB groß; Bilder und PDFs lassen sich bis 10 MB ansehen.',
+    srv_not_image: '„{name}“ ist weder ein Bild (PNG, JPEG, WebP) noch ein PDF; Textdateien liest du mit drive.read.',
+  },
+})
+
+export type DriveServerKey = (typeof driveServerMessages.keys)[number]
+export type DriveServerParams = Record<string, string | number>
+
+/** A key's text in one language. */
+export const srv = (key: DriveServerKey, locale: Locale, params?: DriveServerParams): string =>
+  driveServerMessages.t(key, locale, params)

@@ -2,6 +2,8 @@ import type { AccessLevel, DriveAccessPort, Grant, GrantSubject } from './access
 import type { ModulePrivacyView, StagedBlob, StagingBlobStore } from 'eigen-sdk/official'
 import type { DriveFile, DriveFolder, DriveRevision, DriveStore } from './store'
 import { randomUUID } from 'node:crypto'
+import type { Locale } from 'eigen-sdk/official'
+import { srv, type DriveServerKey, type DriveServerParams } from './server-messages'
 import { documentsOf, formatBytes, hasOfficeSignature, OFFICE_LABEL, OFFICE_MIME, OfficeNotSupportedError, READ_ONLY_OFFICE_KINDS, type OfficeKind } from 'eigen-sdk/official'
 import { driveContext } from './context'
 import type { ConversionLoss } from 'eigen-sdk/official/office/xlsx/convert'
@@ -80,6 +82,26 @@ export class DriveError extends Error {
   ) {
     super(message, options)
   }
+  /** The catalog key the message was written from (server-messages.ts), for the reader's language. */
+  text?: { key: DriveServerKey; params?: DriveServerParams }
+}
+
+/** A DriveError whose sentence comes from the catalog: English as its message, the reader's language at the seams. */
+export function driveError(
+  code: DriveError['code'],
+  key: DriveServerKey,
+  params?: DriveServerParams,
+  holder?: LockHolder & { name: string },
+): DriveError {
+  const err = new DriveError(code, srv(key, 'en', params), holder)
+  err.text = { key, ...(params ? { params } : {}) }
+  return err
+}
+
+/** The error's sentence in `locale` (a catalog sentence translated; its message as written otherwise). */
+export function localizeDriveError<E extends DriveError>(err: E, locale: Locale): E {
+  if (err.text) err.message = srv(err.text.key, locale, err.text.params)
+  return err
 }
 
 /** What New → Document / Table / Spreadsheet (drive.create_document) makes. */
@@ -265,11 +287,11 @@ export { DEFAULT_MAX_FILE_BYTES, DEFAULT_MAX_UPLOAD_BYTES, formatBytes, resolveM
 
 function cleanName(raw: string): string {
   const name = raw.trim()
-  if (!name) throw new DriveError('invalid', 'Give it a name.')
+  if (!name) throw driveError('invalid', 'srv_name_missing')
   if (name.length > 255)
-    throw new DriveError('invalid', 'That name is too long (255 characters at most).')
+    throw driveError('invalid', 'srv_name_too_long')
   if (/[/\\]/.test(name) || name === '.' || name === '..')
-    throw new DriveError('invalid', 'A name can’t contain / or \\.')
+    throw driveError('invalid', 'srv_name_slash')
   return name
 }
 
@@ -381,10 +403,7 @@ export function createDriveService(deps: DriveDeps) {
   ): Promise<{ file: ItemView; revision: DriveRevision }> {
     await requireWriteTurn(actor, file.id, sessionId)
     if (sizeOf(bytes) > deps.maxUploadBytes)
-      throw new DriveError(
-        'too_large',
-        `That is ${formatBytes(sizeOf(bytes))}; files can be at most ${formatBytes(deps.maxUploadBytes)}.`,
-      )
+      throw driveError('too_large', 'srv_file_too_large', { size: formatBytes(sizeOf(bytes)), limit: formatBytes(deps.maxUploadBytes) })
     // Keeping revisions switched off (setKeepRevisions): the save replaces the newest revision.
     const off = await store.revisionsOff(file.id)
     // A file from before its format kept history: its current content becomes the first revision, so the save can be undone.
@@ -445,19 +464,13 @@ export function createDriveService(deps: DriveDeps) {
       }
       const now2 = await locks.get(fileId)
       const holder = now2 ? await namedHolder(now2, actor) : undefined
-      throw new DriveError(
-        'locked',
-        `${holder?.name ?? 'Someone'} took over editing; your changes were not saved.`,
-        holder,
-      )
+      throw holder
+        ? driveError('locked', 'srv_taken_over', { name: holder.name }, holder)
+        : driveError('locked', 'srv_taken_over_someone')
     }
     if (isLive(cur, at, lockTtl)) {
       const holder = await namedHolder(cur, actor)
-      throw new DriveError(
-        'locked',
-        `${holder.name} is editing this file right now; try again when they are done.`,
-        holder,
-      )
+      throw driveError('locked', 'srv_locked_by', { name: holder.name }, holder)
     }
   }
 
@@ -534,19 +547,19 @@ export function createDriveService(deps: DriveDeps) {
   ) {
     const item = await load(type, id)
     if (!item || !(await allows(actor, type, item, 'view')))
-      throw new DriveError('not_found', `No such ${type}.`)
+      throw driveError('not_found', type === 'folder' ? 'srv_no_such_folder' : 'srv_no_such_file')
     if (!opts.trashed && (item.trashedAt || (await inTrash(parentOf(item)))))
-      throw new DriveError('not_found', `That ${type} is in the trash.`)
+      throw driveError('not_found', type === 'folder' ? 'srv_folder_in_trash' : 'srv_file_in_trash')
     if (level === 'edit') {
       const root = sourceRootOf(item, await chainFrom(parentOf(item)))
       if (root) throw new DriveError('forbidden', readOnlyMessage(root))
     }
     if (level !== 'view' && !(await allows(actor, type, item, level))) {
-      throw new DriveError(
+      throw driveError(
         'forbidden',
         level === 'manage'
-          ? `You can’t manage this ${type}.`
-          : `You can view this ${type} but not change it.`,
+          ? type === 'folder' ? 'srv_cant_manage_folder' : 'srv_cant_manage_file'
+          : type === 'folder' ? 'srv_view_only_folder' : 'srv_view_only_file',
       )
     }
     return item
@@ -764,10 +777,7 @@ export function createDriveService(deps: DriveDeps) {
     mime: string | null,
   ): Promise<DriveFile> {
     if (sizeOf(bytes) > deps.maxUploadBytes) {
-      throw new DriveError(
-        'too_large',
-        `“${name}” is ${formatBytes(sizeOf(bytes))}; files can be at most ${formatBytes(deps.maxUploadBytes)}.`,
-      )
+      throw driveError('too_large', 'srv_named_file_too_large', { name, size: formatBytes(sizeOf(bytes)), limit: formatBytes(deps.maxUploadBytes) })
     }
     const type = mimeFor(name, mime)
     // Read before storing: staged bytes are read from their staging file, which commit moves away.
@@ -947,9 +957,9 @@ export function createDriveService(deps: DriveDeps) {
   ): Promise<DriveFolder | DriveFile> {
     const item = await requireItem(actor, type, id, 'edit')
     if (archived && item.archivedAt)
-      throw new DriveError('invalid', `“${item.name}” is already archived.`)
+      throw driveError('invalid', 'srv_already_archived', { name: item.name })
     if (!archived && !item.archivedAt)
-      throw new DriveError('invalid', `“${item.name}” is not archived.`)
+      throw driveError('invalid', 'srv_not_archived', { name: item.name })
     const patch = archived
       ? { archivedAt: now(), archivedBy: ownerIdOf(actor) }
       : { archivedAt: null, archivedBy: null }
@@ -1377,7 +1387,7 @@ export function createDriveService(deps: DriveDeps) {
       await requireTarget(actor, targetFolderId)
       if (type === 'folder' && targetFolderId !== null) {
         const chain = [targetFolderId, ...(await chainFrom(targetFolderId)).map((f) => f.id)]
-        if (chain.includes(id)) throw new DriveError('invalid', 'A folder can’t move into itself.')
+        if (chain.includes(id)) throw driveError('invalid', 'srv_folder_into_itself')
       }
       if (type === 'folder')
         await store.updateFolder(id, { parentId: targetFolderId, updatedAt: now() })
@@ -1394,7 +1404,7 @@ export function createDriveService(deps: DriveDeps) {
     /** Back from the trash; to the top level when the folder it was in is itself in the trash. */
     async restore(actor: Actor, type: ItemType, id: string): Promise<ItemView> {
       const item = await requireItem(actor, type, id, 'edit', { trashed: true })
-      if (!item.trashedAt) throw new DriveError('invalid', `That ${type} is not in the trash.`)
+      if (!item.trashedAt) throw driveError('invalid', type === 'folder' ? 'srv_folder_not_in_trash' : 'srv_file_not_in_trash')
       const orphan = await inTrash(parentOf(item))
       if (type === 'folder')
         await store.updateFolder(id, { trashedAt: null, ...(orphan ? { parentId: null } : {}) })
@@ -1405,7 +1415,7 @@ export function createDriveService(deps: DriveDeps) {
     /** Deletes a trashed item and everything in it, for good. Needs manage (the owner and admins always have it). */
     async deleteForever(actor: Actor, type: ItemType, id: string): Promise<void> {
       const item = await requireItem(actor, type, id, 'manage', { trashed: true })
-      if (!item.trashedAt) throw new DriveError('invalid', 'Move it to the trash first.')
+      if (!item.trashedAt) throw driveError('invalid', 'srv_trash_first')
       if (type === 'folder') await purgeFolder(actor, item as DriveFolder)
       else await purgeFile(actor, item as DriveFile)
     },
@@ -1465,7 +1475,7 @@ export function createDriveService(deps: DriveDeps) {
       folderId: string,
       segments: readonly string[],
     ): Promise<{ file: DriveFile; bytes: Uint8Array }> {
-      if (segments.length === 0) throw new DriveError('not_found', 'No such file.')
+      if (segments.length === 0) throw driveError('not_found', 'srv_no_such_file')
       const bad = segments.find((s) => s === '' || s === '.' || s === '..')
       if (bad !== undefined)
         throw new DriveError('invalid', `“${bad}” is not allowed in a Drive path.`)
@@ -1660,7 +1670,7 @@ export function createDriveService(deps: DriveDeps) {
       if (!isHtmlFile(file.name))
         throw new DriveError('invalid', `Only HTML pages (.html) are written as HTML; “${file.name}” is not one.`)
       if (opts.baseSha256 !== undefined && opts.baseSha256 !== file.sha256)
-        throw new DriveError('conflict', `“${file.name}” was changed while this edit was made; read it again and redo the edit.`)
+        throw driveError('conflict', 'srv_changed_while_editing', { name: file.name })
       return saveContent(actor, file, new TextEncoder().encode(content), undefined)
     },
 
@@ -1691,10 +1701,7 @@ export function createDriveService(deps: DriveDeps) {
           `“${file.name}” is an ${OFFICE_LABEL[kind]}, which is shown read-only and never saved in place; make an editable .xlsx copy (drive.make_xlsx_copy) and edit that.`,
         )
       if (opts.baseSha256 !== undefined && opts.baseSha256 !== file.sha256)
-        throw new DriveError(
-          'conflict',
-          `“${file.name}” was changed since you opened it (saved ${file.updatedAt.toISOString().slice(0, 16).replace('T', ' ')} UTC). Your changes were not saved; reload to see the newer version.`,
-        )
+        throw driveError('conflict', 'srv_changed_since_opened', { name: file.name, when: file.updatedAt.toISOString().slice(0, 16).replace('T', ' ') })
       if (!hasOfficeSignature(kind, bytes))
         throw new DriveError(
           'invalid',
@@ -1717,7 +1724,7 @@ export function createDriveService(deps: DriveDeps) {
     ): Promise<{ file: ItemView; revision: DriveRevision }> {
       const file = await requireFile(actor, id, 'edit')
       const rev = await store.getRevision(revisionId)
-      if (!rev || rev.fileId !== file.id) throw new DriveError('not_found', 'No such revision.')
+      if (!rev || rev.fileId !== file.id) throw driveError('not_found', 'srv_no_such_revision')
       await requireWriteTurn(actor, id, sessionId)
       const at = now()
       await store.updateFile(id, { sha256: rev.sha256, size: rev.size, updatedAt: at })
@@ -1733,7 +1740,7 @@ export function createDriveService(deps: DriveDeps) {
     ): Promise<{ revision: DriveRevision; content: string }> {
       const file = await requireFile(actor, id, 'view')
       const rev = await store.getRevision(revisionId)
-      if (!rev || rev.fileId !== file.id) throw new DriveError('not_found', 'No such revision.')
+      if (!rev || rev.fileId !== file.id) throw driveError('not_found', 'srv_no_such_revision')
       return { revision: rev, content: new TextDecoder().decode(await blobs.get(rev.sha256)) }
     },
 
@@ -1768,7 +1775,7 @@ export function createDriveService(deps: DriveDeps) {
         throw new DriveError('invalid', `“${file.name}” is not a text file, so its versions can’t be compared line by line.`)
       const revisionOf = async (revisionId: string) => {
         const rev = await store.getRevision(revisionId)
-        if (!rev || rev.fileId !== file.id) throw new DriveError('not_found', 'No such revision.')
+        if (!rev || rev.fileId !== file.id) throw driveError('not_found', 'srv_no_such_revision')
         return rev
       }
       const decode = async (sha: string) => new TextDecoder().decode(await blobs.get(sha))
@@ -1791,7 +1798,7 @@ export function createDriveService(deps: DriveDeps) {
     ): Promise<{ file: DriveFile; revision: DriveRevision; bytes: Uint8Array }> {
       const file = await requireFile(actor, id, 'view')
       const rev = await store.getRevision(revisionId)
-      if (!rev || rev.fileId !== file.id) throw new DriveError('not_found', 'No such revision.')
+      if (!rev || rev.fileId !== file.id) throw driveError('not_found', 'srv_no_such_revision')
       return { file, revision: rev, bytes: await blobs.get(rev.sha256) }
     },
 
@@ -1949,7 +1956,7 @@ export function createDriveService(deps: DriveDeps) {
       const seen = new Set<string>()
       for (const e of entries) {
         const key = subjectKey(e.subject)
-        if (seen.has(key)) throw new DriveError('invalid', 'Each person or group can be named once.')
+        if (seen.has(key)) throw driveError('invalid', 'srv_named_once')
         seen.add(key)
       }
       const { done, errors } = await eachItem(items, async (r) => {
@@ -2135,7 +2142,7 @@ export function createDriveService(deps: DriveDeps) {
               ? `g:${e.subject.groupId}`
               : 'c'
         if (seen.has(key))
-          throw new DriveError('invalid', 'Each person or group can be named once.')
+          throw driveError('invalid', 'srv_named_once')
         seen.add(key)
         grants.push({ resourceType: type, resourceId: id, subject: e.subject, level: e.level })
       }

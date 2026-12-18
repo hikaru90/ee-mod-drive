@@ -1,6 +1,7 @@
 import type { DriveService } from './service'
 import { z } from 'zod'
-import { toolError } from 'eigen-sdk/official'
+import { toolError, toolLocale } from 'eigen-sdk/official'
+import { srv } from './server-messages'
 import type { ToolDescriptor } from 'eigen-sdk/official'
 import { detectImageMime, isLlmNotConfigured, isPdfBytes, isVisionReadError, visionOf, type ChatAttachment, type ModuleVision } from 'eigen-sdk/official'
 import { driveContext } from './context'
@@ -56,11 +57,11 @@ export function createDriveImageTools(deps: DriveImageToolDeps): ToolDescriptor[
           ? await drive.readRevisionBytes(actorOf(ctx), i.file_id, i.revision_id)
           : await drive.readFile(actorOf(ctx), i.file_id)
         if (bytes.length > DRIVE_VIEW_MAX_BYTES) {
-          throw toolError('invalid_input', `“${file.name}” is ${(bytes.length / 1024 / 1024).toFixed(1)} MB; an image or PDF can be looked at up to 10 MB.`)
+          throw toolError('invalid_input', srv('srv_image_too_large', await toolLocale(ctx), { name: file.name, size: (bytes.length / 1024 / 1024).toFixed(1) }))
         }
         const mime = detectImageMime(bytes)
         if (!mime && !isPdfBytes(bytes)) {
-          throw toolError('invalid_input', `“${file.name}” is not an image (PNG, JPEG, WebP) or a PDF; read text files with drive.read.`)
+          throw toolError('invalid_input', srv('srv_not_image', await toolLocale(ctx), { name: file.name }))
         }
         const base64 = Buffer.from(bytes).toString('base64')
         const attachment: ChatAttachment = mime ? { type: 'image', mime, base64 } : { type: 'pdf', filename: file.name, base64 }

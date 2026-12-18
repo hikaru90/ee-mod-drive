@@ -1,3 +1,4 @@
+import { m } from '../../../m'
 import type { DocxDocument } from 'eigen-sdk/official/office/docx/model'
 import type { Numbering } from 'eigen-sdk/official/office/docx/numbering'
 import type { SourceRegistry } from './registry'
@@ -314,7 +315,7 @@ export function createDocxSchema(ctx: DisplayContext): Schema {
           tag: 'div[data-section]',
           getAttrs: (dom) => {
             const ref = attr(dom as HTMLElement, 'data-ref')
-            return reg.of(ref, 'element') ? { ref, label: (dom as HTMLElement).textContent ?? 'Section break' } : false
+            return reg.of(ref, 'element') ? { ref, label: (dom as HTMLElement).textContent ?? m.docx_section_break() } : false
           },
         },
       ],
@@ -334,7 +335,7 @@ export function createDocxSchema(ctx: DisplayContext): Schema {
       inline: true,
       attrs: { ref: { default: null } },
       parseDOM: [{ tag: 'span.docx-tab', getAttrs: (dom) => ({ ref: attr(dom as HTMLElement, 'data-ref') }) }],
-      toDOM: (node) => ['span', { class: 'docx-tab', 'data-ref': (node.attrs.ref as string | null) ?? '', style: `display:inline-block;min-width:${defaultTabPt}pt`, title: 'Tab' }, '\t'],
+      toDOM: (node) => ['span', { class: 'docx-tab', 'data-ref': (node.attrs.ref as string | null) ?? '', style: `display:inline-block;min-width:${defaultTabPt}pt`, title: m.docx_tab() }, '\t'],
       leafText: () => '\t',
     },
     hard_break: {
@@ -414,8 +415,8 @@ export function createDocxSchema(ctx: DisplayContext): Schema {
           'data-floating': a.floating ? '1' : '0',
         }
         if (a.ref) data['data-ref'] = a.ref as string
-        if (!url) return ['span', { ...data, class: 'docx-chip', 'data-opaque': 'chip', style: size, title: a.alt as string }, a.part ? 'Picture format not shown' : 'Picture missing from the file']
-        return ['img', { ...data, class: 'docx-image', src: url, alt: a.alt as string, title: a.floating ? 'Floating picture, shown in line' : (a.alt as string), style: `${size}max-width:100%;object-fit:contain;vertical-align:baseline` }]
+        if (!url) return ['span', { ...data, class: 'docx-chip', 'data-opaque': 'chip', style: size, title: a.alt as string }, a.part ? m.docx_picture_format_not_shown() : m.docx_picture_missing()]
+        return ['img', { ...data, class: 'docx-image', src: url, alt: a.alt as string, title: a.floating ? m.docx_floating_picture() : (a.alt as string), style: `${size}max-width:100%;object-fit:contain;vertical-align:baseline` }]
       },
     },
     comment_mark: {
@@ -449,14 +450,14 @@ export function createDocxSchema(ctx: DisplayContext): Schema {
     inclusive: false,
     toDOM(mark) {
       const a = mark.attrs
-      const what = a.move ? (kind === 'insertion' ? 'Moved here' : 'Moved away') : kind === 'insertion' ? 'Inserted' : 'Deleted'
+      const what = a.move ? (kind === 'insertion' ? m.docx_moved_here() : m.docx_moved_away()) : kind === 'insertion' ? m.docx_inserted() : m.docx_deleted()
       return [
         kind === 'insertion' ? 'ins' : 'del',
         {
           class: `docx-${kind}`,
           'data-change-id': a.id as string,
           style: `color:${authorColor(a.author as string | null)};text-decoration-line:${kind === 'insertion' ? 'underline' : 'line-through'}${a.move ? ';text-decoration-style:double' : ''}`,
-          title: `${what} by ${(a.author as string | null) ?? 'an unknown author'}${a.date ? `, ${a.date as string}` : ''}`,
+          title: `${m.docx_change_by({ what, author: (a.author as string | null) ?? m.docx_unknown_author() })}${a.date ? `, ${a.date as string}` : ''}`,
         },
         0,
       ]
@@ -475,7 +476,7 @@ export function createDocxSchema(ctx: DisplayContext): Schema {
           class: 'docx-format-change',
           'data-change-id': mark.attrs.id as string,
           style: `outline:1px dotted ${authorColor(mark.attrs.author as string | null)}`,
-          title: `Formatting changed by ${(mark.attrs.author as string | null) ?? 'an unknown author'}`,
+          title: m.docx_format_changed_by({ author: (mark.attrs.author as string | null) ?? m.docx_unknown_author() }),
         },
         0,
       ],

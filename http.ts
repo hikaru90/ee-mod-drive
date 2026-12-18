@@ -1,9 +1,9 @@
 import type { AccessLevel, GrantSubject } from './access-port'
 import { error, json, type RequestEvent } from '@sveltejs/kit'
 import { z } from 'zod'
-import { toolErrorCode } from 'eigen-sdk/official'
+import { readerLocale, toolErrorCode } from 'eigen-sdk/official'
 import { AppBusyError } from './app-preview'
-import { DriveError, formatBytes, UploadConflictError, type Actor, type ItemType } from './service'
+import { DriveError, driveError, formatBytes, localizeDriveError, UploadConflictError, type Actor, type ItemType } from './service'
 
 /**
  * The Drive HTTP seam: who is asking (signed-in person only — fail closed),
@@ -51,19 +51,19 @@ export async function driveJson(run: () => Promise<unknown>): Promise<Response> 
   }
 }
 
-/** For page loads: DriveError becomes the matching SvelteKit error page. */
-export async function drivePage<T>(run: () => Promise<T>): Promise<T> {
+/** For page loads: DriveError becomes the matching SvelteKit error page, in the reader's language. */
+export async function drivePage<T>(event: Pick<RequestEvent, 'request' | 'locals'>, run: () => Promise<T>): Promise<T> {
   try {
     return await run()
   } catch (err) {
-    if (err instanceof DriveError) error(DRIVE_STATUS[err.code], err.message)
+    if (err instanceof DriveError) error(DRIVE_STATUS[err.code], localizeDriveError(err, await readerLocale(event)).message)
     throw err
   }
 }
 
 export function itemType(raw: string): ItemType {
   if (raw === 'folder' || raw === 'file') return raw
-  throw new DriveError('not_found', 'No such item.')
+  throw driveError('not_found', 'srv_no_such_item')
 }
 
 const level = z.enum(['view', 'edit', 'manage'])
@@ -91,7 +91,7 @@ export async function parseBody<T>(request: Request, schema: z.ZodType<T>): Prom
   try {
     raw = await request.json()
   } catch {
-    throw new DriveError('invalid', 'The request body is not JSON.')
+    throw driveError('invalid', 'srv_body_not_json')
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) throw new DriveError('invalid', parsed.error.issues.map((i) => `${i.path.join('.') || 'body'}: ${i.message}`).join('; '))
@@ -109,5 +109,5 @@ export function refuseOversizeBody(request: Request, limit: number, fileLimit = 
   if (declared === null) return
   const length = Number(declared)
   if (Number.isSafeInteger(length) && length > limit)
-    throw new DriveError('too_large', `That upload is ${formatBytes(length)}; files can be at most ${formatBytes(fileLimit)}.`)
+    throw driveError('too_large', 'srv_upload_too_large', { size: formatBytes(length), limit: formatBytes(fileLimit) })
 }
