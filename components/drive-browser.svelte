@@ -1447,7 +1447,7 @@
       </div>
     {:else}
       <ul
-        class="grid grid-cols-2 gap-3 px-2 pt-3 sm:grid-cols-3 sm:px-4 lg:grid-cols-4 xl:grid-cols-6"
+        class="grid grid-cols-2 gap-3 px-2 pt-3 sm:grid-cols-3 sm:px-4 @3xl:grid-cols-4 @5xl:grid-cols-6"
         data-testid="drive-grid"
       >
         {#each visible as item (item.type + item.id)}

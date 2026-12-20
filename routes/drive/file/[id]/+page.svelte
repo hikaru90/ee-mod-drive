@@ -416,7 +416,7 @@
       {/key}
     {:else}
       <div
-        class="grid min-h-0 flex-1 gap-6 {sideShown ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : ''}"
+        class="grid min-h-0 flex-1 gap-6 {sideShown ? '@3xl:grid-cols-[minmax(0,1fr)_20rem]' : ''}"
       >
         <div
           class="flex min-h-[60vh] min-w-0 flex-col overflow-hidden rounded-lg border bg-card"

@@ -397,7 +397,7 @@
   }
 </script>
 
-<div class="grid min-h-0 flex-1 gap-6 {sideShown ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : ''}">
+<div class="grid min-h-0 flex-1 gap-6 {sideShown ? '@3xl:grid-cols-[minmax(0,1fr)_20rem]' : ''}">
   <div class="flex min-w-0 flex-col gap-4">
     {#if mode.kind === 'watching'}
       {@const [before, after] = aroundName(m.drive_doc_lock_editing({ name: NAME_SLOT }))}
