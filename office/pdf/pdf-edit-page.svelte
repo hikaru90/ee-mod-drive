@@ -610,12 +610,11 @@
         }}></textarea>
       </DictationField>
       <div class="mt-1 flex justify-end gap-1">
-        <Button type="button" size="sm" variant="ghost" onclick={() => (draft = null)}
+        <Button type="button" variant="ghost" onclick={() => (draft = null)}
           >{m.drive_dialog_cancel()}</Button
         >
         <Button
           type="submit"
-          size="sm"
           disabled={!draftText.trim()}
           data-testid="pdf-edit-draft-add">{m.drive_pdf_add()}</Button
         >

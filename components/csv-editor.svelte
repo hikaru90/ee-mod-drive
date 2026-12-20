@@ -224,7 +224,6 @@
           {:else}
             {@const Icon = t.icon}
             <Button
-              size="sm"
               variant="ghost"
               class="h-8 gap-1.5 px-2"
               title={t.label}

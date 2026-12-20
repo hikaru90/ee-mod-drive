@@ -125,8 +125,8 @@
 </script>
 
 <div class="flex flex-wrap items-center gap-1 border-b bg-muted/20 px-2 py-1 text-sm" role="toolbar" aria-label={m.drive_docx_formatting()} data-testid="docx-edit-toolbar">
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_undo()} title={m.drive_docx_undo_hint()} disabled={disabled || !canUndo} onclick={() => run(undo)}><Undo2Icon /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_redo()} title={m.drive_docx_redo_hint()} disabled={disabled || !canRedo} onclick={() => run(redo)}><Redo2Icon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_undo()} title={m.drive_docx_undo_hint()} disabled={disabled || !canUndo} onclick={() => run(undo)}><Undo2Icon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_redo()} title={m.drive_docx_redo_hint()} disabled={disabled || !canRedo} onclick={() => run(redo)}><Redo2Icon /></Button>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
   <select
     class="h-7 max-w-40 rounded-md border bg-background px-1.5 text-xs"
@@ -153,10 +153,10 @@
     {/each}
   </select>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant={on('bold') ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_bold()} title={m.drive_docx_bold_hint()} aria-pressed={on('bold')} {disabled} onclick={() => run(toggleFormat(marks.bold!))}><BoldIcon /></Button>
-  <Button variant={on('italic') ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_italic()} title={m.drive_docx_italic_hint()} aria-pressed={on('italic')} {disabled} onclick={() => run(toggleFormat(marks.italic!))}><ItalicIcon /></Button>
-  <Button variant={on('underline') ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_underline()} title={m.drive_docx_underline_hint()} aria-pressed={on('underline')} {disabled} onclick={() => run(toggleFormat(marks.underline!))}><UnderlineIcon /></Button>
-  <Button variant={on('strike') ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_strikethrough()} title={m.drive_docx_strikethrough()} aria-pressed={on('strike')} {disabled} onclick={() => run(toggleFormat(marks.strike!))}><StrikethroughIcon /></Button>
+  <Button variant={on('bold') ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_bold()} title={m.drive_docx_bold_hint()} aria-pressed={on('bold')} {disabled} onclick={() => run(toggleFormat(marks.bold!))}><BoldIcon /></Button>
+  <Button variant={on('italic') ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_italic()} title={m.drive_docx_italic_hint()} aria-pressed={on('italic')} {disabled} onclick={() => run(toggleFormat(marks.italic!))}><ItalicIcon /></Button>
+  <Button variant={on('underline') ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_underline()} title={m.drive_docx_underline_hint()} aria-pressed={on('underline')} {disabled} onclick={() => run(toggleFormat(marks.underline!))}><UnderlineIcon /></Button>
+  <Button variant={on('strike') ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_strikethrough()} title={m.drive_docx_strikethrough()} aria-pressed={on('strike')} {disabled} onclick={() => run(toggleFormat(marks.strike!))}><StrikethroughIcon /></Button>
   <label class="relative inline-flex size-7 cursor-pointer items-center justify-center rounded-md hover:bg-accent" title={m.drive_docx_text_colour()}>
     <BaselineIcon class="size-4" style="color:{color}" />
     <input
@@ -186,25 +186,25 @@
     </select>
   </label>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant={align === 'start' ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_align_left()} title={m.drive_docx_align_left_hint()} aria-pressed={align === 'start'} {disabled} onclick={() => run(setAlign('left'))}><TextAlignStartIcon /></Button>
-  <Button variant={align === 'center' ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_center()} title={m.drive_docx_center_hint()} aria-pressed={align === 'center'} {disabled} onclick={() => run(setAlign('center'))}><TextAlignCenterIcon /></Button>
-  <Button variant={align === 'end' ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_align_right()} title={m.drive_docx_align_right_hint()} aria-pressed={align === 'end'} {disabled} onclick={() => run(setAlign('right'))}><TextAlignEndIcon /></Button>
-  <Button variant={align === 'justify' ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_justify()} title={m.drive_docx_justify_hint()} aria-pressed={align === 'justify'} {disabled} onclick={() => run(setAlign('both'))}><TextAlignJustifyIcon /></Button>
+  <Button variant={align === 'start' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_align_left()} title={m.drive_docx_align_left_hint()} aria-pressed={align === 'start'} {disabled} onclick={() => run(setAlign('left'))}><TextAlignStartIcon /></Button>
+  <Button variant={align === 'center' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_center()} title={m.drive_docx_center_hint()} aria-pressed={align === 'center'} {disabled} onclick={() => run(setAlign('center'))}><TextAlignCenterIcon /></Button>
+  <Button variant={align === 'end' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_align_right()} title={m.drive_docx_align_right_hint()} aria-pressed={align === 'end'} {disabled} onclick={() => run(setAlign('right'))}><TextAlignEndIcon /></Button>
+  <Button variant={align === 'justify' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_justify()} title={m.drive_docx_justify_hint()} aria-pressed={align === 'justify'} {disabled} onclick={() => run(setAlign('both'))}><TextAlignJustifyIcon /></Button>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant={listKind === 'bullet' ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_bulleted_list()} aria-pressed={listKind === 'bullet'} {disabled} onclick={() => run(toggleList(session, 'bullet'))}><ListIcon /></Button>
-  <Button variant={listKind === 'number' ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_docx_numbered_list()} aria-pressed={listKind === 'number'} {disabled} onclick={() => run(toggleList(session, 'number'))}><ListOrderedIcon /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_indent_decrease()} title={m.drive_docx_indent_decrease_hint()} {disabled} onclick={() => run(indent(session, -1))}><ListIndentDecreaseIcon /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_indent_increase()} title={m.drive_docx_indent_increase_hint()} {disabled} onclick={() => run(indent(session, 1))}><ListIndentIncreaseIcon /></Button>
+  <Button variant={listKind === 'bullet' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_bulleted_list()} aria-pressed={listKind === 'bullet'} {disabled} onclick={() => run(toggleList(session, 'bullet'))}><ListIcon /></Button>
+  <Button variant={listKind === 'number' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_numbered_list()} aria-pressed={listKind === 'number'} {disabled} onclick={() => run(toggleList(session, 'number'))}><ListOrderedIcon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_indent_decrease()} title={m.drive_docx_indent_decrease_hint()} {disabled} onclick={() => run(indent(session, -1))}><ListIndentDecreaseIcon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_indent_increase()} title={m.drive_docx_indent_increase_hint()} {disabled} onclick={() => run(indent(session, 1))}><ListIndentIncreaseIcon /></Button>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_link()} title={m.drive_docx_link_hint()} {disabled} onclick={onlink}><LinkIcon /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_insert_picture()} title={m.drive_docx_insert_picture_hint()} {disabled} onclick={onimage}><ImageIcon /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_insert_table()} title={m.drive_docx_insert_table_hint()} {disabled} onclick={() => run(insertTable(session, 3, 3))}><TableIcon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_link()} title={m.drive_docx_link_hint()} {disabled} onclick={onlink}><LinkIcon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_insert_picture()} title={m.drive_docx_insert_picture_hint()} {disabled} onclick={onimage}><ImageIcon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_insert_table()} title={m.drive_docx_insert_table_hint()} {disabled} onclick={() => run(insertTable(session, 3, 3))}><TableIcon /></Button>
   {#if inTable}
-    <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_add_row()} title={m.drive_docx_add_row_hint()} {disabled} onclick={() => run(tableCommands.addRow)}><BetweenHorizontalEndIcon /></Button>
-    <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_add_column()} title={m.drive_docx_add_column_hint()} {disabled} onclick={() => run(tableCommands.addColumn)}><BetweenVerticalEndIcon /></Button>
-    <Button variant="ghost" size="sm" class="h-7 px-1.5 text-xs" aria-label={m.drive_docx_delete_row()} {disabled} onclick={() => run(tableCommands.deleteRow)}><TrashIcon />{m.drive_docx_row()}</Button>
-    <Button variant="ghost" size="sm" class="h-7 px-1.5 text-xs" aria-label={m.drive_docx_delete_column()} {disabled} onclick={() => run(tableCommands.deleteColumn)}><TrashIcon />{m.drive_docx_column()}</Button>
+    <Button variant="ghost" size="icon" aria-label={m.drive_docx_add_row()} title={m.drive_docx_add_row_hint()} {disabled} onclick={() => run(tableCommands.addRow)}><BetweenHorizontalEndIcon /></Button>
+    <Button variant="ghost" size="icon" aria-label={m.drive_docx_add_column()} title={m.drive_docx_add_column_hint()} {disabled} onclick={() => run(tableCommands.addColumn)}><BetweenVerticalEndIcon /></Button>
+    <Button variant="ghost" class="h-7 px-1.5 text-xs" aria-label={m.drive_docx_delete_row()} {disabled} onclick={() => run(tableCommands.deleteRow)}><TrashIcon />{m.drive_docx_row()}</Button>
+    <Button variant="ghost" class="h-7 px-1.5 text-xs" aria-label={m.drive_docx_delete_column()} {disabled} onclick={() => run(tableCommands.deleteColumn)}><TrashIcon />{m.drive_docx_column()}</Button>
   {/if}
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_docx_clear_formatting()} title={m.drive_docx_clear_formatting()} {disabled} onclick={() => run(clearFormatting)}><RemoveFormattingIcon /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_docx_clear_formatting()} title={m.drive_docx_clear_formatting()} {disabled} onclick={() => run(clearFormatting)}><RemoveFormattingIcon /></Button>
 </div>

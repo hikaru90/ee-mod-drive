@@ -44,7 +44,7 @@
 
 {#if github}
   <div class="flex justify-end px-4 pt-4 md:px-6" data-testid="drive-github-manage">
-    <Button href={resolve('/drive/github')} variant="outline" size="sm">{github}</Button>
+    <Button href={resolve('/drive/github')} variant="outline">{github}</Button>
   </div>
 {/if}
 

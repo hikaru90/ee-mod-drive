@@ -474,7 +474,7 @@
         {@const Icon = t.icon}
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label={t.label()}
           title={t.label()}
           aria-pressed={tool === t.tool}
@@ -532,7 +532,7 @@
       {/if}
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={m.drive_pdf_delete_selected()}
         title={m.drive_pdf_delete_selected_hint()}
         disabled={!canAnnotate || !selected}
@@ -558,23 +558,22 @@
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_zoom_out()}
       onclick={() => setZoom(zoom / 1.25)}><ZoomOutIcon class="size-4" /></Button
     >
-    <Button variant="ghost" size="icon-sm" aria-label={m.drive_pdf_zoom_in()} onclick={() => setZoom(zoom * 1.25)}
+    <Button variant="ghost" size="icon" aria-label={m.drive_pdf_zoom_in()} onclick={() => setZoom(zoom * 1.25)}
       ><ZoomInIcon class="size-4" /></Button
     >
     <Button
       variant="ghost"
-      size="sm"
       disabled={!contents}
       onclick={openProperties}
       data-testid="pdf-edit-properties"><FileTextIcon class="size-4" /> {m.drive_pdf_properties()}</Button
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_md_undo()}
       title={m.drive_sheet_undo()}
       disabled={!canStage || undoStack.length === 0}
@@ -583,7 +582,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_md_redo()}
       title={m.drive_sheet_redo()}
       disabled={!canStage || redoStack.length === 0}
@@ -596,11 +595,10 @@
       data-testid="pdf-edit-status">{busy === 'saving' ? m.drive_sheet_saving() : dirty ? m.drive_pdf_not_saved() : ''}</span
     >
     <div class="ml-auto flex items-center gap-1">
-      <Button variant="outline" size="sm" onclick={discard} data-testid="pdf-edit-discard"
+      <Button variant="outline" onclick={discard} data-testid="pdf-edit-discard"
         >{dirty ? m.drive_pdf_discard() : m.drive_doc_done()}</Button
       >
       <Button
-        size="sm"
         disabled={lock.kind !== 'held' || !dirty || busy !== null}
         onclick={save}
         data-testid="pdf-edit-save">{m.drive_dialog_save()}</Button
@@ -633,7 +631,6 @@
         >{before}<strong data-testid="pdf-edit-lock-holder">{lock.holder.name}</strong>{after}</span
       >
       <Button
-        size="sm"
         variant="outline"
         onclick={() => begin(true)}
         data-testid="pdf-edit-takeover">{m.drive_sheet_take_over()}</Button
@@ -651,7 +648,6 @@
         >{before}<strong>{lock.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
       >
       <Button
-        size="sm"
         variant="outline"
         onclick={() => begin(true)}
         data-testid="pdf-edit-takeover">{m.drive_doc_take_back()}</Button

@@ -854,7 +854,7 @@
   >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_thumbnails()}
       aria-pressed={sidebar === 'thumbnails'}
       title={m.drive_pdf_thumbnails()}
@@ -865,7 +865,7 @@
     {#if outline.length}
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={m.drive_pdf_bookmarks()}
         aria-pressed={sidebar === 'outline'}
         title={m.drive_pdf_bookmarks()}
@@ -902,7 +902,7 @@
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_zoom_out()}
       title={m.drive_pdf_zoom_out_hint()}
       disabled={status.kind !== 'ready'}
@@ -916,7 +916,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_zoom_in()}
       title={m.drive_pdf_zoom_in_hint()}
       disabled={status.kind !== 'ready'}
@@ -925,7 +925,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_fit_width()}
       aria-pressed={zoomMode === 'fit-width'}
       title={m.drive_pdf_fit_width()}
@@ -935,7 +935,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_fit_page()}
       aria-pressed={zoomMode === 'fit-page'}
       title={m.drive_pdf_fit_page()}
@@ -946,7 +946,6 @@
     {#if canEdit}
       <Button
         variant="ghost"
-        size="sm"
         title={needsPassword
           ? m.drive_pdf_organise_locked()
           : m.drive_pdf_organise_hint()}
@@ -956,7 +955,6 @@
       >
       <Button
         variant="ghost"
-        size="sm"
         title={needsPassword
           ? m.drive_pdf_annotate_locked()
           : m.drive_pdf_annotate_hint()}
@@ -967,7 +965,7 @@
     {/if}
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_dark_pages()}
       aria-pressed={darkPages}
       title={m.drive_pdf_dark_pages_hint()}
@@ -1000,7 +998,7 @@
       >
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={m.drive_pdf_find_prev()}
         title={m.drive_pdf_find_prev_hint()}
         disabled={matches.length === 0}
@@ -1009,7 +1007,7 @@
       >
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={m.drive_pdf_find_next()}
         title={m.drive_pdf_find_next_hint()}
         disabled={matches.length === 0}
@@ -1017,7 +1015,7 @@
         data-testid="pdf-find-next"><ChevronDownIcon class="size-4" /></Button
       >
       {#if query}
-        <Button variant="ghost" size="icon-sm" aria-label={m.drive_pdf_find_clear()} onclick={clearFind}
+        <Button variant="ghost" size="icon" aria-label={m.drive_pdf_find_clear()} onclick={clearFind}
           ><XIcon class="size-4" /></Button
         >
       {/if}
@@ -1041,7 +1039,7 @@
           <span class="flex-1">{savedNotice.text}</span>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label={m.drive_pdf_dismiss()}
             onclick={() => (savedNotice = null)}><XIcon class="size-4" /></Button
           >

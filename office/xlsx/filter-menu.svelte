@@ -205,18 +205,17 @@
   <div class="flex items-center justify-end gap-1.5">
     {#if editable && current}
       <Button
-        size="sm"
         variant="ghost"
         class="mr-auto"
         onclick={() => onapply(null, false)}
         data-testid="xlsx-filter-clear">{m.drive_sheet_filter_clear()}</Button
       >
     {/if}
-    <Button size="sm" variant="outline" onclick={onclose} data-testid="xlsx-filter-cancel"
+    <Button variant="outline" onclick={onclose} data-testid="xlsx-filter-cancel"
       >{m.drive_sheet_cancel()}</Button
     >
     {#if editable}
-      <Button size="sm" onclick={apply} data-testid="xlsx-filter-ok"
+      <Button onclick={apply} data-testid="xlsx-filter-ok"
         >{m.drive_sheet_filter_apply()}</Button
       >
     {/if}

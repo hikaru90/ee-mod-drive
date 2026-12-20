@@ -111,9 +111,8 @@
               bind:value={editText}></textarea>
           </DictationField>
           <div class="flex justify-end gap-1">
-            <Button size="sm" variant="ghost" onclick={() => (editing = null)}>{m.drive_dialog_cancel()}</Button>
+            <Button variant="ghost" onclick={() => (editing = null)}>{m.drive_dialog_cancel()}</Button>
             <Button
-              size="sm"
               disabled={a.kind === 'FreeText' && !editText.trim()}
               onclick={() => saveEdit(a.id)}>{m.drive_md_link_apply()}</Button
             >
@@ -152,9 +151,8 @@
                   bind:value={replyText}></textarea>
               </DictationField>
               <div class="flex justify-end gap-1">
-                <Button size="sm" variant="ghost" onclick={() => (replying = null)}>{m.drive_dialog_cancel()}</Button>
+                <Button variant="ghost" onclick={() => (replying = null)}>{m.drive_dialog_cancel()}</Button>
                 <Button
-                  size="sm"
                   type="submit"
                   disabled={!replyText.trim()}
                   data-testid="pdf-comment-send">{m.drive_sheet_comment_reply()}</Button
@@ -164,7 +162,6 @@
           {:else}
             <div class="mt-1 flex flex-wrap items-center gap-1">
               <Button
-                size="sm"
                 variant="ghost"
                 onclick={() => {
                   replying = a.id
@@ -174,7 +171,6 @@
               >
               {#if a.kind === 'Text' || a.kind === 'FreeText' || a.contents}
                 <Button
-                  size="sm"
                   variant="ghost"
                   onclick={() => {
                     editing = a.id
@@ -192,7 +188,7 @@
                 {m.drive_pdf_comment_reviewed()}
               </label>
               <Button
-                size="icon-sm"
+                size="icon"
                 variant="ghost"
                 class="ml-auto"
                 aria-label={m.drive_sheet_comment_delete()}

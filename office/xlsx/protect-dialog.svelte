@@ -143,7 +143,7 @@
             {/each}
           </div>
           <div class="flex justify-end">
-            <Button size="sm" onclick={protectSheet} data-testid="xlsx-protect-sheet-btn">
+            <Button onclick={protectSheet} data-testid="xlsx-protect-sheet-btn">
               {m.drive_sheet_protect_do_sheet()}
             </Button>
           </div>
@@ -160,7 +160,6 @@
           {/if}
           <div class="flex justify-end">
             <Button
-              size="sm"
               variant="outline"
               onclick={() =>
                 void run({ op: 'unprotect_sheet', sheet, password: sheetPw || null }, true, false)}
@@ -189,7 +188,6 @@
             </label>
           </div>
           <Button
-            size="sm"
             variant="outline"
             onclick={() =>
               void run({ op: 'set_cell_protection', sheet, range: selection, locked, hidden })}
@@ -221,7 +219,6 @@
               data-testid="xlsx-protect-wb-pw"
             />
             <Button
-              size="sm"
               onclick={() =>
                 void run({ op: 'protect_workbook', password: wbPw || null }, false, true)}
               data-testid="xlsx-protect-wb-btn"
@@ -242,7 +239,6 @@
               />
             {/if}
             <Button
-              size="sm"
               variant="outline"
               onclick={() =>
                 void run({ op: 'unprotect_workbook', password: wbPw || null }, false, true)}

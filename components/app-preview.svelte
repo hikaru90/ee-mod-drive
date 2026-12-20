@@ -169,7 +169,6 @@
             target="_blank"
             rel="external noopener noreferrer"
             variant="outline"
-            size="sm"
             data-testid="drive-app-open"
           >
             <ExternalLinkIcon class="size-4" aria-hidden="true" /> {m.drive_app_open_new_tab()}
@@ -178,7 +177,6 @@
         {#if canRun}
           <Button
             variant="outline"
-            size="sm"
             onclick={runApp}
             disabled={acting}
             data-testid="drive-app-restart"
@@ -187,7 +185,6 @@
           </Button>
           <Button
             variant="outline"
-            size="sm"
             onclick={stopApp}
             disabled={acting}
             data-testid="drive-app-stop"
@@ -196,7 +193,7 @@
           </Button>
         {/if}
       {:else if canRun && status.webApp}
-        <Button size="sm" onclick={runApp} disabled={acting} data-testid="drive-app-run">
+        <Button onclick={runApp} disabled={acting} data-testid="drive-app-run">
           <PlayIcon class="size-4" aria-hidden="true" /> {m.drive_app_run()}
         </Button>
       {/if}
@@ -239,7 +236,6 @@
         {#if canRun}
           <Button
             variant="outline"
-            size="sm"
             class="h-7"
             onclick={stopOther}
             disabled={acting}

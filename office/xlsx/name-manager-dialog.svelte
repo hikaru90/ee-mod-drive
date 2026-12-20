@@ -175,14 +175,13 @@
           <Button
             type="button"
             variant="destructive"
-            size="sm"
             class="mr-auto"
             onclick={() => void remove()}
             data-testid="xlsx-name-delete"
           >
             {m.drive_sheet_names_delete()}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onclick={reset}
+          <Button type="button" variant="ghost" onclick={reset}
             >{m.drive_sheet_names_new_mode()}</Button
           >
         {/if}

@@ -940,7 +940,6 @@
         </div>
         <div class="relative">
           <Button
-            size="sm"
             class="h-8 gap-1"
             onclick={() => (newMenuOpen = !newMenuOpen)}
             aria-expanded={newMenuOpen}
@@ -1195,7 +1194,6 @@
         </p>
         {#if !results && isFiltered && listed.length > 0}
           <Button
-            size="sm"
             variant="outline"
             onclick={resetFilters}
             data-testid="drive-filter-reset"
@@ -1209,7 +1207,6 @@
           <p class="text-sm text-muted-foreground">{m.drive_browser_drop_or()}</p>
           <div class="flex gap-2">
             <Button
-              size="sm"
               variant="outline"
               onclick={newFolder}
               data-testid="drive-empty-new-folder"
@@ -1217,14 +1214,12 @@
               <FolderPlusIcon class="size-4" aria-hidden="true" /> {m.drive_browser_new_folder()}
             </Button>
             <Button
-              size="sm"
               onclick={pickFiles}
               data-testid="drive-empty-upload"
             >
               <UploadIcon class="size-4" aria-hidden="true" /> {m.drive_upload_files()}
             </Button>
             <Button
-              size="sm"
               variant="outline"
               onclick={pickFolder}
               title={m.drive_upload_folder_hint()}

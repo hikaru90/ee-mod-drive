@@ -3136,12 +3136,11 @@
       >
         <span>{m.drive_sheet_conflict()}</span>
         <Button
-          size="sm"
           variant="outline"
           onclick={() => void reloadNewest()}
           data-testid="xlsx-reload">{m.drive_sheet_open_newest()}</Button
         >
-        <Button size="sm" variant="outline" onclick={downloadCopy}
+        <Button variant="outline" onclick={downloadCopy}
           ><DownloadIcon class="size-4" aria-hidden="true" />
           {m.drive_sheet_download_mine()}</Button
         >
@@ -3315,7 +3314,6 @@
             <div class="flex items-center gap-2 border-b bg-muted/20 px-3 py-1.5 text-sm">
               <span class="font-medium text-foreground">{chart.name}</span>
               <Button
-                size="sm"
                 variant="outline"
                 class="ml-auto"
                 onclick={() => (chartDialog = { mode: 'edit', placement: chart })}

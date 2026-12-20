@@ -248,7 +248,7 @@
     <p class="sr-only" aria-live="polite">{announce}</p>
 
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Button variant="outline" size="sm" onclick={copyLink} data-testid="drive-share-copy-link">
+      <Button variant="outline" onclick={copyLink} data-testid="drive-share-copy-link">
         {#if copied}
           <CheckIcon class="size-4" aria-hidden="true" /> {m.drive_share_link_copied()}
         {:else}

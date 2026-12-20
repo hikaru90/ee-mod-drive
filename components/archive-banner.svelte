@@ -63,7 +63,6 @@
       >
       {#if canEdit}
         <Button
-          size="sm"
           variant="outline"
           class="h-7"
           onclick={unarchive}

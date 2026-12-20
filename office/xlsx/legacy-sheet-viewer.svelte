@@ -82,7 +82,6 @@
     {/if}
     {#if canEdit}
       <Button
-        size="sm"
         disabled={copying}
         onclick={() => void makeCopy()}
         data-testid="legacy-sheet-copy"

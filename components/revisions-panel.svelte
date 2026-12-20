@@ -212,7 +212,6 @@
           {/if}
           {#if kind === 'office'}
             <Button
-              size="sm"
               variant="ghost"
               href={`/api/drive/files/${fileId}/content?revision=${encodeURIComponent(rev.id)}`}
               download
@@ -220,14 +219,12 @@
             >
           {:else}
             <Button
-              size="sm"
               variant="ghost"
               onclick={() => view(rev, i)}
               data-testid="drive-revision-view">{m.drive_revisions_view()}</Button
             >
             {#if revisions[i + 1]}
               <Button
-                size="sm"
                 variant="ghost"
                 onclick={() => showChanges(rev, revisions[i + 1]!)}
                 data-testid="drive-revision-changes">{m.drive_revisions_changes()}</Button
@@ -236,7 +233,6 @@
           {/if}
           {#if i > 0 && canRestore}
             <Button
-              size="sm"
               variant="outline"
               disabled={busy !== null}
               onclick={() => restore(rev.id)}
@@ -250,7 +246,6 @@
       <div class="flex items-center gap-2 text-xs text-muted-foreground">
         <span class="flex-1">{m.drive_revisions_compare_hint()}</span>
         <Button
-          size="sm"
           variant="outline"
           disabled={pair.length !== 2}
           onclick={openCompare}
@@ -271,13 +266,11 @@
       {#if compare === 'image'}
         <div class="flex gap-2" role="group">
           <Button
-            size="sm"
             variant={compareMode === 'side' ? 'default' : 'outline'}
             onclick={() => (compareMode = 'side')}
             data-testid="drive-compare-side">{m.drive_revisions_compare_side()}</Button
           >
           <Button
-            size="sm"
             variant={compareMode === 'slider' ? 'default' : 'outline'}
             onclick={() => (compareMode = 'slider')}
             data-testid="drive-compare-slider">{m.drive_revisions_compare_slider()}</Button
@@ -396,7 +389,6 @@
           </p>
         {:else}
           <Button
-            size="sm"
             variant="outline"
             class="w-fit"
             disabled={summarizing}

@@ -411,7 +411,6 @@
           >{before}<strong data-testid="drive-lock-holder">{mode.holder.name}</strong>{after}</span
         >
         <Button
-          size="sm"
           variant="outline"
           onclick={() => startEditing(true)}
           data-testid="drive-takeover">{m.drive_sheet_take_over()}</Button
@@ -430,7 +429,6 @@
             >{before}<strong>{mode.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
           >
           <Button
-            size="sm"
             variant="outline"
             onclick={() => startEditing(true)}
             data-testid="drive-takeover">{m.drive_doc_take_back()}</Button
@@ -448,7 +446,6 @@
           />
           <div>
             <Button
-              size="sm"
               variant="outline"
               onclick={() => copyDraft(mode.kind === 'lost' ? mode.draft : '')}
               >{m.drive_doc_copy_draft()}</Button
@@ -486,7 +483,6 @@
         >
         {#if mode.kind === 'reading'}
           <Button
-            size="sm"
             variant="outline"
             class="h-6 px-2 text-xs"
             onclick={() => startEditing(false)}
@@ -494,7 +490,6 @@
           >
         {:else if mode.kind === 'editing'}
           <Button
-            size="sm"
             variant="ghost"
             class="h-6 px-2 text-xs"
             onclick={() => stopEditing()}
@@ -518,7 +513,6 @@
                 title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
               >
               <Button
-                size="sm"
                 variant="outline"
                 class="h-6 px-2 text-xs"
                 onclick={() => autosave.retry()}

@@ -124,14 +124,14 @@
         <option value={String(a.days)}>{a.label}</option>
       {/each}
     </select>
-    <Button size="sm" onclick={ask} disabled={asking || archiving} data-testid="drive-suggest-run">
+    <Button onclick={ask} disabled={asking || archiving} data-testid="drive-suggest-run">
       {asking
         ? m.drive_archive_suggest_looking()
         : result
           ? m.drive_archive_suggest_ask_again()
           : m.drive_archive_suggest_run()}
     </Button>
-    <Button size="sm" variant="ghost" onclick={onclose} data-testid="drive-suggest-close"
+    <Button variant="ghost" onclick={onclose} data-testid="drive-suggest-close"
       >{m.drive_archive_suggest_close()}</Button
     >
   </div>
@@ -186,7 +186,6 @@
       </ul>
       <div class="flex items-center gap-2">
         <Button
-          size="sm"
           onclick={confirm}
           disabled={archiving || chosen.length === 0}
           data-testid="drive-suggest-confirm"
@@ -194,7 +193,7 @@
             ? m.drive_archive_suggest_confirm_one({ count: chosen.length })
             : m.drive_archive_suggest_confirm_many({ count: chosen.length })}</Button
         >
-        <Button size="sm" variant="outline" onclick={onclose} disabled={archiving}>{m.drive_archive_suggest_keep_all()}</Button>
+        <Button variant="outline" onclick={onclose} disabled={archiving}>{m.drive_archive_suggest_keep_all()}</Button>
       </div>
     {/if}
   {/if}

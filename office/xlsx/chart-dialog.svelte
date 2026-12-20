@@ -441,7 +441,6 @@
             {#if !hasUnsupported}
               <Button
                 type="button"
-                size="sm"
                 variant="ghost"
                 onclick={addSeries}
                 data-testid="xlsx-chart-add-series"

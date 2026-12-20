@@ -74,7 +74,6 @@
 >
   <Button
     variant={tracking ? 'secondary' : 'ghost'}
-    size="sm"
     class="h-7 text-xs"
     aria-pressed={tracking}
     disabled={disabled || !reviewer}
@@ -109,14 +108,14 @@
   </span>
   <Button
     variant="ghost"
-    size="icon-sm"
+    size="icon"
     aria-label={m.drive_docx_change_previous()}
     disabled={changes.length === 0}
     onclick={() => editor.run(gotoChange(-1))}><ChevronUpIcon /></Button
   >
   <Button
     variant="ghost"
-    size="icon-sm"
+    size="icon"
     aria-label={m.drive_docx_change_next()}
     disabled={changes.length === 0}
     onclick={() => editor.run(gotoChange(1))}><ChevronDownIcon /></Button
@@ -126,7 +125,6 @@
     >{/if}
   <Button
     variant="ghost"
-    size="sm"
     class="h-7 text-xs"
     disabled={disabled || !current}
     onclick={() => current && editor.run(decideChange(session, current, true))}
@@ -134,7 +132,6 @@
   >
   <Button
     variant="ghost"
-    size="sm"
     class="h-7 text-xs"
     disabled={disabled || !current}
     onclick={() => current && editor.run(decideChange(session, current, false))}
@@ -142,7 +139,6 @@
   >
   <Button
     variant="ghost"
-    size="sm"
     class="h-7 text-xs"
     disabled={disabled || changes.length === 0}
     onclick={() => editor.run(decideAll(session, true))}
@@ -150,7 +146,6 @@
   >
   <Button
     variant="ghost"
-    size="sm"
     class="h-7 text-xs"
     disabled={disabled || changes.length === 0}
     onclick={() => editor.run(decideAll(session, false))}

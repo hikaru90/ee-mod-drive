@@ -119,7 +119,6 @@
     </ol>
     <div>
       <Button
-        size="sm"
         variant="ghost"
         onclick={addLevel}
         disabled={levels.length >= Math.min(64, columns.length)}

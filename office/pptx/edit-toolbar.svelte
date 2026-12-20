@@ -100,12 +100,12 @@
 </script>
 
 <div class="flex flex-wrap items-center gap-1 border-b bg-muted/30 px-3 py-1.5" role="toolbar" aria-label={m.drive_pptx_toolbar()} tabindex="-1" onmousedown={keepFocus} data-pptx-toolbar data-testid="pptx-toolbar">
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_md_undo()} title={m.drive_sheet_undo()} disabled={!canUndo} onclick={onundo} data-testid="pptx-undo"><Undo2Icon aria-hidden="true" /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_md_redo()} title={m.drive_sheet_redo()} disabled={!canRedo} onclick={onredo} data-testid="pptx-redo"><Redo2Icon aria-hidden="true" /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_md_undo()} title={m.drive_sheet_undo()} disabled={!canUndo} onclick={onundo} data-testid="pptx-undo"><Undo2Icon aria-hidden="true" /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_md_redo()} title={m.drive_sheet_redo()} disabled={!canRedo} onclick={onredo} data-testid="pptx-redo"><Redo2Icon aria-hidden="true" /></Button>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant={s.bold && text ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_sheet_fmt_bold()} aria-pressed={text ? s.bold : undefined} title={m.drive_sheet_fmt_bold()} disabled={!text} onclick={() => onformat({ bold: !s.bold })} data-testid="pptx-bold"><BoldIcon aria-hidden="true" /></Button>
-  <Button variant={s.italic && text ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_sheet_fmt_italic()} aria-pressed={text ? s.italic : undefined} title={m.drive_sheet_fmt_italic()} disabled={!text} onclick={() => onformat({ italic: !s.italic })} data-testid="pptx-italic"><ItalicIcon aria-hidden="true" /></Button>
-  <Button variant={s.underline && text ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_sheet_fmt_underline()} aria-pressed={text ? s.underline : undefined} title={m.drive_sheet_fmt_underline()} disabled={!text} onclick={() => onformat({ underline: !s.underline })} data-testid="pptx-underline"><UnderlineIcon aria-hidden="true" /></Button>
+  <Button variant={s.bold && text ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_sheet_fmt_bold()} aria-pressed={text ? s.bold : undefined} title={m.drive_sheet_fmt_bold()} disabled={!text} onclick={() => onformat({ bold: !s.bold })} data-testid="pptx-bold"><BoldIcon aria-hidden="true" /></Button>
+  <Button variant={s.italic && text ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_sheet_fmt_italic()} aria-pressed={text ? s.italic : undefined} title={m.drive_sheet_fmt_italic()} disabled={!text} onclick={() => onformat({ italic: !s.italic })} data-testid="pptx-italic"><ItalicIcon aria-hidden="true" /></Button>
+  <Button variant={s.underline && text ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_sheet_fmt_underline()} aria-pressed={text ? s.underline : undefined} title={m.drive_sheet_fmt_underline()} disabled={!text} onclick={() => onformat({ underline: !s.underline })} data-testid="pptx-underline"><UnderlineIcon aria-hidden="true" /></Button>
   <label class="flex items-center gap-1 text-xs text-muted-foreground">
     <span class="sr-only">{m.drive_pptx_font_size()}</span>
     <input
@@ -128,18 +128,18 @@
   </label>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
   {#each ALIGNS as al (al.value)}
-    <Button variant={s.align === al.value && text ? 'secondary' : 'ghost'} size="icon-sm" aria-label={al.label()} aria-pressed={text ? s.align === al.value : undefined} title={al.label()} disabled={!text} onclick={() => onalign(al.value)} data-testid={`pptx-align-${al.value}`}>
+    <Button variant={s.align === al.value && text ? 'secondary' : 'ghost'} size="icon" aria-label={al.label()} aria-pressed={text ? s.align === al.value : undefined} title={al.label()} disabled={!text} onclick={() => onalign(al.value)} data-testid={`pptx-align-${al.value}`}>
       <al.icon aria-hidden="true" />
     </Button>
   {/each}
-  <Button variant={s.bullets && text ? 'secondary' : 'ghost'} size="icon-sm" aria-label={m.drive_pptx_bullets()} aria-pressed={text ? s.bullets : undefined} title={m.drive_pptx_bullets()} disabled={!text} onclick={() => onbullets(!s.bullets)} data-testid="pptx-bullets"><ListIcon aria-hidden="true" /></Button>
+  <Button variant={s.bullets && text ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_pptx_bullets()} aria-pressed={text ? s.bullets : undefined} title={m.drive_pptx_bullets()} disabled={!text} onclick={() => onbullets(!s.bullets)} data-testid="pptx-bullets"><ListIcon aria-hidden="true" /></Button>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant="ghost" size="sm" title={m.drive_pptx_insert_text_box_hint()} onclick={oninserttext} data-testid="pptx-insert-text"><TypeIcon aria-hidden="true" /> {m.drive_sheet_insert_textbox()}</Button>
-  <Button variant="ghost" size="sm" title={m.drive_pptx_insert_picture_hint()} onclick={() => fileInput?.click()} data-testid="pptx-insert-picture"><ImagePlusIcon aria-hidden="true" /> {m.drive_pptx_insert_picture()}</Button>
+  <Button variant="ghost" title={m.drive_pptx_insert_text_box_hint()} onclick={oninserttext} data-testid="pptx-insert-text"><TypeIcon aria-hidden="true" /> {m.drive_sheet_insert_textbox()}</Button>
+  <Button variant="ghost" title={m.drive_pptx_insert_picture_hint()} onclick={() => fileInput?.click()} data-testid="pptx-insert-picture"><ImagePlusIcon aria-hidden="true" /> {m.drive_pptx_insert_picture()}</Button>
   <input bind:this={fileInput} type="file" accept="image/png,image/jpeg,image/gif,image/bmp" class="hidden" onchange={onPicked} data-testid="pptx-picture-input" />
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_pptx_bring_forward()} title={m.drive_pptx_bring_forward()} disabled={!selection} onclick={() => onarrange('forward')} data-testid="pptx-forward"><BringToFrontIcon aria-hidden="true" /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_pptx_send_backward()} title={m.drive_pptx_send_backward()} disabled={!selection} onclick={() => onarrange('backward')} data-testid="pptx-backward"><SendToBackIcon aria-hidden="true" /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_pptx_duplicate()} title={m.drive_pptx_duplicate_hint()} disabled={!selection} onclick={onduplicate} data-testid="pptx-duplicate"><CopyIcon aria-hidden="true" /></Button>
-  <Button variant="ghost" size="icon-sm" aria-label={m.drive_sheet_comment_delete()} title={m.drive_pptx_delete_hint()} disabled={!selection} onclick={ondelete} data-testid="pptx-delete"><TrashIcon aria-hidden="true" /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_pptx_bring_forward()} title={m.drive_pptx_bring_forward()} disabled={!selection} onclick={() => onarrange('forward')} data-testid="pptx-forward"><BringToFrontIcon aria-hidden="true" /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_pptx_send_backward()} title={m.drive_pptx_send_backward()} disabled={!selection} onclick={() => onarrange('backward')} data-testid="pptx-backward"><SendToBackIcon aria-hidden="true" /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_pptx_duplicate()} title={m.drive_pptx_duplicate_hint()} disabled={!selection} onclick={onduplicate} data-testid="pptx-duplicate"><CopyIcon aria-hidden="true" /></Button>
+  <Button variant="ghost" size="icon" aria-label={m.drive_sheet_comment_delete()} title={m.drive_pptx_delete_hint()} disabled={!selection} onclick={ondelete} data-testid="pptx-delete"><TrashIcon aria-hidden="true" /></Button>
 </div>

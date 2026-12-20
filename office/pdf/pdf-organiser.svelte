@@ -610,7 +610,7 @@
   >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_org_rotate_left()}
       title={m.drive_pdf_org_rotate_left()}
       disabled={!canStage || picked.length === 0}
@@ -619,7 +619,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_org_rotate_right()}
       title={m.drive_pdf_org_rotate_right()}
       disabled={!canStage || picked.length === 0}
@@ -628,7 +628,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_pdf_org_delete()}
       title={m.drive_pdf_org_delete_hint()}
       disabled={!canStage || picked.length === 0}
@@ -638,14 +638,12 @@
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
-      size="sm"
       disabled={!canStage}
       onclick={insertBlank}
       data-testid="pdf-org-insert-blank"><SquarePlusIcon class="size-4" /> {m.drive_pdf_org_blank_page()}</Button
     >
     <Button
       variant="ghost"
-      size="sm"
       disabled={!canStage}
       onclick={() => (picking = true)}
       data-testid="pdf-org-insert-pdf"><FilePlusIcon class="size-4" /> {m.drive_pdf_org_from_pdf()}</Button
@@ -653,7 +651,6 @@
     {#if folderId !== undefined}
       <Button
         variant="ghost"
-        size="sm"
         title={m.drive_pdf_org_extract_hint()}
         disabled={picked.length === 0 || busy !== null || lock.kind === 'starting'}
         onclick={extract}
@@ -661,7 +658,6 @@
       >
       <Button
         variant="ghost"
-        size="sm"
         title={m.drive_pdf_org_split_hint()}
         disabled={picked.length === 0 || busy !== null || lock.kind === 'starting'}
         onclick={split}
@@ -671,7 +667,7 @@
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_md_undo()}
       title={m.drive_sheet_undo()}
       disabled={!canStage || undoStack.length === 0}
@@ -680,7 +676,7 @@
     >
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label={m.drive_md_redo()}
       title={m.drive_sheet_redo()}
       disabled={!canStage || redoStack.length === 0}
@@ -702,11 +698,10 @@
               : statusLine}</span
     >
     <div class="ml-auto flex items-center gap-1">
-      <Button variant="outline" size="sm" onclick={discard} data-testid="pdf-org-discard"
+      <Button variant="outline" onclick={discard} data-testid="pdf-org-discard"
         >{dirty ? m.drive_pdf_discard() : m.drive_doc_done()}</Button
       >
       <Button
-        size="sm"
         disabled={lock.kind !== 'held' || !dirty || busy !== null}
         onclick={save}
         data-testid="pdf-org-save">{m.drive_dialog_save()}</Button
@@ -729,7 +724,7 @@
       <span class="flex-1"
         >{before}<strong data-testid="pdf-org-lock-holder">{lock.holder.name}</strong>{after}</span
       >
-      <Button size="sm" variant="outline" onclick={() => begin(true)} data-testid="pdf-org-takeover"
+      <Button variant="outline" onclick={() => begin(true)} data-testid="pdf-org-takeover"
         >{m.drive_sheet_take_over()}</Button
       >
     </div>
@@ -744,7 +739,7 @@
       <span class="flex-1"
         >{before}<strong>{lock.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
       >
-      <Button size="sm" variant="outline" onclick={() => begin(true)} data-testid="pdf-org-takeover"
+      <Button variant="outline" onclick={() => begin(true)} data-testid="pdf-org-takeover"
         >{m.drive_doc_take_back()}</Button
       >
     </div>

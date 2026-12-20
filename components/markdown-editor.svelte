@@ -206,8 +206,8 @@
           autofocus
           data-testid="drive-md-link-input"
         />
-        <Button size="sm" type="submit">{m.drive_md_link_apply()}</Button>
-        <Button size="sm" variant="ghost" type="button" onclick={() => (linkOpen = false)}
+        <Button type="submit">{m.drive_md_link_apply()}</Button>
+        <Button variant="ghost" type="button" onclick={() => (linkOpen = false)}
           >{m.drive_sheet_cancel()}</Button
         >
       </form>

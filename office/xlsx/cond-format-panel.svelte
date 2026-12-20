@@ -400,13 +400,11 @@
       </ul>
       <div class="mb-3 flex gap-2">
         <Button
-          size="sm"
           variant="outline"
           onclick={() => void runAction({ op: 'cf_clear', sheet, range: selection })}
           data-testid="xlsx-cf-clear-sel">{m.drive_sheet_cf_clear_sel()}</Button
         >
         <Button
-          size="sm"
           variant="outline"
           onclick={() => void runAction({ op: 'cf_clear', sheet, range: null })}
           data-testid="xlsx-cf-clear-sheet">{m.drive_sheet_cf_clear_sheet()}</Button
@@ -615,11 +613,11 @@
       {/if}
 
       <div class="flex items-center gap-2 pt-1">
-        <Button type="submit" size="sm" data-testid="xlsx-cf-submit">
+        <Button type="submit" data-testid="xlsx-cf-submit">
           {editingPriority !== null ? m.drive_sheet_cf_save() : m.drive_sheet_cf_add()}
         </Button>
         {#if editingPriority !== null}
-          <Button type="button" size="sm" variant="outline" onclick={resetForm}
+          <Button type="button" variant="outline" onclick={resetForm}
             >{m.drive_sheet_cancel()}</Button
           >
         {/if}

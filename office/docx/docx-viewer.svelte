@@ -683,7 +683,6 @@
               title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
             >
             <Button
-              size="sm"
               variant="outline"
               class="h-6 px-2 text-xs"
               onclick={() => autosave.retry()}
@@ -700,7 +699,6 @@
     <div class="ms-auto flex items-center gap-1">
       <Button
         variant={showComments ? 'secondary' : 'ghost'}
-        size="sm"
         aria-pressed={showComments}
         onclick={() => (showComments = !showComments)}
         disabled={phase === 'error'}
@@ -714,7 +712,7 @@
       {#if layout === 'print'}
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label={m.drive_docx_zoom_out()}
           onclick={() => zoomBy(-0.1)}
           disabled={phase === 'error'}
@@ -726,7 +724,7 @@
         >
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label={m.drive_docx_zoom_in()}
           onclick={() => zoomBy(0.1)}
           disabled={phase === 'error'}
@@ -735,7 +733,6 @@
         </Button>
         <Button
           variant={zoom === 'fit' ? 'secondary' : 'ghost'}
-          size="sm"
           aria-pressed={zoom === 'fit'}
           onclick={() => {
             zoom = 'fit'
@@ -749,7 +746,6 @@
         </Button>
         <Button
           variant={zoom === 1 ? 'secondary' : 'ghost'}
-          size="sm"
           aria-pressed={zoom === 1}
           onclick={() => (zoom = 1)}
           disabled={phase === 'error'}
@@ -760,7 +756,6 @@
         {#if canEdit}
           <Button
             variant="outline"
-            size="sm"
             onclick={startEdit}
             disabled={phase !== 'ready'}
             data-testid="docx-edit"
@@ -772,7 +767,6 @@
       {:else}
         <Button
           variant="outline"
-          size="sm"
           onclick={finishEdit}
           disabled={lock.kind === 'starting'}
           data-testid="docx-done">{m.drive_doc_done()}</Button
@@ -801,7 +795,6 @@
           >{after}
         </span>
         <Button
-          size="sm"
           variant="outline"
           onclick={() => startEditing(true)}
           data-testid="docx-takeover">{lock.tookOver ? m.drive_doc_take_back() : m.drive_sheet_take_over()}</Button
@@ -813,7 +806,6 @@
             >{m.drive_docx_unsaved_download_hint()}</span
           >
           <Button
-            size="sm"
             variant="outline"
             onclick={downloadDraft}
             data-testid="docx-download-draft"><DownloadIcon />{m.drive_docx_download_changes()}</Button
@@ -881,12 +873,11 @@
           bind:value={linkValue}
           data-testid="docx-link-input"
         />
-        <Button size="sm" class="h-7 text-xs" type="submit" data-testid="docx-link-apply"
+        <Button class="h-7 text-xs" type="submit" data-testid="docx-link-apply"
           >{m.drive_md_link_apply()}</Button
         >
         {#if pmState && linkAt(pmState)}
           <Button
-            size="sm"
             variant="outline"
             class="h-7 text-xs"
             type="button"
@@ -895,7 +886,6 @@
           >
         {/if}
         <Button
-          size="sm"
           variant="ghost"
           class="h-7 text-xs"
           type="button"

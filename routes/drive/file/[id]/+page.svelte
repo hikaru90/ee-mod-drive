@@ -252,7 +252,6 @@
       </p>
       <Button
         variant="outline"
-        size="sm"
         class="self-start"
         onclick={() => (sharing = true)}
         data-testid="drive-file-share"

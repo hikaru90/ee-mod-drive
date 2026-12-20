@@ -1483,7 +1483,6 @@
           >{before}<strong data-testid="pptx-lock-holder">{mode.holder.name}</strong>{after}</span
         >
         <Button
-          size="sm"
           variant="outline"
           disabled={locking}
           onclick={() => void takeOver()}
@@ -1501,11 +1500,10 @@
         <span class="flex-1"
           >{before}<strong data-testid="pptx-lost-holder">{mode.holder?.name ?? m.drive_doc_someone()}</strong>{after}</span
         >
-        <Button size="sm" variant="outline" onclick={downloadCopy} data-testid="pptx-download-copy"
+        <Button variant="outline" onclick={downloadCopy} data-testid="pptx-download-copy"
           ><DownloadIcon class="size-4" aria-hidden="true" /> {m.drive_pptx_download_copy()}</Button
         >
         <Button
-          size="sm"
           variant="outline"
           disabled={locking}
           onclick={() => void takeOver()}
@@ -1517,7 +1515,7 @@
     <div class="flex flex-wrap items-center gap-2 border-b px-3 py-2">
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={m.drive_pptx_prev_slide()}
         title={m.drive_pptx_prev_slide_hint()}
         disabled={current === 0}
@@ -1533,7 +1531,7 @@
       >
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={m.drive_pptx_next_slide()}
         title={m.drive_pptx_next_slide_hint()}
         disabled={current === count - 1}
@@ -1571,7 +1569,6 @@
                 title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
               >
               <Button
-                size="sm"
                 variant="outline"
                 class="h-6 px-2 text-xs"
                 onclick={() => void autosave.retry()}
@@ -1585,18 +1582,16 @@
           </span>
           <Button
             variant="outline"
-            size="sm"
             onclick={() => void stopEditing()}
             data-testid="pptx-done">{m.drive_doc_done()}</Button
           >
         {:else if canEdit && mode.kind === 'viewing'}
-          <Button variant="outline" size="sm" onclick={startEditing} data-testid="pptx-edit"
+          <Button variant="outline" onclick={startEditing} data-testid="pptx-edit"
             ><PencilIcon class="size-4" aria-hidden="true" /> {m.drive_doc_edit()}</Button
           >
         {/if}
         <Button
           variant="outline"
-          size="sm"
           aria-pressed={showComments}
           onclick={() => (showComments = !showComments)}
           data-testid="pptx-comments-toggle"
@@ -1608,7 +1603,6 @@
         </Button>
         <Button
           variant="outline"
-          size="sm"
           aria-pressed={showNotes}
           onclick={() => (showNotes = !showNotes)}
           data-testid="pptx-notes-toggle"
@@ -1616,7 +1610,6 @@
           <NotebookTextIcon class="size-4" aria-hidden="true" /> {m.drive_pptx_notes()}
         </Button>
         <Button
-          size="sm"
           onclick={() => void present()}
           title={m.drive_pptx_present_hint()}
           data-testid="pptx-present"
@@ -1824,7 +1817,6 @@
           <div class="relative border-t p-2" onfocusout={closeMenuOutside}>
             <Button
               variant="outline"
-              size="sm"
               class="w-full"
               aria-haspopup="menu"
               aria-expanded={layoutMenu === 'rail'}

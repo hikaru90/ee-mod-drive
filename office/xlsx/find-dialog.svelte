@@ -113,7 +113,6 @@
 
     <div class="flex gap-1 border-b border-border pb-2" role="tablist">
       <Button
-        size="sm"
         variant={tab === 'find' ? 'secondary' : 'ghost'}
         onclick={() => (tab = 'find')}
         data-testid="xlsx-find-tab-find"
@@ -122,7 +121,6 @@
       </Button>
       {#if editable}
         <Button
-          size="sm"
           variant={tab === 'replace' ? 'secondary' : 'ghost'}
           onclick={() => {
             tab = 'replace'
@@ -134,7 +132,6 @@
         </Button>
       {/if}
       <Button
-        size="sm"
         variant={tab === 'goto' ? 'secondary' : 'ghost'}
         onclick={() => (tab = 'goto')}
         data-testid="xlsx-find-tab-goto"

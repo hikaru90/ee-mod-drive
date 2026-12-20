@@ -168,7 +168,6 @@
   >
     <h2 class="min-w-0 flex-1 text-base font-semibold">{m.drive_archived_title()}</h2>
     <Button
-      size="sm"
       variant="outline"
       class="h-8 gap-1.5"
       onclick={() => (suggesting = true)}

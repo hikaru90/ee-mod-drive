@@ -165,7 +165,7 @@
             time: savedAt.toLocaleTimeString(intlLocale(), { timeStyle: 'short' }),
           })}{/if}
       </span>
-      <Button size="sm" disabled={!dirty || saving} onclick={save} data-testid="drive-html-save"
+      <Button disabled={!dirty || saving} onclick={save} data-testid="drive-html-save"
         ><SaveIcon class="size-4" aria-hidden="true" /> {m.drive_file_html_save()}</Button
       >
     {/if}

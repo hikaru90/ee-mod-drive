@@ -119,10 +119,10 @@
     </button>
     <span class="flex-1"></span>
     {#if open && count > 1}
-      <Button size="sm" onclick={() => accept(allIds)} disabled={busy} data-testid="drive-folder-suggestions-accept-all">{m.drive_suggest_accept_all()}</Button>
+      <Button onclick={() => accept(allIds)} disabled={busy} data-testid="drive-folder-suggestions-accept-all">{m.drive_suggest_accept_all()}</Button>
     {/if}
     <!-- Royal blue (the website's blue accent, --tone-blue): the feature is easy to miss otherwise (wish a8561995). -->
-    <Button size="sm" class="bg-(--tone-blue) text-white hover:bg-(--tone-blue)/90" onclick={refresh} disabled={busy} data-testid="drive-folder-suggestions-refresh">
+    <Button class="bg-(--tone-blue) text-white hover:bg-(--tone-blue)/90" onclick={refresh} disabled={busy} data-testid="drive-folder-suggestions-refresh">
       {busy ? m.drive_suggest_working() : m.drive_suggest_sort()}
     </Button>
   </div>
@@ -148,15 +148,15 @@
               <span class="text-muted-foreground"> — {s.files.length === 1 ? m.drive_suggest_new_folder_files_one() : m.drive_suggest_new_folder_files_many({ count: s.files.length })} · {m.drive_suggest_new_folder_where({ path: m.drive_browser_my_drive() })}</span>
               <span class="block truncate text-xs text-muted-foreground">{s.files.map((f) => f.name).join(', ')}</span>
             </span>
-            <Button size="sm" onclick={() => accept([s.id])} disabled={busy} data-testid="drive-new-folder-suggestion-accept">{m.drive_suggest_accept()}</Button>
-            <Button size="sm" variant="ghost" onclick={() => dismiss(s.id)} disabled={busy} data-testid="drive-new-folder-suggestion-dismiss">{m.drive_suggest_dismiss()}</Button>
+            <Button onclick={() => accept([s.id])} disabled={busy} data-testid="drive-new-folder-suggestion-accept">{m.drive_suggest_accept()}</Button>
+            <Button variant="ghost" onclick={() => dismiss(s.id)} disabled={busy} data-testid="drive-new-folder-suggestion-dismiss">{m.drive_suggest_dismiss()}</Button>
           </li>
         {/each}
         {#each suggestions as s (s.id)}
           <li class="flex flex-wrap items-center gap-2 px-3 py-2 text-sm" data-testid="drive-folder-suggestion">
             <span class="min-w-0 flex-1 truncate"><span class="font-medium">{s.file.name}</span> → {s.folderPath}</span>
-            <Button size="sm" onclick={() => accept([s.id])} disabled={busy} data-testid="drive-folder-suggestion-accept">{m.drive_suggest_accept()}</Button>
-            <Button size="sm" variant="ghost" onclick={() => dismiss(s.id)} disabled={busy} data-testid="drive-folder-suggestion-dismiss">{m.drive_suggest_dismiss()}</Button>
+            <Button onclick={() => accept([s.id])} disabled={busy} data-testid="drive-folder-suggestion-accept">{m.drive_suggest_accept()}</Button>
+            <Button variant="ghost" onclick={() => dismiss(s.id)} disabled={busy} data-testid="drive-folder-suggestion-dismiss">{m.drive_suggest_dismiss()}</Button>
           </li>
         {/each}
       </ul>
