@@ -1234,12 +1234,12 @@ describe('drive-browser on a phone (wish 730c7a46)', () => {
     }
   })
 
-  it('"Sort loose files" stands out in royal blue (the website’s blue accent, wish a8561995)', async () => {
+  it('"Sort loose files" stands out as the accent Button (the wish blue, wish a8561995; owner 2026-12-21: one coloured variant)', async () => {
     const { default: FolderSuggestions } = await import('./folder-suggestions.svelte')
     render(FolderSuggestions)
     const sort = page.getByTestId('drive-folder-suggestions-refresh')
-    await expect.element(sort).toHaveClass(/(^|\s)bg-\(--tone-blue\)(\s|$)/)
-    await expect.element(sort).toHaveClass(/(^|\s)text-white(\s|$)/)
+    await expect.element(sort).toHaveClass(/(^|\s)bg-accent-wish(\s|$)/)
+    await expect.element(sort).toHaveClass(/(^|\s)text-accent-wish-foreground(\s|$)/)
   })
 
   it('the path (the listing’s title) takes its own line above the search and buttons', async () => {
