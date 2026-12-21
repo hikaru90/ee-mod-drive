@@ -22,7 +22,7 @@
   import ZoomInIcon from '@lucide/svelte/icons/zoom-in'
   import ZoomOutIcon from '@lucide/svelte/icons/zoom-out'
   import { onMount, tick, type Component } from 'svelte'
-  import { ErrorNotice, Button } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, PillTabs } from 'eigen-sdk/official/ui'
   import { driveApi, type DriveItem, type LockHolder } from '../../client/api'
   import { LockLostError } from '../../client/autosave'
   import { driveShownError } from '../../client/shown-error'
@@ -120,6 +120,11 @@
   let typingIn: string | null = null
   // svelte-ignore state_referenced_locally
   let mode = $state<'annotate' | 'form'>(author ? startIn : 'form')
+  /** Annotate · Fill in form; leaving for the form drops the selected annotation, as before. */
+  function selectMode(next: 'annotate' | 'form') {
+    mode = next
+    if (next === 'form') selected = null
+  }
   let tool = $state<EditTool>('select')
   let colour = $state(COLOURS[0]!)
   let opacity = $state(1)
@@ -443,27 +448,22 @@
     role="toolbar"
     aria-label={m.drive_pdf_editor_toolbar()}
   >
-    <div class="flex items-center gap-0.5 rounded-md border p-0.5" role="tablist" aria-label={m.drive_pdf_mode()}>
-      <Button variant={mode === 'annotate' ? 'secondary' : 'ghost'} size="xs"
-        role="tab"
-        aria-selected={mode === 'annotate'}
-        disabled={!author}
-        title={author
-          ? m.drive_pdf_mode_annotate_hint()
-          : m.drive_pdf_mode_annotate_no_author()}
-        onclick={() => (mode = 'annotate')}
-        data-testid="pdf-edit-mode-annotate">{m.drive_pdf_mode_annotate()}</Button
-      >
-      <Button variant={mode === 'form' ? 'secondary' : 'ghost'} size="xs"
-        role="tab"
-        aria-selected={mode === 'form'}
-        onclick={() => {
-          mode = 'form'
-          selected = null
-        }}
-        data-testid="pdf-edit-mode-form">{m.drive_pdf_mode_form()}</Button
-      >
-    </div>
+    <PillTabs
+      role="tablist"
+      label={m.drive_pdf_mode()}
+      tabs={[
+        {
+          id: 'annotate',
+          label: m.drive_pdf_mode_annotate(),
+          disabled: !author,
+          title: author ? m.drive_pdf_mode_annotate_hint() : m.drive_pdf_mode_annotate_no_author(),
+        },
+        { id: 'form', label: m.drive_pdf_mode_form() },
+      ]}
+      current={mode}
+      onselect={selectMode}
+      tabTestId={(id) => `pdf-edit-mode-${id}`}
+    />
     {#if mode === 'annotate'}
       <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
       {#each TOOLS as t (t.tool)}

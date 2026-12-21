@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { FindHit } from 'eigen-sdk/official/office/xlsx/find'
   import { untrack } from 'svelte'
-  import { Button, Dialog, Item, Text } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Item, PillTabs, Text } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -59,6 +59,16 @@
   let replaceWith = $state('')
   let scope = $state<'sheet' | 'workbook'>('sheet')
   let lookIn = $state<'formulas' | 'values'>('formulas')
+  /** Find · Replace (only when editable) · Go to; opening Replace looks in formulas, as before. */
+  const tabs = $derived<{ id: 'find' | 'replace' | 'goto'; label: string }[]>([
+    { id: 'find', label: m.drive_sheet_find_tab() },
+    ...(editable ? [{ id: 'replace' as const, label: m.drive_sheet_replace_tab() }] : []),
+    { id: 'goto', label: m.drive_sheet_goto_tab() },
+  ])
+  function selectTab(next: 'find' | 'replace' | 'goto') {
+    tab = next
+    if (next === 'replace') lookIn = 'formulas'
+  }
   let matchCase = $state(false)
   let wholeCell = $state(false)
   let gotoInput = $state('')
@@ -111,34 +121,14 @@
       <Dialog.Title>{m.drive_sheet_find_replace()}</Dialog.Title>
     </Dialog.Header>
 
-    <div class="flex gap-1 border-b border-border pb-2" role="tablist">
-      <Button
-        variant={tab === 'find' ? 'secondary' : 'ghost'}
-        onclick={() => (tab = 'find')}
-        data-testid="xlsx-find-tab-find"
-      >
-        {m.drive_sheet_find_tab()}
-      </Button>
-      {#if editable}
-        <Button
-          variant={tab === 'replace' ? 'secondary' : 'ghost'}
-          onclick={() => {
-            tab = 'replace'
-            lookIn = 'formulas'
-          }}
-          data-testid="xlsx-find-tab-replace"
-        >
-          {m.drive_sheet_replace_tab()}
-        </Button>
-      {/if}
-      <Button
-        variant={tab === 'goto' ? 'secondary' : 'ghost'}
-        onclick={() => (tab = 'goto')}
-        data-testid="xlsx-find-tab-goto"
-      >
-        {m.drive_sheet_goto_tab()}
-      </Button>
-    </div>
+    <PillTabs
+      role="tablist"
+      label={m.drive_sheet_find_replace()}
+      {tabs}
+      current={tab}
+      onselect={selectTab}
+      tabTestId={(id) => `xlsx-find-tab-${id}`}
+    />
 
     {#if tab === 'goto'}
       <form
