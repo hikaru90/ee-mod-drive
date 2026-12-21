@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'eigen-sdk/official/ui/types'
+import { pageActions } from 'eigen-sdk/official'
 import { z } from 'zod'
 import {
   DriveError,
@@ -33,8 +34,9 @@ export const DELETE: RequestHandler = (event) =>
     const forever = event.url.searchParams.get('forever')
     if (forever !== null && forever !== '1')
       throw new DriveError('invalid', 'forever must be 1 when given.')
-    const drive = await driveService()
-    if (forever === '1') await drive.deleteForever(actor, type, event.params.id)
-    else await drive.moveToTrash(actor, type, event.params.id)
+    // Delete forever runs the registry tool as the person, so each permanent delete is a logged
+    // tool.executed kernel event (GoBD), not a direct service call.
+    if (forever === '1') await pageActions().runAsPerson(actor.userId, 'drive.delete_forever', { type, id: event.params.id })
+    else await (await driveService()).moveToTrash(actor, type, event.params.id)
     return { ok: true }
   })

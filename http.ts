@@ -33,7 +33,7 @@ export function driveErrorBody(err: DriveError): Record<string, unknown> {
   }
 }
 
-export function requestActor(event: Pick<RequestEvent, 'locals'>): Actor {
+export function requestActor(event: Pick<RequestEvent, 'locals'>): Extract<Actor, { kind: 'user' }> {
   const user = event.locals.user
   if (!user) error(401, 'Sign in to use Drive.')
   return { kind: 'user', userId: user.id }
