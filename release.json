@@ -1,12 +1,28 @@
 {
   "id": "drive",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "coreApi": "^1.12.0",
   "mounts": [
-    { "prefix": "/drive", "kind": "page" },
-    { "prefix": "/api/drive", "kind": "api" },
-    { "prefix": "/api/messages/drive-folders", "kind": "api" },
-    { "prefix": "/api/messages/drive-files", "kind": "api" }
+    {
+      "prefix": "/drive",
+      "kind": "page"
+    },
+    {
+      "prefix": "/api/drive",
+      "kind": "api"
+    },
+    {
+      "prefix": "/api/messages/drive-folders",
+      "kind": "api"
+    },
+    {
+      "prefix": "/api/messages/drive-files",
+      "kind": "api"
+    }
   ],
-  "ports": ["drive.files", "drive.side-files", "drive.source-writer"]
+  "ports": [
+    "drive.files",
+    "drive.side-files",
+    "drive.source-writer"
+  ]
 }

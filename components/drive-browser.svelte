@@ -21,7 +21,7 @@
   import UploadIcon from '@lucide/svelte/icons/upload'
   import UsersIcon from '@lucide/svelte/icons/users'
   import { onMount } from 'svelte'
-  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, PresenceStack, nextSort, sortRows, type SortState, SortableHead } from 'eigen-sdk/official/ui'
+  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     formatSize,
@@ -315,7 +315,16 @@
   const currentPage = $derived(Math.min(requestedPage, pageCount))
   const firstShown = $derived((currentPage - 1) * PAGE_SIZE)
   const visible = $derived(shown.slice(firstShown, firstShown + PAGE_SIZE))
-  const sortBy = (key: ColKey) => (sort = nextSort(sort, key))
+  /** The file-type filter and the column sort come back when I return (owner 2026-12-21). */
+  const rememberedKind = rememberedValue('drive-kind-filter', oneOf<KindFilter>(['all', 'folder', 'file']))
+  const rememberedSort = rememberedValue(
+    'drive-sort',
+    sortStateOf<ColKey>(['name', 'owner', 'when', 'from', 'size']),
+  )
+  const sortBy = (key: ColKey) => {
+    sort = nextSort(sort, key)
+    rememberedSort.save(sort)
+  }
   /** Shift-click ranges follow the list as shown (sorted, across pages). */
   const shownKeys = $derived(shown.map(selKey))
   const pageKeys = $derived(visible.map(selKey))
@@ -382,6 +391,9 @@
     try {
       const stored = localStorage.getItem(VIEW_KEY)
       if (stored === 'grid' || stored === 'list') view = stored
+      kindFilter = rememberedKind.load() ?? kindFilter
+      const storedSort = rememberedSort.load()
+      if (storedSort !== undefined) sort = storedSort
     } catch {
       // Storage blocked (private window): the list view stays.
     }
@@ -417,6 +429,7 @@
 
   function selectKind(next: KindFilter) {
     kindFilter = next
+    rememberedKind.save(next)
     paging = { of: null, page: 1 }
     keepShownSelected()
   }
@@ -424,6 +437,7 @@
   function resetFilters() {
     pickedOrigin = { forProp: origin, value: 'all' }
     kindFilter = 'all'
+    rememberedKind.save('all')
     paging = { of: null, page: 1 }
     keepShownSelected()
   }
