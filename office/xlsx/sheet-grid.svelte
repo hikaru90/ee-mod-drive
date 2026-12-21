@@ -42,6 +42,7 @@
 </script>
 
 <script lang="ts">
+  import { Item, Text } from 'eigen-sdk/official/ui'
   import type { SheetOutline } from 'eigen-sdk/official/office/xlsx/rows-cols'
   import type { SheetData } from 'eigen-sdk/official/office/xlsx/workbook'
   import ChevronDownIcon from '@lucide/svelte/icons/chevron-down'
@@ -1107,7 +1108,7 @@
     ></div>
     {#if quad === labelQuad}
       <span
-        class="g-abs g-ghost g-peer-tag rounded-xs px-1 py-0.5 text-xs leading-none font-medium text-white shadow-xs"
+        class="g-abs g-ghost g-peer-tag rounded-xs px-1 py-0.5 text-xs font-medium text-white shadow-xs"
         style="top: {labelTop}px; left: {pb.left - dx - 1}px; background-color: {peer.color};"
         data-testid="xlsx-peer-cursor"
         data-peer-id={peer.clientId}>{peer.name}</span
@@ -1189,15 +1190,19 @@
         data-testid="xlsx-dv-menu"
       >
         {#each items as item, idx (idx)}
-          <button
-            type="button"
-            role="option"
-            aria-selected={activeCell.text === item}
-            class="block w-full rounded px-2 py-1 text-left text-xs hover:bg-muted"
-            ondblclick={(e) => e.stopPropagation()}
-            onclick={() => pickDvItem(item)}
-            data-testid="xlsx-dv-option">{item}</button
-          >
+          <Item.Root size="xs">
+            {#snippet child({ props })}
+              <button
+                {...props}
+                type="button"
+                role="option"
+                aria-selected={activeCell.text === item}
+                ondblclick={(e) => e.stopPropagation()}
+                onclick={() => pickDvItem(item)}
+                data-testid="xlsx-dv-option"><Text size="small">{item}</Text></button
+              >
+            {/snippet}
+          </Item.Root>
         {/each}
       </div>
     {/if}
@@ -1395,7 +1400,7 @@
             {@const xIdx = Math.max(0, Math.min(cols - 1, g.summaryAt))}
             <button
               type="button"
-              class="g-abs top-0.5 inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs leading-none hover:bg-accent"
+              class="g-abs top-0.5 inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs hover:bg-accent"
               style="left: {colLefts[xIdx]! + 2}px;"
               title={m.drive_sheet_outline_toggle()}
               onclick={(e) => {
@@ -1511,7 +1516,7 @@
             {@const rIdx = Math.max(fr, Math.min(rows - 1, g.summaryAt))}
             <button
               type="button"
-              class="g-abs left-0.5 inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs leading-none hover:bg-accent"
+              class="g-abs left-0.5 inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs hover:bg-accent"
               style="top: {rowTops[rIdx]! - FH + 2}px;"
               title={m.drive_sheet_outline_toggle()}
               onclick={(e) => {

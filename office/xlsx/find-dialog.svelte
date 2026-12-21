@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { FindHit } from 'eigen-sdk/official/office/xlsx/find'
   import { untrack } from 'svelte'
-  import { Button, Dialog } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Item, Text } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -164,18 +164,22 @@
             <ul class="max-h-36 overflow-y-auto rounded-md border border-border p-1 text-xs">
               {#each namedTargets as item (item.name)}
                 <li>
-                  <button
-                    type="button"
-                    class="flex w-full items-center justify-between rounded px-2 py-1 text-left hover:bg-accent"
-                    onclick={() => {
-                      const err = ongoto(item.name)
-                      gotoError = err
-                      if (!err) onclose()
-                    }}
-                  >
-                    <span class="font-medium">{item.name}</span>
-                    <span class="font-mono text-muted-foreground">{item.label}</span>
-                  </button>
+                  <Item.Root size="xs" class="justify-between">
+                    {#snippet child({ props })}
+                      <button
+                        {...props}
+                        type="button"
+                        onclick={() => {
+                          const err = ongoto(item.name)
+                          gotoError = err
+                          if (!err) onclose()
+                        }}
+                      >
+                        <Text size="small" class="font-medium">{item.name}</Text>
+                        <Text size="mono" tone="muted">{item.label}</Text>
+                      </button>
+                    {/snippet}
+                  </Item.Root>
                 </li>
               {/each}
             </ul>

@@ -8,7 +8,7 @@
   import MapPinIcon from '@lucide/svelte/icons/map-pin'
   import MessageSquarePlusIcon from '@lucide/svelte/icons/message-square-plus'
   import XIcon from '@lucide/svelte/icons/x'
-  import { ErrorNotice, Button, DictationField, enterSends } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, DictationField, enterSends, Heading, PillTabs } from 'eigen-sdk/official/ui'
   import { anchorName } from './comment-view'
   import { m } from '../../m'
   import { intlLocale } from '../../client/display'
@@ -402,33 +402,22 @@
   data-testid="pptx-comments"
 >
   <div class="flex items-center gap-1 border-b px-2 py-1.5">
-    <div
-      class="flex gap-0.5 rounded-md bg-muted p-0.5 text-xs"
-      role="tablist"
-      aria-label={m.drive_pptx_which_comments()}
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={scope === 'slide'}
-        class={`rounded px-2 py-0.5 ${scope === 'slide' ? 'bg-background shadow-sm' : ''}`}
-        onclick={() => (scope = 'slide')}
-        data-testid="pptx-comments-slide">{m.drive_pptx_this_slide()}</button
-      >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={scope === 'all'}
-        class={`rounded px-2 py-0.5 ${scope === 'all' ? 'bg-background shadow-sm' : ''}`}
-        onclick={() => (scope = 'all')}
-        data-testid="pptx-comments-all">{m.drive_pptx_all_slides({ count: total })}</button
-      >
-    </div>
+    <PillTabs
+      role="group"
+      label={m.drive_pptx_which_comments()}
+      tabs={[
+        { id: 'slide', label: m.drive_pptx_this_slide() },
+        { id: 'all', label: m.drive_pptx_all_slides({ count: total }) },
+      ]}
+      current={scope}
+      onselect={(id) => (scope = id as typeof scope)}
+      tabTestId={(id) => (id === 'slide' ? 'pptx-comments-slide' : 'pptx-comments-all')}
+    />
     <button
       type="button"
       class="ml-auto rounded p-1 text-muted-foreground hover:text-foreground"
       aria-label={m.drive_sheet_comments_close()}
-      onclick={onclose}><XIcon class="size-3.5" aria-hidden="true" /></button
+      onclick={onclose}><XIcon class="size-3" aria-hidden="true" /></button
     >
   </div>
 
@@ -497,14 +486,14 @@
               size="xs"
               onclick={() => onstart('slide')}
               data-testid="pptx-comment-new"
-              ><MessageSquarePlusIcon class="size-3.5" aria-hidden="true" /> {m.drive_pptx_comment_on_slide()}</Button
+              ><MessageSquarePlusIcon class="size-3" aria-hidden="true" /> {m.drive_pptx_comment_on_slide()}</Button
             >
             <Button
               variant="outline"
               size="xs"
               onclick={() => onstart('point')}
               data-testid="pptx-comment-point"
-              ><MapPinIcon class="size-3.5" aria-hidden="true" /> {m.drive_pptx_comment_at_point()}</Button
+              ><MapPinIcon class="size-3" aria-hidden="true" /> {m.drive_pptx_comment_at_point()}</Button
             >
             {#if selectedShape}
               <Button
@@ -545,7 +534,7 @@
             aria-label={m.drive_pptx_slide_n({ n: i + 1 })}
             data-testid="pptx-comments-group"
           >
-            <h3 class="text-xs font-medium text-muted-foreground">{m.drive_pptx_slide_n({ n: i + 1 })}</h3>
+            <Heading level={3} class="text-muted-foreground">{m.drive_pptx_slide_n({ n: i + 1 })}</Heading>
             {@render notes(s)}
             <ol class="flex flex-col gap-2">
               {#each s.comments.threads as t, n (t.id)}{@render thread(s, i, t, n + 1)}{/each}

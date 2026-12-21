@@ -504,11 +504,11 @@
             aria-live="polite"
           >
             {#if save.status === 'saving'}
-              <LoaderIcon class="size-3.5 animate-spin" /> {m.drive_sheet_saving()}
+              <LoaderIcon class="size-3 animate-spin" /> {m.drive_sheet_saving()}
             {:else if save.status === 'dirty'}
               {m.drive_sheet_unsaved()}
             {:else if save.status === 'error'}
-              <CircleAlertIcon class="size-3.5 text-destructive" /><span
+              <CircleAlertIcon class="size-3 text-destructive" /><span
                 class="text-destructive"
                 title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
               >
@@ -521,7 +521,7 @@
             {:else if save.status === 'lost'}
               {m.drive_doc_save_lost()}
             {:else}
-              <CheckIcon class="size-3.5" />
+              <CheckIcon class="size-3" />
               {save.savedAt
                 ? m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })
                 : m.drive_sheet_saved()}

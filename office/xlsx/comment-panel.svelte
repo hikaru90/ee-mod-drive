@@ -286,7 +286,7 @@
             onclick={() => openComposer({ kind: 'new_thread', ref: activeRef })}
             data-testid="xlsx-new-comment-btn"
           >
-            <MessageSquarePlusIcon class="mr-1 size-3.5" aria-hidden="true" />
+            <MessageSquarePlusIcon class="mr-1 size-3" aria-hidden="true" />
             {m.drive_sheet_comment_new({ ref: activeRef })}
           </Button>
           <Button
@@ -297,7 +297,7 @@
             onclick={() => openComposer({ kind: 'new_note', ref: activeRef })}
             data-testid="xlsx-new-note-btn"
           >
-            <StickyNoteIcon class="mr-1 size-3.5" aria-hidden="true" />
+            <StickyNoteIcon class="mr-1 size-3" aria-hidden="true" />
             {m.drive_sheet_note_new({ ref: activeRef })}
           </Button>
         </div>
@@ -337,14 +337,12 @@
         data-resolved={t.resolved ? 'true' : 'false'}
       >
         <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            class="rounded bg-violet-100 px-1.5 py-0.5 font-mono text-xs font-medium text-violet-900 hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-200"
+          <Button variant="ghost" size="xs" class="bg-violet-100 font-mono text-violet-900 hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-200"
             onclick={() => onjump(t.row, t.col, t.ref)}
             data-testid="xlsx-thread-jump"
           >
             {t.ref}
-          </button>
+          </Button>
           {#if t.resolved}
             <span
               class="rounded-full border px-1.5 text-xs text-muted-foreground"
@@ -364,9 +362,9 @@
                 data-testid="xlsx-thread-resolve"
               >
                 {#if t.resolved}
-                  <RotateCcwIcon class="size-3.5" aria-hidden="true" />
+                  <RotateCcwIcon class="size-3" aria-hidden="true" />
                 {:else}
-                  <CheckIcon class="size-3.5" aria-hidden="true" />
+                  <CheckIcon class="size-3" aria-hidden="true" />
                 {/if}
               </button>
               <button
@@ -377,7 +375,7 @@
                 onclick={() => openComposer({ kind: 'reply', threadId: t.id })}
                 data-testid="xlsx-thread-reply-btn"
               >
-                <ReplyIcon class="size-3.5" aria-hidden="true" />
+                <ReplyIcon class="size-3" aria-hidden="true" />
               </button>
             </div>
           {/if}
@@ -454,14 +452,12 @@
         data-ref={n.ref}
       >
         <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            class="rounded bg-amber-200/80 px-1.5 py-0.5 font-mono text-xs font-medium text-amber-950 hover:bg-amber-300/80"
+          <Button variant="ghost" size="xs" class="bg-amber-200/80 font-mono text-amber-950 hover:bg-amber-300/80"
             onclick={() => onjump(n.row, n.col, n.ref)}
             data-testid="xlsx-note-jump"
           >
             {n.ref}
-          </button>
+          </Button>
           <span class="text-xs font-medium text-amber-900 dark:text-amber-200">
             {m.drive_sheet_note_label()}
           </span>
@@ -476,9 +472,9 @@
                 data-testid="xlsx-note-visible-toggle"
               >
                 {#if n.visible}
-                  <EyeIcon class="size-3.5" aria-hidden="true" />
+                  <EyeIcon class="size-3" aria-hidden="true" />
                 {:else}
-                  <EyeOffIcon class="size-3.5" aria-hidden="true" />
+                  <EyeOffIcon class="size-3" aria-hidden="true" />
                 {/if}
               </button>
               <button
@@ -489,7 +485,7 @@
                 onclick={() => openComposer({ kind: 'edit_note', ref: n.ref }, n.text)}
                 data-testid="xlsx-note-edit-btn"
               >
-                <PencilIcon class="size-3.5" aria-hidden="true" />
+                <PencilIcon class="size-3" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -499,7 +495,7 @@
                 onclick={() => void ondeletenote(n.ref)}
                 data-testid="xlsx-note-delete-btn"
               >
-                <TrashIcon class="size-3.5" aria-hidden="true" />
+                <TrashIcon class="size-3" aria-hidden="true" />
               </button>
             </div>
           {/if}

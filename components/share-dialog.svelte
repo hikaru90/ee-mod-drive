@@ -3,7 +3,7 @@
   import CheckIcon from '@lucide/svelte/icons/check'
   import LinkIcon from '@lucide/svelte/icons/link'
   import { onMount } from 'svelte'
-  import { invalidateAll, resolve, ErrorNotice, Button, Dialog } from 'eigen-sdk/official/ui'
+  import { invalidateAll, resolve, ErrorNotice, Button, Dialog, Heading, Item } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     type AccessLevel,
@@ -209,7 +209,7 @@
             {#each LEVELS as l (l.id)}<option value={l.id}>{l.label}</option>{/each}
           </select>
         </div>
-        <p id="drive-share-pick-help" class="text-xs text-muted-foreground">
+        <p id="drive-share-pick-help" class="type-small text-muted-foreground">
           {m.drive_share_pick_help()}
         </p>
         <section
@@ -217,9 +217,9 @@
           aria-labelledby="drive-share-candidates-heading"
           data-testid="drive-share-candidates-area"
         >
-          <h3 id="drive-share-candidates-heading" class="px-1.5 pt-0.5 pb-1 text-xs font-medium text-muted-foreground">
+          <Heading level={3} id="drive-share-candidates-heading" class="px-1.5 pt-0.5 pb-1 text-muted-foreground">
             {m.drive_share_candidates_heading()}
-          </h3>
+          </Heading>
           <ul
             class="flex max-h-48 flex-col overflow-y-auto text-sm"
             aria-labelledby="drive-share-candidates-heading"
@@ -227,13 +227,18 @@
           >
             {#each candidates as c (keyOf(c))}
               <li>
-                <button
-                  type="button"
-                  class="w-full truncate rounded-md px-1.5 py-1.5 text-left hover:bg-background focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  aria-label={m.drive_share_with({ name: labelOf(c) })}
-                  onclick={() => pick(c)}
-                  data-testid="drive-share-candidate">{labelOf(c)}</button
-                >
+                <Item.Root size="xs" class="hover:bg-background">
+                  {#snippet child({ props })}
+                    <button
+                      {...props}
+                      type="button"
+                      aria-label={m.drive_share_with({ name: labelOf(c) })}
+                      onclick={() => pick(c)}
+                      data-testid="drive-share-candidate"
+                      ><Item.Content><Item.Title class="truncate">{labelOf(c)}</Item.Title></Item.Content></button
+                    >
+                  {/snippet}
+                </Item.Root>
               </li>
             {:else}
               <li

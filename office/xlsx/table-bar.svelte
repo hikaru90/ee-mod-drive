@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from 'eigen-sdk/official/ui'
   import type { ExcelTable, UpdateTableOp } from 'eigen-sdk/official/office/xlsx/tables'
   import TableIcon from '@lucide/svelte/icons/table'
   import { m } from '../../m'
@@ -77,7 +78,7 @@
   data-testid="xlsx-table-bar"
 >
   <span class="inline-flex items-center gap-1.5 font-medium text-foreground">
-    <TableIcon class="size-3.5" aria-hidden="true" />
+    <TableIcon class="size-3" aria-hidden="true" />
     <input
       class="{field} w-32"
       value={table.displayName}
@@ -129,11 +130,9 @@
     </label>
   {/each}
   {#if editable}
-    <button
-      type="button"
-      class="ml-auto inline-flex h-7 items-center rounded-md px-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+    <Button variant="ghost" size="xs" class="ml-auto text-muted-foreground"
       onclick={onconvert}
-      data-testid="xlsx-table-convert">{m.drive_sheet_table_convert()}</button
+      data-testid="xlsx-table-convert">{m.drive_sheet_table_convert()}</Button
     >
   {/if}
 </div>

@@ -7,7 +7,7 @@
   } from 'eigen-sdk/official/office/xlsx/protection'
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
-  import { Button, Dialog } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Heading } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import { SHEET_ALLOW, type SheetAllow } from 'eigen-sdk/official/office/xlsx/rules-choices'
 
@@ -112,7 +112,7 @@
       <!-- Sheet protection -->
       <section class="flex flex-col gap-2 rounded border border-border p-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="font-medium text-sm">{m.drive_sheet_protect_sheet_heading({ sheet })}</h3>
+          <Heading level={3}>{m.drive_sheet_protect_sheet_heading({ sheet })}</Heading>
           <span class="text-muted-foreground" data-testid="xlsx-protect-sheet-status">
             {sheetProt ? m.drive_sheet_protect_status_on() : m.drive_sheet_protect_status_off()}
           </span>
@@ -173,9 +173,9 @@
 
       <!-- Selection cell lock/hidden -->
       <section class="flex flex-col gap-2 rounded border border-border p-2.5">
-        <h3 class="font-medium text-sm">
+        <Heading level={3}>
           {m.drive_sheet_protect_cells_heading({ range: selection })}
-        </h3>
+        </Heading>
         <div class="flex items-center justify-between gap-3">
           <div class="flex gap-4">
             <label class="flex items-center gap-1.5">
@@ -201,7 +201,7 @@
       <!-- Workbook structure protection -->
       <section class="flex flex-col gap-2 rounded border border-border p-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="font-medium text-sm">{m.drive_sheet_protect_wb_heading()}</h3>
+          <Heading level={3}>{m.drive_sheet_protect_wb_heading()}</Heading>
           <span class="text-muted-foreground" data-testid="xlsx-protect-wb-status">
             {wbProt?.structure
               ? m.drive_sheet_protect_status_on()

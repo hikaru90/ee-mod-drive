@@ -1558,13 +1558,13 @@
             aria-live="polite"
           >
             {#if locking}
-              <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" /> {m.drive_pptx_opening_for_edit()}
+              <LoaderIcon class="size-3 animate-spin" aria-hidden="true" /> {m.drive_pptx_opening_for_edit()}
             {:else if save.status === 'saving'}
-              <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" /> {m.drive_sheet_saving()}
+              <LoaderIcon class="size-3 animate-spin" aria-hidden="true" /> {m.drive_sheet_saving()}
             {:else if save.status === 'dirty'}
               {m.drive_sheet_unsaved()}
             {:else if save.status === 'error'}
-              <CircleAlertIcon class="size-3.5 text-destructive" aria-hidden="true" /><span
+              <CircleAlertIcon class="size-3 text-destructive" aria-hidden="true" /><span
                 class="text-destructive"
                 title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
               >
@@ -1575,7 +1575,7 @@
                 data-testid="pptx-save-retry">{m.drive_sheet_retry()}</Button
               >
             {:else if save.savedAt}
-              <CheckIcon class="size-3.5" aria-hidden="true" /> {m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })}
+              <CheckIcon class="size-3" aria-hidden="true" /> {m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })}
             {:else}
               {m.drive_pptx_editing_autosave()}
             {/if}
@@ -1650,7 +1650,7 @@
           type="button"
           class="ml-auto rounded p-0.5 hover:bg-black/5 dark:hover:bg-white/10"
           aria-label={m.drive_pptx_dismiss()}
-          onclick={() => (failure = null)}><XIcon class="size-3.5" aria-hidden="true" /></button
+          onclick={() => (failure = null)}><XIcon class="size-3" aria-hidden="true" /></button
         >
       </ErrorNotice>
     {:else if notice}
@@ -1664,7 +1664,7 @@
           type="button"
           class="rounded p-0.5 hover:bg-black/5 dark:hover:bg-white/10"
           aria-label={m.drive_pptx_dismiss()}
-          onclick={() => (notice = null)}><XIcon class="size-3.5" aria-hidden="true" /></button
+          onclick={() => (notice = null)}><XIcon class="size-3" aria-hidden="true" /></button
         >
       </div>
     {/if}
@@ -1731,7 +1731,7 @@
                   aria-hidden="true"
                   data-testid="pptx-thumb-comments"
                 >
-                  <MessageSquareIcon class="size-2.5" aria-hidden="true" />{openCount(s)}
+                  <MessageSquareIcon class="size-3" aria-hidden="true" />{openCount(s)}
                 </span>
               {/if}
               {#if editing}
@@ -1747,7 +1747,7 @@
                   }}
                   data-testid="pptx-thumb-menu"
                 >
-                  <EllipsisIcon class="size-3.5" aria-hidden="true" />
+                  <EllipsisIcon class="size-3" aria-hidden="true" />
                 </button>
               {/if}
               {#if menuFor === i}
@@ -1862,9 +1862,10 @@
               />
             {/if}
             {#each markers as mk (mk.id)}
-              <button
-                type="button"
-                class={`absolute z-10 inline-flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full rounded-bl-none text-xs font-semibold shadow ring-1 ring-black/20 ${focusedComment === mk.id ? 'bg-primary text-primary-foreground' : 'bg-amber-300 text-amber-950'}`}
+              <Button
+                variant={focusedComment === mk.id ? 'default' : 'ghost'}
+                size="icon-xs"
+                class={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full rounded-bl-none font-semibold shadow ring-1 ring-black/20 ${focusedComment === mk.id ? '' : 'bg-amber-300 text-amber-950 hover:bg-amber-300'}`}
                 style={`left:${mk.x * 100}%;top:${mk.y * 100}%`}
                 aria-label={mk.legacy ? m.drive_pptx_marker_legacy({ n: mk.n }) : m.drive_pptx_marker({ n: mk.n })}
                 onclick={(e) => {
@@ -1872,7 +1873,7 @@
                   openThread(mk.id)
                 }}
                 data-testid="pptx-comment-marker"
-                data-id={mk.id}>{mk.n}</button
+                data-id={mk.id}>{mk.n}</Button
               >
             {/each}
             {#if pending?.pos && deck}

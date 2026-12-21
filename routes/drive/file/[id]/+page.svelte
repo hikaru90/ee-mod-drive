@@ -15,7 +15,7 @@
   import UsersIcon from '@lucide/svelte/icons/users'
   import XIcon from '@lucide/svelte/icons/x'
   import { onMount } from 'svelte'
-  import { goto, invalidateAll, resolve, ErrorNotice, Button, declarePresenceFocus, docTitle, isOfficeKind } from 'eigen-sdk/official/ui'
+  import { goto, invalidateAll, resolve, ErrorNotice, Button, declarePresenceFocus, docTitle, isOfficeKind, Heading } from 'eigen-sdk/official/ui'
   import ArchiveBanner from '../../../../components/archive-banner.svelte'
   import DocEditor from '../../../../components/doc-editor.svelte'
   import HtmlFile from '../../../../components/html-file.svelte'
@@ -191,7 +191,7 @@
     class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-sm text-muted-foreground"
     data-testid="drive-text-too-large"
   >
-    <FileIcon class="size-10" />
+    <FileIcon class="size-5" />
     <p>{message}</p>
     <Button variant="outline" href={`${contentUrl}?download=1`} download
       ><DownloadIcon class="size-4" /> {m.drive_file_download()}</Button
@@ -201,7 +201,7 @@
 
 {#snippet details()}
   <section class="flex flex-col gap-3" data-testid="drive-file-details">
-    <h2 class="text-base font-semibold">{m.drive_file_details()}</h2>
+    <Heading level={3} as="h2">{m.drive_file_details()}</Heading>
     <dl class="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
       <dt class="text-muted-foreground">{m.drive_file_detail_type()}</dt>
       <dd>{kindLabel}{data.file.mime ? ` · ${data.file.mime}` : ''}</dd>
@@ -238,7 +238,7 @@
     </dl>
   </section>
   <section class="flex flex-col gap-2" data-testid="drive-file-sharing">
-    <h2 class="text-base font-semibold">{m.drive_file_sharing()}</h2>
+    <Heading level={3} as="h2">{m.drive_file_sharing()}</Heading>
     {#if data.described.shared === null}
       <p class="text-sm text-muted-foreground">{m.drive_file_sharing_unknown()}</p>
     {:else}
@@ -273,15 +273,17 @@
     class="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-6"
   >
     <div class="flex min-w-0 items-start gap-2">
-      <a
+      <Button
+        variant="ghost"
+        size="icon"
         href={back.href}
-        class="-ml-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        class="-ml-1.5 shrink-0 text-muted-foreground"
         aria-label={m.drive_file_close_label({ place: back.label })}
         title={m.drive_file_close_title({ place: back.label })}
         data-testid="drive-file-close"
       >
-        <XIcon class="size-5" aria-hidden="true" />
-      </a>
+        <XIcon aria-hidden="true" />
+      </Button>
       <div class="min-w-0">
         <nav
           aria-label={m.drive_file_path_label()}
@@ -301,7 +303,7 @@
             >
           {/each}
         </nav>
-        <h2 class="mt-0.5 flex min-w-0 items-center gap-2 text-lg font-semibold">
+        <Heading level={2}>
           <span class="truncate">{data.file.name}</span>
           {#if data.described.readOnlyFrom}
             <span
@@ -313,7 +315,7 @@
               {m.drive_file_readonly_badge({ source: data.described.readOnlyFrom })}
             </span>
           {/if}
-        </h2>
+        </Heading>
         <p class="text-sm text-muted-foreground" data-testid="drive-file-meta">
           {#if dated}<span title={dated.full} data-testid="drive-file-dated"
               >{dated.month} <span class="text-xs">{datedKindLabel(dated.kind)}</span></span
@@ -537,7 +539,7 @@
               class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-sm text-muted-foreground"
               data-testid="drive-no-preview"
             >
-              <FileIcon class="size-10" />
+              <FileIcon class="size-5" />
               <p>{m.drive_file_no_preview()}</p>
               <Button variant="outline" href={`${contentUrl}?download=1`} download
                 ><DownloadIcon class="size-4" /> {m.drive_file_download()}</Button

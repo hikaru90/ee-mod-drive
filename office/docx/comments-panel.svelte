@@ -6,7 +6,7 @@
   import ReplyIcon from '@lucide/svelte/icons/reply'
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw'
   import TrashIcon from '@lucide/svelte/icons/trash'
-  import { Button, Textarea, enterSends } from 'eigen-sdk/official/ui'
+  import { Button, Textarea, enterSends, Heading } from 'eigen-sdk/official/ui'
   import { authorColor } from './review-colors'
   import { m } from '../../m'
   import { intlLocale } from '../../client/display'
@@ -131,7 +131,7 @@
 
 <aside class="flex w-72 shrink-0 flex-col border-s bg-background text-sm" aria-label={m.drive_docx_comments()} data-testid="docx-comments">
   <div class="flex items-center gap-2 border-b px-3 py-2">
-    <h2 class="text-xs font-semibold">{m.drive_docx_comments_count({ count: comments.length })}</h2>
+    <Heading level={3} as="h2">{m.drive_docx_comments_count({ count: comments.length })}</Heading>
     {#if canWrite}
       <Button variant="outline" size="xs" class="ms-auto" disabled={!canAdd || draft !== null} onclick={() => open({ kind: 'new' })} title={canAdd ? m.drive_docx_comment_add_hint() : m.drive_docx_comment_add_select()} data-testid="docx-comment-add">
         <MessageSquarePlusIcon />{m.drive_docx_comment()}

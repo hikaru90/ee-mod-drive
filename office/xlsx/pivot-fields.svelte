@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import { Heading, Button } from 'eigen-sdk/official/ui'
   import type { PivotTableInfo } from 'eigen-sdk/official/office/xlsx/pivot'
   import type { PivotAgg } from 'eigen-sdk/official/office/xlsx/pivot-calc'
   import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical'
@@ -162,13 +163,11 @@
   data-testid="xlsx-pivot-fields"
 >
   <div class="flex items-center justify-between gap-2">
-    <h2 class="font-medium">{m.drive_sheet_pivot_fields()}</h2>
-    <button
-      type="button"
-      class="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+    <Heading level={3} as="h2">{m.drive_sheet_pivot_fields()}</Heading>
+    <Button variant="ghost" size="icon-xs" class="text-muted-foreground"
       onclick={onclose}
       aria-label={m.drive_sheet_pivot_close()}
-      title={m.drive_sheet_pivot_close()}><XIcon class="size-4" aria-hidden="true" /></button
+      title={m.drive_sheet_pivot_close()}><XIcon aria-hidden="true" /></Button
     >
   </div>
   <p class="text-xs text-muted-foreground">{pivot.name}</p>
@@ -229,7 +228,7 @@
         data-area={area}
         role="list"
       >
-        <h3 class="text-xs font-medium text-muted-foreground">{areaLabel(area)}</h3>
+        <Heading level={3} class="text-muted-foreground">{areaLabel(area)}</Heading>
         {#each names(area) as f, i (`${f}-${i}`)}
           <div
             class="flex flex-col gap-0.5 rounded bg-muted px-1 py-0.5 text-xs"
@@ -302,18 +301,14 @@
   </div>
   {#if editable}
     <div class="flex flex-wrap gap-1.5">
-      <button
-        type="button"
-        class="inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs hover:bg-muted"
+      <Button variant="outline" size="xs"
         onclick={onrefresh}
         data-testid="xlsx-pivot-refresh"
-        ><RefreshCwIcon class="size-3.5" aria-hidden="true" />{m.drive_sheet_pivot_refresh()}</button
+        ><RefreshCwIcon aria-hidden="true" />{m.drive_sheet_pivot_refresh()}</Button
       >
-      <button
-        type="button"
-        class="inline-flex h-7 items-center rounded-md border px-2 text-xs text-destructive hover:bg-destructive/10"
+      <Button variant="outline" size="xs" class="text-destructive"
         onclick={ondelete}
-        data-testid="xlsx-pivot-delete">{m.drive_sheet_pivot_delete()}</button
+        data-testid="xlsx-pivot-delete">{m.drive_sheet_pivot_delete()}</Button
       >
     </div>
   {/if}

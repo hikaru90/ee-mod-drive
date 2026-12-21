@@ -5,7 +5,7 @@
   import Trash2Icon from '@lucide/svelte/icons/trash-2'
   import XIcon from '@lucide/svelte/icons/x'
   import { untrack } from 'svelte'
-  import { Button } from 'eigen-sdk/official/ui'
+  import { Button, Heading } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import {
     CF_OPERATORS,
@@ -308,13 +308,11 @@
   data-testid="xlsx-cf-panel"
 >
   <div class="flex items-center justify-between border-b px-3 py-2">
-    <h2 class="font-medium">{m.drive_sheet_cf_title()}</h2>
-    <button
-      type="button"
-      class="inline-flex size-7 items-center justify-center rounded hover:bg-muted"
+    <Heading level={3} as="h2">{m.drive_sheet_cf_title()}</Heading>
+    <Button variant="ghost" size="icon-xs"
       aria-label={m.drive_sheet_cf_close()}
       onclick={onclose}
-      data-testid="xlsx-cf-close"><XIcon class="size-4" aria-hidden="true" /></button
+      data-testid="xlsx-cf-close"><XIcon aria-hidden="true" /></Button
     >
   </div>
 
@@ -362,7 +360,7 @@
                       to: r.priority - 1,
                     })}
                   data-testid="xlsx-cf-up"
-                  ><ArrowUpIcon class="size-3.5" aria-hidden="true" /></button
+                  ><ArrowUpIcon class="size-3" aria-hidden="true" /></button
                 >
                 <button
                   type="button"
@@ -377,13 +375,11 @@
                       to: r.priority + 1,
                     })}
                   data-testid="xlsx-cf-down"
-                  ><ArrowDownIcon class="size-3.5" aria-hidden="true" /></button
+                  ><ArrowDownIcon class="size-3" aria-hidden="true" /></button
                 >
-                <button
-                  type="button"
-                  class="rounded px-1.5 py-0.5 hover:bg-muted"
+                <Button variant="ghost" size="xs"
                   onclick={() => loadRule(r)}
-                  data-testid="xlsx-cf-edit">{m.drive_sheet_cf_edit()}</button
+                  data-testid="xlsx-cf-edit">{m.drive_sheet_cf_edit()}</Button
                 >
                 <button
                   type="button"
@@ -391,7 +387,7 @@
                   aria-label={m.drive_sheet_cf_delete()}
                   onclick={() => void runAction({ op: 'cf_delete', sheet, priority: r.priority })}
                   data-testid="xlsx-cf-delete"
-                  ><Trash2Icon class="size-3.5" aria-hidden="true" /></button
+                  ><Trash2Icon class="size-3" aria-hidden="true" /></button
                 >
               </div>
             </div>

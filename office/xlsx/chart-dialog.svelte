@@ -444,7 +444,7 @@
                 variant="ghost"
                 onclick={addSeries}
                 data-testid="xlsx-chart-add-series"
-                ><PlusIcon class="size-3.5" aria-hidden="true" />
+                ><PlusIcon class="size-3" aria-hidden="true" />
                 {m.drive_sheet_chart_add_series()}</Button
               >
             {/if}
@@ -476,12 +476,10 @@
                   {/if}
                 </label>
                 {#if !hasUnsupported && series.length > 1}
-                  <button
-                    type="button"
-                    class="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                  <Button variant="ghost" size="icon-xs" class="text-muted-foreground"
                     aria-label={m.drive_sheet_chart_remove_series()}
                     onclick={() => removeSeries(s.id)}
-                    ><MinusIcon class="size-3.5" aria-hidden="true" /></button
+                    ><MinusIcon aria-hidden="true" /></Button
                   >
                 {/if}
               </div>

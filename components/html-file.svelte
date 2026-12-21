@@ -3,7 +3,7 @@
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link'
   import SaveIcon from '@lucide/svelte/icons/save'
   import { onMount, type Snippet } from 'svelte'
-  import { beforeNavigate, ErrorNotice, Button } from 'eigen-sdk/official/ui'
+  import { beforeNavigate, ErrorNotice, Button, PillTabs } from 'eigen-sdk/official/ui'
   import { driveApi, type DriveItem } from '../client/api'
   import { driveShownError } from '../client/shown-error'
   import type { ShownError } from 'eigen-sdk/official/ui'
@@ -144,18 +144,13 @@
 <svelte:window onmessage={onMessage} />
 
 <div class="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
-  <div class="inline-flex rounded-md border p-0.5 text-sm" role="group" aria-label={m.drive_file_html_show_as()}>
-    {#each VIEWS as [value, label] (value)}
-      <button
-        type="button"
-        class="rounded px-2.5 py-1 {view === value
-          ? 'bg-muted font-medium text-foreground'
-          : 'text-muted-foreground hover:text-foreground'}"
-        aria-pressed={view === value}
-        onclick={() => show(value)}>{label()}</button
-      >
-    {/each}
-  </div>
+  <PillTabs
+    role="group"
+    label={m.drive_file_html_show_as()}
+    tabs={VIEWS.map(([id, label]) => ({ id, label: label() }))}
+    current={view}
+    onselect={show}
+  />
   <div class="flex items-center gap-3">
     {#if dirty || saving || savedAt}
       <span class="text-sm text-muted-foreground" role="status" data-testid="drive-html-status">

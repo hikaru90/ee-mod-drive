@@ -4,7 +4,7 @@
   import RotateCwIcon from '@lucide/svelte/icons/rotate-cw'
   import SquareIcon from '@lucide/svelte/icons/square'
   import { onDestroy, onMount, tick } from 'svelte'
-  import { ErrorNotice, Button } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Heading } from 'eigen-sdk/official/ui'
   import {
     DriveApiError,
     driveApi,
@@ -150,7 +150,7 @@
   >
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
       <div class="min-w-0 flex-1">
-        <h2 class="text-sm font-medium">{m.drive_app_title()}</h2>
+        <Heading level={3} as="h2">{m.drive_app_title()}</Heading>
         <p class="text-xs text-muted-foreground">
           {#if active && preview}
             <span data-testid="drive-app-state" data-state={preview.state}

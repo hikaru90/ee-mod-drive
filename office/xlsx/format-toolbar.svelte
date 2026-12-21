@@ -18,6 +18,7 @@
   import WrapIcon from '@lucide/svelte/icons/text-wrap'
   import UnderlineIcon from '@lucide/svelte/icons/underline'
   import XIcon from '@lucide/svelte/icons/x'
+  import { Button, buttonVariants, cn } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -157,9 +158,8 @@
 
   const round2 = (n: number) => Math.round(n * 100) / 100
 
-  const btn =
-    'inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40'
-  const on = 'bg-muted text-foreground'
+  /** The colour pickers are labels around a hidden input, so they take the Button's own look. */
+  const btn = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'text-muted-foreground')
   const field = 'h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground'
   const sep = 'mx-1 h-5 w-px bg-border'
 </script>
@@ -189,51 +189,55 @@
     {#each sizes as s (s)}<option value={String(s)}>{s}</option>{/each}
   </select>
   <span class={sep} aria-hidden="true"></span>
-  <button
-    type="button"
-    class="{btn} {style.font.bold ? on : ''}"
+  <Button
+    variant={style.font.bold ? 'secondary' : 'ghost'}
+    size="icon"
+    class={style.font.bold ? '' : 'text-muted-foreground'}
     aria-pressed={style.font.bold}
     aria-label={m.drive_sheet_fmt_bold()}
     aria-keyshortcuts="Control+B Meta+B"
     title={m.drive_sheet_fmt_bold()}
     onclick={() => onstyle({ bold: !style.font.bold })}
-    data-testid="xlsx-bold"><BoldIcon class="size-4" aria-hidden="true" /></button
+    data-testid="xlsx-bold"><BoldIcon aria-hidden="true" /></Button
   >
-  <button
-    type="button"
-    class="{btn} {style.font.italic ? on : ''}"
+  <Button
+    variant={style.font.italic ? 'secondary' : 'ghost'}
+    size="icon"
+    class={style.font.italic ? '' : 'text-muted-foreground'}
     aria-pressed={style.font.italic}
     aria-label={m.drive_sheet_fmt_italic()}
     aria-keyshortcuts="Control+I Meta+I"
     title={m.drive_sheet_fmt_italic()}
     onclick={() => onstyle({ italic: !style.font.italic })}
-    data-testid="xlsx-italic"><ItalicIcon class="size-4" aria-hidden="true" /></button
+    data-testid="xlsx-italic"><ItalicIcon aria-hidden="true" /></Button
   >
-  <button
-    type="button"
-    class="{btn} {style.font.underline ? on : ''}"
+  <Button
+    variant={style.font.underline ? 'secondary' : 'ghost'}
+    size="icon"
+    class={style.font.underline ? '' : 'text-muted-foreground'}
     aria-pressed={style.font.underline}
     aria-label={m.drive_sheet_fmt_underline()}
     aria-keyshortcuts="Control+U Meta+U"
     title={m.drive_sheet_fmt_underline()}
     onclick={() => onstyle({ underline: !style.font.underline })}
-    data-testid="xlsx-underline"><UnderlineIcon class="size-4" aria-hidden="true" /></button
+    data-testid="xlsx-underline"><UnderlineIcon aria-hidden="true" /></Button
   >
-  <button
-    type="button"
-    class="{btn} {style.font.strike ? on : ''}"
+  <Button
+    variant={style.font.strike ? 'secondary' : 'ghost'}
+    size="icon"
+    class={style.font.strike ? '' : 'text-muted-foreground'}
     aria-pressed={style.font.strike}
     aria-label={m.drive_sheet_fmt_strike()}
     title={m.drive_sheet_fmt_strike()}
     onclick={() => onstyle({ strike: !style.font.strike })}
-    data-testid="xlsx-strike"><StrikethroughIcon class="size-4" aria-hidden="true" /></button
+    data-testid="xlsx-strike"><StrikethroughIcon aria-hidden="true" /></Button
   >
   <span class={sep} aria-hidden="true"></span>
   <label class="{btn} relative cursor-pointer" title={m.drive_sheet_fmt_text_color()}>
     <span class="flex flex-col items-center" aria-hidden="true">
       <BaselineIcon class="size-4" />
       <span
-        class="-mt-0.5 h-1 w-4 rounded-sm border border-border"
+        class="h-1 w-4 rounded-sm border border-border"
         style="background-color: {style.font.color ?? 'var(--foreground)'}"
       ></span>
     </span>
@@ -250,7 +254,7 @@
     <span class="flex flex-col items-center" aria-hidden="true">
       <PaintBucketIcon class="size-4" />
       <span
-        class="-mt-0.5 h-1 w-4 rounded-sm border border-border"
+        class="h-1 w-4 rounded-sm border border-border"
         style="background-color: {style.fill ?? 'transparent'}"
       ></span>
     </span>
@@ -263,46 +267,50 @@
       data-testid="xlsx-fill"
     />
   </label>
-  <button
-    type="button"
-    class={btn}
+  <Button
+    variant="ghost"
+    size="icon"
+    class="text-muted-foreground"
     disabled={!style.fill}
     aria-label={m.drive_sheet_fmt_no_fill()}
     title={m.drive_sheet_fmt_no_fill()}
     onclick={() => onstyle({ fill: null })}
-    data-testid="xlsx-no-fill"><XIcon class="size-3.5" aria-hidden="true" /></button
+    data-testid="xlsx-no-fill"><XIcon aria-hidden="true" /></Button
   >
   <span class={sep} aria-hidden="true"></span>
   {#each H_ALIGN as a (a.v)}
-    <button
-      type="button"
-      class="{btn} {horizontal === a.v ? on : ''}"
+    <Button
+      variant={horizontal === a.v ? 'secondary' : 'ghost'}
+      size="icon"
+      class={horizontal === a.v ? '' : 'text-muted-foreground'}
       aria-pressed={horizontal === a.v}
       aria-label={a.label}
       title={a.label}
       onclick={() => onstyle({ horizontal: horizontal === a.v ? 'general' : a.v })}
-      data-testid="xlsx-align-{a.v}"><a.Icon class="size-4" aria-hidden="true" /></button
+      data-testid="xlsx-align-{a.v}"><a.Icon aria-hidden="true" /></Button
     >
   {/each}
   {#each V_ALIGN as a (a.v)}
-    <button
-      type="button"
-      class="{btn} {vertical === a.v ? on : ''}"
+    <Button
+      variant={vertical === a.v ? 'secondary' : 'ghost'}
+      size="icon"
+      class={vertical === a.v ? '' : 'text-muted-foreground'}
       aria-pressed={vertical === a.v}
       aria-label={a.label}
       title={a.label}
       onclick={() => onstyle({ vertical: a.v })}
-      data-testid="xlsx-valign-{a.v}"><a.Icon class="size-4" aria-hidden="true" /></button
+      data-testid="xlsx-valign-{a.v}"><a.Icon aria-hidden="true" /></Button
     >
   {/each}
-  <button
-    type="button"
-    class="{btn} {style.wrap ? on : ''}"
+  <Button
+    variant={style.wrap ? 'secondary' : 'ghost'}
+    size="icon"
+    class={style.wrap ? '' : 'text-muted-foreground'}
     aria-pressed={style.wrap}
     aria-label={m.drive_sheet_fmt_wrap()}
     title={m.drive_sheet_fmt_wrap()}
     onclick={() => onstyle({ wrap: !style.wrap })}
-    data-testid="xlsx-wrap"><WrapIcon class="size-4" aria-hidden="true" /></button
+    data-testid="xlsx-wrap"><WrapIcon aria-hidden="true" /></Button
   >
   <span class={sep} aria-hidden="true"></span>
   <select
@@ -375,36 +383,39 @@
   </label>
   {#if onshiftdecimals}
     <span class={sep} aria-hidden="true"></span>
-    <button
-      type="button"
-      class="{btn} font-mono text-xs"
+    <Button
+      variant="ghost"
+      size="default"
+      class="text-muted-foreground font-mono"
       title={m.drive_sheet_fmt_decimals_more()}
       aria-label={m.drive_sheet_fmt_decimals_more()}
       onclick={() => onshiftdecimals(1)}
-      data-testid="xlsx-decimals-more">.00→</button
+      data-testid="xlsx-decimals-more">.00→</Button
     >
-    <button
-      type="button"
-      class="{btn} font-mono text-xs"
+    <Button
+      variant="ghost"
+      size="default"
+      class="text-muted-foreground font-mono"
       title={m.drive_sheet_fmt_decimals_less()}
       aria-label={m.drive_sheet_fmt_decimals_less()}
       onclick={() => onshiftdecimals(-1)}
-      data-testid="xlsx-decimals-less">←.0</button
+      data-testid="xlsx-decimals-less">←.0</Button
     >
   {/if}
   {#if onpainter}
-    <button
-      type="button"
-      class="{btn} {painterActive ? on : ''}"
+    <Button
+      variant={painterActive ? 'secondary' : 'ghost'}
+      size="default"
+      class={painterActive ? '' : 'text-muted-foreground'}
       aria-pressed={painterActive}
       title={m.drive_sheet_fmt_painter()}
       aria-label={m.drive_sheet_fmt_painter()}
       onclick={onpainter}
       data-testid="xlsx-format-painter"
     >
-      <CopyIcon class="size-3.5" aria-hidden="true" />
-      <span class="sr-only sm:not-sr-only text-xs">{m.drive_sheet_fmt_painter()}</span>
-    </button>
+      <CopyIcon aria-hidden="true" />
+      <span class="sr-only sm:not-sr-only">{m.drive_sheet_fmt_painter()}</span>
+    </Button>
   {/if}
   {#if onmerge}
     <select

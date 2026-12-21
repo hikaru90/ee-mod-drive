@@ -21,7 +21,7 @@
   import UploadIcon from '@lucide/svelte/icons/upload'
   import UsersIcon from '@lucide/svelte/icons/users'
   import { onMount } from 'svelte'
-  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, DropdownMenu, Input, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf } from 'eigen-sdk/official/ui'
+  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, DropdownMenu, Input, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf, Heading, Text } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     formatSize,
@@ -838,7 +838,7 @@
     {#if !trashView}
       <nav
         aria-label={m.drive_browser_path_label()}
-        class="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-1 text-base sm:basis-auto"
+        class="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-1 type-section sm:basis-auto"
         data-testid="drive-path"
       >
         <a
@@ -863,7 +863,7 @@
         {/each}
       </nav>
     {:else}
-      <h2 class="min-w-0 flex-1 basis-full text-base font-semibold sm:basis-auto">{m.drive_browser_trash()}</h2>
+      <Heading level={2} class="flex-1 basis-full sm:basis-auto">{m.drive_browser_trash()}</Heading>
     {/if}
 
     {#if showToolbar}
@@ -964,7 +964,6 @@
     <!-- List / Grid: the one sliding segmented control (PillTabs), icon + word. -->
     <PillTabs
       role="group"
-      size="sm"
       label={m.drive_browser_view()}
       current={view}
       tabs={[
@@ -989,13 +988,14 @@
       >
         {#each originPills as pill (pill.key)}
           {@const active = activeOrigin === pill.key}
-          <button
-            type="button"
-            class="inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors {active
+          <Button
+            size="xs"
+            variant={active ? 'default' : 'outline'}
+            class="rounded-full {active
               ? pill.kind === 'all'
-                ? 'border-primary bg-primary text-primary-foreground'
+                ? ''
                 : ORIGIN_STYLE[pill.kind].pillActive
-              : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'}"
+              : 'text-muted-foreground'}"
             aria-pressed={active}
             data-testid={pill.testid}
             data-origin={pill.kind === 'all' ? undefined : pill.kind}
@@ -1011,13 +1011,12 @@
             {/if}
             <span>{pill.label}</span>
             <span class="tabular-nums opacity-75">{pill.count}</span>
-          </button>
+          </Button>
         {/each}
       </div>
       <div class="flex items-center gap-2">
         <PillTabs
           role="group"
-          size="sm"
           label={m.drive_browser_filter_type()}
           testId="drive-type-filter"
           current={kindFilter}
@@ -1113,11 +1112,11 @@
       >
         <div class="flex size-14 items-center justify-center rounded-2xl bg-muted">
           {#if trashView}
-            <FileIcon class="size-6 text-muted-foreground" aria-hidden="true" />
+            <FileIcon class="size-5 text-muted-foreground" aria-hidden="true" />
           {:else if root.href === '/drive/shared'}
-            <UsersIcon class="size-6 text-muted-foreground" aria-hidden="true" />
+            <UsersIcon class="size-5 text-muted-foreground" aria-hidden="true" />
           {:else}
-            <FolderIcon class="size-6 text-muted-foreground" aria-hidden="true" />
+            <FolderIcon class="size-5 text-muted-foreground" aria-hidden="true" />
           {/if}
         </div>
         <p class="text-sm font-medium">
@@ -1452,21 +1451,21 @@
               {/if}
               {#if desc?.readOnlyFrom}
                 <LockIcon
-                  class="size-3.5 shrink-0 text-muted-foreground"
+                  class="size-3 shrink-0 text-muted-foreground"
                   aria-label={m.drive_browser_readonly_from({ source: desc.readOnlyFrom })}
                   data-testid="drive-readonly-badge"
                 />
               {/if}
               {#if desc?.shared}
                 <UsersIcon
-                  class="size-3.5 shrink-0 text-muted-foreground"
+                  class="size-3 shrink-0 text-muted-foreground"
                   aria-label={m.drive_browser_shared_hint()}
                   data-testid="drive-shared-badge"
                 />
               {/if}
               {#if archivedMark(item)}
                 <ArchiveIcon
-                  class="size-3.5 shrink-0 text-muted-foreground"
+                  class="size-3 shrink-0 text-muted-foreground"
                   aria-label={m.drive_browser_archived()}
                   data-testid="drive-archived-badge"
                 />
@@ -1528,16 +1527,16 @@
 
   {#if pageCount > 1}
     <nav
-      class="flex flex-wrap items-center justify-center gap-3 border-t border-border px-4 py-2 text-sm"
+      class="flex flex-wrap items-center justify-center gap-3 border-t border-border px-4 py-2 type-body"
       aria-label={m.drive_browser_pages_label()}
       data-testid="drive-pages"
     >
-      <button
-        type="button"
-        class="rounded-md border border-border px-2.5 py-1 hover:bg-muted disabled:opacity-50"
+      <Button
+        variant="outline"
+        size="xs"
         disabled={currentPage === 1}
         onclick={previousPage}
-        data-testid="drive-page-previous">{m.drive_browser_previous()}</button
+        data-testid="drive-page-previous">{m.drive_browser_previous()}</Button
       >
       <span class="text-muted-foreground tabular-nums" data-testid="drive-page-summary"
         >{m.drive_browser_page_summary({
@@ -1546,12 +1545,12 @@
           total: shown.length.toLocaleString(intlLocale()),
         })}</span
       >
-      <button
-        type="button"
-        class="rounded-md border border-border px-2.5 py-1 hover:bg-muted disabled:opacity-50"
+      <Button
+        variant="outline"
+        size="xs"
         disabled={currentPage === pageCount}
         onclick={nextPage}
-        data-testid="drive-page-next">{m.drive_browser_next()}</button
+        data-testid="drive-page-next">{m.drive_browser_next()}</Button
       >
     </nav>
   {/if}
@@ -1561,9 +1560,9 @@
       class="pointer-events-none absolute inset-2 z-30 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary bg-primary/5 backdrop-blur-[1px]"
       data-testid="drive-drop-overlay"
     >
-      <UploadIcon class="size-8 text-primary" aria-hidden="true" />
-      <p class="text-sm font-medium">{m.drive_drop_to({ place: dropDestination })}</p>
-      <p class="text-[13px] text-muted-foreground">{m.drive_drop_hint()}</p>
+      <UploadIcon class="size-5 text-primary" aria-hidden="true" />
+      <Text as="p" class="font-medium">{m.drive_drop_to({ place: dropDestination })}</Text>
+      <Text as="p" size="small" tone="muted">{m.drive_drop_hint()}</Text>
     </div>
   {/if}
   {#if canEdit && !trashView}

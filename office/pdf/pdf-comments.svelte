@@ -1,7 +1,7 @@
 <script lang="ts">
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check'
   import Trash2Icon from '@lucide/svelte/icons/trash-2'
-  import { Button, DictationField, enterSends } from 'eigen-sdk/official/ui'
+  import { Button, DictationField, enterSends, Heading } from 'eigen-sdk/official/ui'
   import { rgbHex, type PdfAnnotation } from 'eigen-sdk/official/office/pdf/annotate-model'
   import { m } from '../../m'
   import { intlLocale } from '../../client/display'
@@ -60,9 +60,9 @@
 </script>
 
 <aside class="pdf-comments border-l bg-muted/20" aria-label={m.drive_sheet_comments_toggle()} data-testid="pdf-comments">
-  <h3 class="border-b px-3 py-2 text-sm font-medium">
+  <Heading level={3} class="border-b px-3 py-2">
     {m.drive_sheet_comments_toggle()} <span class="text-muted-foreground tabular-nums">({threads.length})</span>
-  </h3>
+  </Heading>
   {#if threads.length === 0}
     <p class="px-3 py-4 text-sm text-muted-foreground">
       {m.drive_pdf_comments_empty()}

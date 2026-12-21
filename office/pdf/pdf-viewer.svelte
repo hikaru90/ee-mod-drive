@@ -2,7 +2,7 @@
   import type PdfEditor from './pdf-editor.svelte'
   import type PdfOrganiser from './pdf-organiser.svelte'
   import type { ComponentProps } from 'svelte'
-  import { ErrorNotice, Button } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Item } from 'eigen-sdk/official/ui'
   import { driveShownError } from '../../client/shown-error'
   import type { AgentReport } from 'eigen-sdk/official/ui'
 
@@ -786,22 +786,29 @@
       <li>
         {#if node.url}
           <!-- eslint-disable svelte/no-navigation-without-resolve -- a web link the PDF itself carries (pdf.js keeps only safe protocols) -->
-          <a
-            href={node.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block truncate rounded px-2 py-1 text-sm hover:bg-muted">{node.title}</a
-          >
+          <Item.Root size="xs">
+            {#snippet child({ props })}
+              <a {...props} href={node.url} target="_blank" rel="noopener noreferrer"
+                ><Item.Content><Item.Title class="truncate">{node.title}</Item.Title></Item.Content></a
+              >
+            {/snippet}
+          </Item.Root>
           <!-- eslint-enable svelte/no-navigation-without-resolve -->
         {:else}
-          <button
-            type="button"
-            class="block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-muted disabled:opacity-50"
-            disabled={!node.dest}
-            title={node.title}
-            onclick={() => openBookmark(node)}
-            data-testid="pdf-bookmark">{node.title}</button
-          >
+          <Item.Root size="xs">
+            {#snippet child({ props })}
+              <button
+                {...props}
+                type="button"
+                class="{props.class} text-left disabled:opacity-50"
+                disabled={!node.dest}
+                title={node.title}
+                onclick={() => openBookmark(node)}
+                data-testid="pdf-bookmark"
+                ><Item.Content><Item.Title class="truncate">{node.title}</Item.Title></Item.Content></button
+              >
+            {/snippet}
+          </Item.Root>
         {/if}
         {#if node.items.length}
           <div class="pl-3">{@render bookmarks(node.items)}</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ErrorNotice, Button, Dialog } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Dialog, Heading } from 'eigen-sdk/official/ui'
   import { onMount } from 'svelte'
   import { driveApi, formatSize, type Revision, type RevisionDiff } from '../client/api'
   import { driveShownError } from '../client/shown-error'
@@ -155,7 +155,7 @@
 
 <section class="flex flex-col gap-2" data-testid="drive-revisions">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-base font-semibold">{m.drive_revisions_title()}</h2>
+    <Heading level={3} as="h2">{m.drive_revisions_title()}</Heading>
     {#if canRestore && keep !== null}
       <label class="flex items-center gap-2 text-sm text-muted-foreground">
         <input

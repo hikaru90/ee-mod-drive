@@ -9,7 +9,7 @@
  * page's url and empty data (no `shell`: not inside the signed-in app), plus what a fresh page load
  * has: no params, no form result, status 200, no layouts.
  */
-import { island, setIslandHost } from './core/src/lib/module-kit/shims/island.svelte'
+import { island, setIslandHost } from '$lib/module-kit/shims/island.svelte'
 
 type IslandProps = NonNullable<typeof island.props>
 type IslandHostApi = NonNullable<Parameters<typeof setIslandHost>[0]>

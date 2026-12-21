@@ -11,7 +11,7 @@
   import SheetIcon from '@lucide/svelte/icons/sheet'
   import SparklesIcon from '@lucide/svelte/icons/sparkles'
   import { onMount } from 'svelte'
-  import { invalidateAll, resolve, ErrorNotice, Button, nextSort, sortRows, type SortState, SortableHead } from 'eigen-sdk/official/ui'
+  import { invalidateAll, resolve, ErrorNotice, Button, nextSort, sortRows, type SortState, SortableHead, Heading } from 'eigen-sdk/official/ui'
   import { driveApi, formatSize, type ArchiveGroup, type DriveItem } from '../client/api'
   import { bulkOutcome, runBulk, type BulkOutcome, type BulkRequest } from '../client/bulk'
   import { rootLabel } from '../client/root-label'
@@ -166,7 +166,7 @@
   <header
     class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-6"
   >
-    <h2 class="min-w-0 flex-1 text-base font-semibold">{m.drive_archived_title()}</h2>
+    <Heading level={2} class="flex-1">{m.drive_archived_title()}</Heading>
     <Button
       variant="outline"
       class="gap-1.5"
@@ -254,7 +254,7 @@
         data-testid="drive-empty"
       >
         <div class="flex size-14 items-center justify-center rounded-2xl bg-muted">
-          <ArchiveIcon class="size-6 text-muted-foreground" aria-hidden="true" />
+          <ArchiveIcon class="size-5 text-muted-foreground" aria-hidden="true" />
         </div>
         <p class="text-sm font-medium">{m.drive_archived_empty_title()}</p>
         <p class="max-w-sm text-sm text-muted-foreground">
@@ -264,8 +264,8 @@
     {:else}
       {#each groups as group (group.key)}
         <section class="pt-4" data-testid="drive-archive-group">
-          <h3
-            class="flex flex-wrap items-center px-3 pb-1 text-sm font-medium"
+          <Heading level={3}
+            class="flex-wrap px-3 pb-1"
             data-testid="drive-archive-group-title"
           >
             <a href={group.root.href} class="text-muted-foreground hover:text-foreground"
@@ -280,7 +280,7 @@
                   : 'text-muted-foreground hover:text-foreground'}>{crumb.name}</a
               >
             {/each}
-          </h3>
+          </Heading>
           <table class="w-full table-fixed text-sm">
             <thead class="text-left text-xs text-muted-foreground">
               <tr class="border-b border-border">

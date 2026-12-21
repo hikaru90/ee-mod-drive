@@ -674,11 +674,11 @@
           aria-live="polite"
         >
           {#if save.status === 'saving'}
-            <LoaderIcon class="size-3.5 animate-spin" /> {m.drive_docx_saving()}
+            <LoaderIcon class="size-3 animate-spin" /> {m.drive_docx_saving()}
           {:else if save.status === 'dirty'}
             {m.drive_docx_unsaved()}
           {:else if save.status === 'error'}
-            <CircleAlertIcon class="size-3.5 text-destructive" /><span
+            <CircleAlertIcon class="size-3 text-destructive" /><span
               class="text-destructive"
               title={save.error ?? ''}>{m.drive_doc_save_failed()}</span
             >
@@ -691,7 +691,7 @@
           {:else if save.status === 'lost'}
             {m.drive_doc_save_lost()}
           {:else if save.savedAt}
-            <CheckIcon class="size-3.5" /> {m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })}
+            <CheckIcon class="size-3" /> {m.drive_doc_saved_at({ time: fmtTime(save.savedAt) })}
           {/if}
         </span>
       {/if}
@@ -827,7 +827,7 @@
       data-testid="docx-notices"
     >
       {#each notices as notice (notice)}
-        <li class="flex items-center gap-1.5"><InfoIcon class="size-3.5 shrink-0" />{notice}</li>
+        <li class="flex items-center gap-1.5"><InfoIcon class="size-3 shrink-0" />{notice}</li>
       {/each}
     </ul>
   {/if}

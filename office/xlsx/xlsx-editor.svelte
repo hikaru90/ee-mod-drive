@@ -2993,7 +2993,7 @@
           data-testid="xlsx-save-state"
         >
           {#if syncingNow}<LoaderIcon
-              class="size-3.5 animate-spin"
+              class="size-3 animate-spin"
               aria-hidden="true"
             />{/if}
           {saveLabel}
@@ -3072,11 +3072,9 @@
                 data-testid="xlsx-drawing-fill"
               />
             </label>
-            <button
-              type="button"
-              class="h-7 rounded border px-1.5 text-xs hover:bg-muted"
+            <Button variant="outline" size="xs"
               onclick={() => void updateDrawing(sd.id, { fill: null })}
-              data-testid="xlsx-drawing-no-fill">{m.drive_sheet_drawing_no_fill()}</button
+              data-testid="xlsx-drawing-no-fill">{m.drive_sheet_drawing_no_fill()}</Button
             >
           {/if}
           {#if sd.kind === 'shape' || sd.kind === 'textbox' || sd.kind === 'connector'}
@@ -3090,11 +3088,9 @@
                 data-testid="xlsx-drawing-line"
               />
             </label>
-            <button
-              type="button"
-              class="h-7 rounded border px-1.5 text-xs hover:bg-muted"
+            <Button variant="outline" size="xs"
               onclick={() => void updateDrawing(sd.id, { line: null })}
-              data-testid="xlsx-drawing-no-line">{m.drive_sheet_drawing_no_outline()}</button
+              data-testid="xlsx-drawing-no-line">{m.drive_sheet_drawing_no_outline()}</Button
             >
           {/if}
           <Button
@@ -3105,7 +3101,7 @@
             onclick={() => void deleteDrawing(sd.id)}
             data-testid="xlsx-drawing-delete"
           >
-            <TrashIcon class="mr-1 size-3.5" aria-hidden="true" />
+            <TrashIcon class="mr-1 size-3" aria-hidden="true" />
             {m.drive_sheet_drawing_delete()}
           </Button>
         </div>
@@ -3172,7 +3168,7 @@
           aria-expanded={notesOpen}
           onclick={() => (notesOpen = !notesOpen)}
         >
-          <InfoIcon class="size-3.5" aria-hidden="true" />
+          <InfoIcon class="size-3" aria-hidden="true" />
           {m.drive_sheet_notes_summary({ count: notes.length })}
         </button>
         {#if notesOpen}
@@ -3338,7 +3334,7 @@
           class="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-sm text-muted-foreground"
           data-testid="xlsx-chart-sheet"
         >
-          <ChartColumnIcon class="size-8" aria-hidden="true" />
+          <ChartColumnIcon class="size-5" aria-hidden="true" />
           <p>{m.drive_sheet_chart_sheet({ name: info.name })}</p>
         </div>
       {/if}
@@ -3446,21 +3442,17 @@
                         onpointerdown={(e) => e.stopPropagation()}
                         ondblclick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          type="button"
-                          class="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                        <Button variant="ghost" size="icon-xs" class="text-muted-foreground"
                           aria-label={m.drive_sheet_chart_edit()}
                           title={m.drive_sheet_chart_edit()}
                           onclick={() => (chartDialog = { mode: 'edit', placement: c })}
-                          data-testid="xlsx-chart-edit"><PencilIcon class="size-3.5" aria-hidden="true" /></button
+                          data-testid="xlsx-chart-edit"><PencilIcon aria-hidden="true" /></Button
                         >
-                        <button
-                          type="button"
-                          class="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-destructive"
+                        <Button variant="ghost" size="icon-xs" class="text-muted-foreground hover:text-destructive"
                           aria-label={m.drive_sheet_chart_delete()}
                           title={m.drive_sheet_chart_delete()}
                           onclick={() => deleteChart(c.id)}
-                          data-testid="xlsx-chart-delete"><Trash2Icon class="size-3.5" aria-hidden="true" /></button
+                          data-testid="xlsx-chart-delete"><Trash2Icon aria-hidden="true" /></Button
                         >
                       </div>
                     {/if}
@@ -3628,7 +3620,7 @@
             data-tab-color={tabColor ?? undefined}
             data-testid="xlsx-tab"
           >
-            {#if s.kind !== 'worksheet'}<ChartColumnIcon class="size-3.5" aria-hidden="true" />{/if}
+            {#if s.kind !== 'worksheet'}<ChartColumnIcon class="size-3" aria-hidden="true" />{/if}
             {s.name}
           </button>
         {/if}

@@ -443,29 +443,25 @@
     role="toolbar"
     aria-label={m.drive_pdf_editor_toolbar()}
   >
-    <div class="flex rounded-md border p-0.5" role="tablist" aria-label={m.drive_pdf_mode()}>
-      <button
-        type="button"
+    <div class="flex items-center gap-0.5 rounded-md border p-0.5" role="tablist" aria-label={m.drive_pdf_mode()}>
+      <Button variant={mode === 'annotate' ? 'secondary' : 'ghost'} size="xs"
         role="tab"
-        class="rounded px-2 py-0.5 aria-selected:bg-background aria-selected:shadow-sm disabled:opacity-50"
         aria-selected={mode === 'annotate'}
         disabled={!author}
         title={author
           ? m.drive_pdf_mode_annotate_hint()
           : m.drive_pdf_mode_annotate_no_author()}
         onclick={() => (mode = 'annotate')}
-        data-testid="pdf-edit-mode-annotate">{m.drive_pdf_mode_annotate()}</button
+        data-testid="pdf-edit-mode-annotate">{m.drive_pdf_mode_annotate()}</Button
       >
-      <button
-        type="button"
+      <Button variant={mode === 'form' ? 'secondary' : 'ghost'} size="xs"
         role="tab"
-        class="rounded px-2 py-0.5 aria-selected:bg-background aria-selected:shadow-sm"
         aria-selected={mode === 'form'}
         onclick={() => {
           mode = 'form'
           selected = null
         }}
-        data-testid="pdf-edit-mode-form">{m.drive_pdf_mode_form()}</button
+        data-testid="pdf-edit-mode-form">{m.drive_pdf_mode_form()}</Button
       >
     </div>
     {#if mode === 'annotate'}
@@ -483,23 +479,21 @@
             tool = t.tool
             if (t.tool !== 'select') selected = null
           }}
-          data-testid={`pdf-tool-${t.tool}`}><Icon class="size-4" /></Button
+          data-testid={`pdf-tool-${t.tool}`}><Icon /></Button
         >
       {/each}
       <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
       <div class="flex items-center gap-0.5" role="radiogroup" aria-label={m.drive_pdf_colour()}>
         {#each COLOURS as c (c)}
-          <button
-            type="button"
+          <Button variant="outline" size="icon-xs" class="rounded-full border-2 aria-checked:border-foreground"
             role="radio"
-            class="size-5 rounded-full border-2 aria-checked:border-foreground"
-            style:background={c}
+            style="background: {c}"
             aria-checked={colour === c}
             aria-label={m.drive_pdf_colour_named({ colour: c })}
             disabled={!canAnnotate}
             onclick={() => pickColour(c)}
             data-testid="pdf-colour"
-          ></button>
+          ></Button>
         {/each}
       </div>
       <label class="ml-1 flex items-center gap-1 text-xs text-muted-foreground">

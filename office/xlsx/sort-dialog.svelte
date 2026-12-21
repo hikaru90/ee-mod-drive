@@ -105,14 +105,12 @@
             <option value={false}>{m.drive_sheet_sort_order_asc()}</option>
             <option value={true}>{m.drive_sheet_sort_order_desc()}</option>
           </select>
-          <button
-            type="button"
-            class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+          <Button variant="ghost" size="icon" class="shrink-0 text-muted-foreground"
             disabled={levels.length === 1}
             onclick={() => (levels = levels.filter((l) => l.id !== level.id))}
             aria-label={m.drive_sheet_sort_remove_level()}
             title={m.drive_sheet_sort_remove_level()}
-            ><MinusIcon class="size-4" aria-hidden="true" /></button
+            ><MinusIcon aria-hidden="true" /></Button
           >
         </li>
       {/each}

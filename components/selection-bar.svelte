@@ -6,6 +6,7 @@
   import Share2Icon from '@lucide/svelte/icons/share-2'
   import TrashIcon from '@lucide/svelte/icons/trash'
   import XIcon from '@lucide/svelte/icons/x'
+  import { Button } from 'eigen-sdk/official/ui'
   import type { DriveItem } from '../client/api'
   import { BULK_LABEL, confirmDeleteText, type BulkRequest } from '../client/bulk'
   import type { BulkAction, HeaderState } from '../client/selection'
@@ -100,16 +101,17 @@
       >
     {/each}
   </span>
-  <button
-    type="button"
-    class="ml-auto inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+  <Button
+    variant="ghost"
+    size="icon"
+    class="ml-auto text-muted-foreground"
     aria-label={m.drive_selection_clear()}
     title={m.drive_selection_clear()}
     data-testid="drive-selection-clear"
     onclick={onclear}
   >
-    <XIcon class="size-4" aria-hidden="true" />
-  </button>
+    <XIcon aria-hidden="true" />
+  </Button>
 </div>
 
 {#if moving}

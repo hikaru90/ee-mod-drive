@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from 'eigen-sdk/official/ui'
   import CheckIcon from '@lucide/svelte/icons/check'
   import ChevronDownIcon from '@lucide/svelte/icons/chevron-down'
   import ChevronUpIcon from '@lucide/svelte/icons/chevron-up'
@@ -73,34 +74,27 @@
         {/if}
       </div>
       {#if underWay}
-        <button
-          type="button"
-          class="shrink-0 rounded px-2 py-1 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground"
+        <Button variant="ghost" size="xs" class="shrink-0 text-muted-foreground"
           onclick={() => manager.cancelAll()}
-          data-testid="drive-upload-cancel-all">{m.drive_uploads_cancel_all()}</button
+          data-testid="drive-upload-cancel-all">{m.drive_uploads_cancel_all()}</Button
         >
       {:else}
-        <button
-          type="button"
-          class="rounded px-2 py-1 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground"
+        <Button variant="ghost" size="xs" class="text-muted-foreground"
           onclick={() => manager.clearFinished()}
-          data-testid="drive-upload-clear">{m.drive_uploads_clear()}</button
+          data-testid="drive-upload-clear">{m.drive_uploads_clear()}</Button
         >
       {/if}
-      <button
-        type="button"
-        class="inline-flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+      <Button variant="ghost" size="icon-xs" class="text-muted-foreground"
         aria-expanded={!collapsed}
         aria-label={collapsed ? m.drive_uploads_show() : m.drive_uploads_hide()}
         title={collapsed ? m.drive_uploads_show() : m.drive_uploads_hide()}
         onclick={() => (collapsed = !collapsed)}
         data-testid="drive-upload-toggle"
       >
-        {#if collapsed}<ChevronUpIcon class="size-4" aria-hidden="true" />{:else}<ChevronDownIcon
-            class="size-4"
+        {#if collapsed}<ChevronUpIcon aria-hidden="true" />{:else}<ChevronDownIcon
             aria-hidden="true"
           />{/if}
-      </button>
+      </Button>
     </header>
     {#if !collapsed}
       <div class="flex min-h-0 flex-col overflow-y-auto">
@@ -131,7 +125,7 @@
                   >
                 {/if}
                 <p
-                  class="text-[13px] {job.status === 'failed' ? 'text-destructive' : 'text-muted-foreground'}"
+                  class="type-small {job.status === 'failed' ? 'text-destructive' : 'text-muted-foreground'}"
                   data-testid="drive-upload-job-status"
                 >
                   {jobStatusText(job)}
@@ -141,28 +135,24 @@
                 <CheckIcon class="size-4 shrink-0 text-primary" aria-hidden="true" />
               {/if}
               {#if (job.status === 'failed' || job.status === 'cancelled') && job.retryable}
-                <button
-                  type="button"
-                  class="inline-flex size-7 shrink-0 items-center justify-center rounded hover:bg-muted"
+                <Button variant="ghost" size="icon-xs" class="shrink-0"
                   aria-label={m.drive_upload_retry_named({ name: job.name })}
                   title={m.drive_upload_retry()}
                   onclick={() => manager.retry(job.id)}
                   data-testid="drive-upload-retry"
                 >
-                  <RotateCwIcon class="size-4" aria-hidden="true" />
-                </button>
+                  <RotateCwIcon aria-hidden="true" />
+                </Button>
               {/if}
               {#if job.status === 'queued' || job.status === 'uploading' || job.status === 'asking'}
-                <button
-                  type="button"
-                  class="inline-flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                <Button variant="ghost" size="icon-xs" class="shrink-0 text-muted-foreground"
                   aria-label={m.drive_upload_cancel_named({ name: job.name })}
                   title={m.drive_upload_cancel()}
                   onclick={() => manager.cancel(job.id)}
                   data-testid="drive-upload-cancel"
                 >
-                  <XIcon class="size-4" aria-hidden="true" />
-                </button>
+                  <XIcon aria-hidden="true" />
+                </Button>
               {/if}
             </li>
           {/each}
@@ -170,16 +160,14 @@
       </div>
       {#if onaddfolder}
         <footer class="border-t px-3 py-1.5">
-          <button
-            type="button"
-            class="-mx-1 inline-flex items-center gap-2 rounded px-1 py-1 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground"
+          <Button variant="ghost" size="xs" class="-mx-1 text-muted-foreground"
             title={m.drive_upload_folders_hint()}
             onclick={onaddfolder}
             data-testid="drive-upload-add-folder"
           >
-            <FolderUpIcon class="size-4" aria-hidden="true" />
+            <FolderUpIcon aria-hidden="true" />
             {m.drive_uploads_add_folder()}
-          </button>
+          </Button>
         </footer>
       {/if}
     {/if}
