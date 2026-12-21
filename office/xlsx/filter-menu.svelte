@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchIcon from '@lucide/svelte/icons/search'
   import type { ColumnFilter, FilterChoice } from 'eigen-sdk/official/office/xlsx/filter'
   import ArrowDownAZIcon from '@lucide/svelte/icons/arrow-down-a-z'
   import ArrowDownZAIcon from '@lucide/svelte/icons/arrow-down-z-a'
@@ -157,15 +158,18 @@
       {m.drive_sheet_filter_kept()}
     </p>
   {/if}
-  <input
-    bind:this={search}
-    bind:value={query}
-    type="search"
-    class="h-8 rounded-md border border-input bg-background px-2 text-sm"
-    placeholder={m.drive_sheet_filter_search()}
-    aria-label={m.drive_sheet_filter_search()}
-    data-testid="xlsx-filter-search"
-  />
+  <div class="relative w-full">
+    <SearchIcon class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+    <input
+      bind:this={search}
+      bind:value={query}
+      type="search"
+      class="surface-rim h-8 w-full min-w-0 rounded-md bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      placeholder={m.drive_sheet_filter_search()}
+      aria-label={m.drive_sheet_filter_search()}
+      data-testid="xlsx-filter-search"
+    />
+  </div>
   <div class="max-h-60 overflow-y-auto rounded border border-border/60 py-1" role="group">
     {#if shown.length === 0}
       <p class="px-2 py-1 text-xs text-muted-foreground">{m.drive_sheet_filter_none_found()}</p>

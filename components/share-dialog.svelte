@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchIcon from '@lucide/svelte/icons/search'
   import CheckIcon from '@lucide/svelte/icons/check'
   import LinkIcon from '@lucide/svelte/icons/link'
   import { onMount } from 'svelte'
@@ -185,19 +186,22 @@
 
       <div class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <input
-            bind:this={search}
-            bind:value={query}
-            type="search"
-            class="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
-            placeholder={m.drive_share_search_placeholder()}
-            aria-label={m.drive_share_search_label()}
-            aria-describedby="drive-share-pick-help"
-            onkeydown={onSearchKeydown}
-            data-testid="drive-share-pick"
-          />
+          <div class="relative min-w-0 flex-1">
+            <SearchIcon class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+            <input
+              bind:this={search}
+              bind:value={query}
+              type="search"
+              class="surface-rim h-8 w-full min-w-0 rounded-md bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder={m.drive_share_search_placeholder()}
+              aria-label={m.drive_share_search_label()}
+              aria-describedby="drive-share-pick-help"
+              onkeydown={onSearchKeydown}
+              data-testid="drive-share-pick"
+            />
+          </div>
           <select
-            class="h-9 rounded-md border bg-background px-2 text-sm"
+            class="surface-rim h-8 rounded-md bg-card px-2 text-sm"
             bind:value={pickLevel}
             aria-label={m.drive_share_pick_level_label()}
             data-testid="drive-share-pick-level"

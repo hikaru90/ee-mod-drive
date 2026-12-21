@@ -975,14 +975,12 @@
     >
     <div class="ml-auto flex items-center gap-1" role="search">
       <div class="relative">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
-        />
+        <SearchIcon class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
         <input
           bind:this={findInput}
           bind:value={query}
           type="search"
-          class="h-7 w-44 rounded-md border bg-background pr-2 pl-7 text-sm"
+          class="surface-rim h-8 min-w-0 rounded-md bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring w-44"
           placeholder={m.drive_pdf_find()}
           aria-label={m.drive_pdf_find()}
           disabled={status.kind !== 'ready'}
