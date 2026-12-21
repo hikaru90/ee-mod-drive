@@ -47,6 +47,9 @@ export async function driveJson(run: () => Promise<unknown>): Promise<Response> 
     if (err instanceof DriveError) return json(driveErrorBody(err), { status: DRIVE_STATUS[err.code] })
     // The plan's storage is used up: its sentence says how much and what to do.
     if (toolErrorCode(err) === 'plan_limit') return json({ error: (err as Error).message, code: 'too_large' }, { status: 413 })
+    // A destructive tool run through the registry (delete forever) that the company's approval mode holds:
+    // nothing was deleted yet, say so instead of a 500.
+    if (toolErrorCode(err) === 'approval_required') return json({ error: (err as Error).message, code: 'approval_required' }, { status: 409 })
     throw err
   }
 }
