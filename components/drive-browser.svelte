@@ -869,11 +869,13 @@
     {#if showToolbar}
       <form class="relative basis-full sm:basis-auto" onsubmit={submitSearch} role="search">
         <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-2.5 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+          class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+          strokeWidth={1.75}
           aria-hidden="true"
         />
+        <!-- Same field as the settings search (owner 2026-12-21): a card-filled pill, no border. -->
         <Input
-          class="pl-8 sm:w-60"
+          class="rounded-full border-0 bg-card pl-9 focus-visible:ring-2 sm:w-60 dark:bg-card"
           dictation={false}
           placeholder={m.drive_browser_search_placeholder()}
           bind:value={search}
