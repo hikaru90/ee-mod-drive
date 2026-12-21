@@ -14,4 +14,4 @@ export type {
   PageProps,
   PageServerLoad,
   RequestHandler,
-} from '$lib/module-kit/types'
+} from './core/src/lib/module-kit/types'

@@ -4,10 +4,10 @@
  * core's whole index, so a module repo vendors only these (the kit's bound, scripts/sdk-vendor.mjs).
  * Read as `AlertDialog.Root`, `AlertDialog.Content`, … from the kit.
  */
-export { default as Root } from '$lib/components/ui/alert-dialog/alert-dialog.svelte'
-export { default as Content } from '$lib/components/ui/alert-dialog/alert-dialog-content.svelte'
-export { default as Header } from '$lib/components/ui/alert-dialog/alert-dialog-header.svelte'
-export { default as Title } from '$lib/components/ui/alert-dialog/alert-dialog-title.svelte'
-export { default as Description } from '$lib/components/ui/alert-dialog/alert-dialog-description.svelte'
-export { default as Footer } from '$lib/components/ui/alert-dialog/alert-dialog-footer.svelte'
-export { default as Cancel } from '$lib/components/ui/alert-dialog/alert-dialog-cancel.svelte'
+export { default as Root } from './core/src/lib/components/ui/alert-dialog/alert-dialog.svelte'
+export { default as Content } from './core/src/lib/components/ui/alert-dialog/alert-dialog-content.svelte'
+export { default as Header } from './core/src/lib/components/ui/alert-dialog/alert-dialog-header.svelte'
+export { default as Title } from './core/src/lib/components/ui/alert-dialog/alert-dialog-title.svelte'
+export { default as Description } from './core/src/lib/components/ui/alert-dialog/alert-dialog-description.svelte'
+export { default as Footer } from './core/src/lib/components/ui/alert-dialog/alert-dialog-footer.svelte'
+export { default as Cancel } from './core/src/lib/components/ui/alert-dialog/alert-dialog-cancel.svelte'

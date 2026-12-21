@@ -3,4 +3,4 @@
  * must not pull the Svelte kit (`./index.ts`) into a server or unit-test import. Same function as the
  * kit's `uiLocale`.
  */
-export { getLocale as uiLocale } from '$lib/paraglide/runtime'
+export { getLocale as uiLocale } from './core/src/lib/paraglide/runtime'
