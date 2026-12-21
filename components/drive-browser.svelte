@@ -873,9 +873,9 @@
           strokeWidth={1.75}
           aria-hidden="true"
         />
-        <!-- Same field as the settings search (owner 2026-12-21): a card-filled pill, no border. -->
+        <!-- Like the settings search, on the buttons' rim and corners (owner 2026-12-21): card fill, surface-rim edge, rounded-md. -->
         <Input
-          class="rounded-full border-0 bg-card pl-9 focus-visible:ring-2 sm:w-60 dark:bg-card"
+          class="surface-rim border-0 bg-card pl-9 focus-visible:ring-2 sm:w-60 dark:bg-card"
           dictation={false}
           placeholder={m.drive_browser_search_placeholder()}
           bind:value={search}
