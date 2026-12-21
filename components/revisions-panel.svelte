@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ErrorNotice, Button, Dialog, Heading } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Dialog, Heading, PillTabs } from 'eigen-sdk/official/ui'
   import { onMount } from 'svelte'
   import { driveApi, formatSize, type Revision, type RevisionDiff } from '../client/api'
   import { driveShownError } from '../client/shown-error'
@@ -264,18 +264,17 @@
         <Dialog.Title>{m.drive_revisions_compare_title()}</Dialog.Title>
       </Dialog.Header>
       {#if compare === 'image'}
-        <div class="flex gap-2" role="group">
-          <Button
-            variant={compareMode === 'side' ? 'default' : 'outline'}
-            onclick={() => (compareMode = 'side')}
-            data-testid="drive-compare-side">{m.drive_revisions_compare_side()}</Button
-          >
-          <Button
-            variant={compareMode === 'slider' ? 'default' : 'outline'}
-            onclick={() => (compareMode = 'slider')}
-            data-testid="drive-compare-slider">{m.drive_revisions_compare_slider()}</Button
-          >
-        </div>
+        <PillTabs
+          role="group"
+          label={m.drive_revisions_compare_title()}
+          tabs={[
+            { id: 'side', label: m.drive_revisions_compare_side() },
+            { id: 'slider', label: m.drive_revisions_compare_slider() },
+          ]}
+          current={compareMode}
+          onselect={(id) => (compareMode = id)}
+          tabTestId={(id) => `drive-compare-${id}`}
+        />
       {/if}
       {#if compare === 'image' && compareMode === 'slider'}
         <div class="flex flex-col gap-2" data-testid="drive-compare-overlay">
