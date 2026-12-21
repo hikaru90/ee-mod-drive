@@ -74,7 +74,7 @@
 >
   <Button
     variant={tracking ? 'secondary' : 'ghost'}
-    class="h-7 text-xs"
+    size="xs"
     aria-pressed={tracking}
     disabled={disabled || !reviewer}
     onclick={() => editor.run(setTracking(!tracking))}
@@ -125,28 +125,28 @@
     >{/if}
   <Button
     variant="ghost"
-    class="h-7 text-xs"
+    size="xs"
     disabled={disabled || !current}
     onclick={() => current && editor.run(decideChange(session, current, true))}
     data-testid="docx-change-accept"><CheckIcon />{m.drive_docx_accept()}</Button
   >
   <Button
     variant="ghost"
-    class="h-7 text-xs"
+    size="xs"
     disabled={disabled || !current}
     onclick={() => current && editor.run(decideChange(session, current, false))}
     data-testid="docx-change-reject"><XIcon />{m.drive_docx_reject()}</Button
   >
   <Button
     variant="ghost"
-    class="h-7 text-xs"
+    size="xs"
     disabled={disabled || changes.length === 0}
     onclick={() => editor.run(decideAll(session, true))}
     data-testid="docx-change-accept-all"><CheckCheckIcon />{m.drive_docx_accept_all()}</Button
   >
   <Button
     variant="ghost"
-    class="h-7 text-xs"
+    size="xs"
     disabled={disabled || changes.length === 0}
     onclick={() => editor.run(decideAll(session, false))}
     data-testid="docx-change-reject-all"><ListXIcon />{m.drive_docx_reject_all()}</Button

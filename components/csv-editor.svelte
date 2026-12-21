@@ -225,7 +225,7 @@
             {@const Icon = t.icon}
             <Button
               variant="ghost"
-              class="h-8 gap-1.5 px-2"
+              class="gap-1.5"
               title={t.label}
               onmousedown={(e: MouseEvent) => e.preventDefault()}
               onclick={actions[t.id]}

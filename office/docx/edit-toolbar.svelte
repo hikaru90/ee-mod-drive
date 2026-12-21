@@ -202,8 +202,8 @@
   {#if inTable}
     <Button variant="ghost" size="icon" aria-label={m.drive_docx_add_row()} title={m.drive_docx_add_row_hint()} {disabled} onclick={() => run(tableCommands.addRow)}><BetweenHorizontalEndIcon /></Button>
     <Button variant="ghost" size="icon" aria-label={m.drive_docx_add_column()} title={m.drive_docx_add_column_hint()} {disabled} onclick={() => run(tableCommands.addColumn)}><BetweenVerticalEndIcon /></Button>
-    <Button variant="ghost" class="h-7 px-1.5 text-xs" aria-label={m.drive_docx_delete_row()} {disabled} onclick={() => run(tableCommands.deleteRow)}><TrashIcon />{m.drive_docx_row()}</Button>
-    <Button variant="ghost" class="h-7 px-1.5 text-xs" aria-label={m.drive_docx_delete_column()} {disabled} onclick={() => run(tableCommands.deleteColumn)}><TrashIcon />{m.drive_docx_column()}</Button>
+    <Button variant="ghost" size="xs" aria-label={m.drive_docx_delete_row()} {disabled} onclick={() => run(tableCommands.deleteRow)}><TrashIcon />{m.drive_docx_row()}</Button>
+    <Button variant="ghost" size="xs" aria-label={m.drive_docx_delete_column()} {disabled} onclick={() => run(tableCommands.deleteColumn)}><TrashIcon />{m.drive_docx_column()}</Button>
   {/if}
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
   <Button variant="ghost" size="icon" aria-label={m.drive_docx_clear_formatting()} title={m.drive_docx_clear_formatting()} {disabled} onclick={() => run(clearFormatting)}><RemoveFormattingIcon /></Button>

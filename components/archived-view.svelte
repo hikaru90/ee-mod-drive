@@ -169,7 +169,7 @@
     <h2 class="min-w-0 flex-1 text-base font-semibold">{m.drive_archived_title()}</h2>
     <Button
       variant="outline"
-      class="h-8 gap-1.5"
+      class="gap-1.5"
       onclick={() => (suggesting = true)}
       aria-expanded={suggesting}
       data-testid="drive-suggest-archive"

@@ -64,7 +64,7 @@
       {#if canEdit}
         <Button
           variant="outline"
-          class="h-7"
+          size="xs"
           onclick={unarchive}
           disabled={busy}
           data-testid="drive-banner-unarchive">{m.drive_archive_banner_unarchive()}</Button

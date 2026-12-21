@@ -484,14 +484,14 @@
         {#if mode.kind === 'reading'}
           <Button
             variant="outline"
-            class="h-6 px-2 text-xs"
+            size="xs"
             onclick={() => startEditing(false)}
             data-testid="drive-start-editing">{m.drive_doc_edit()}</Button
           >
         {:else if mode.kind === 'editing'}
           <Button
             variant="ghost"
-            class="h-6 px-2 text-xs"
+            size="xs"
             onclick={() => stopEditing()}
             data-testid="drive-stop-editing">{m.drive_doc_done()}</Button
           >
@@ -514,7 +514,7 @@
               >
               <Button
                 variant="outline"
-                class="h-6 px-2 text-xs"
+                size="xs"
                 onclick={() => autosave.retry()}
                 data-testid="drive-save-retry">{m.drive_sheet_retry()}</Button
               >

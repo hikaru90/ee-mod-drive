@@ -100,8 +100,8 @@
   <form class="mt-2 flex flex-col gap-1.5" onsubmit={submit} data-testid="docx-comment-form">
     <Textarea class="min-h-16 text-xs" aria-label={label} bind:value={text} onkeydown={enterSends()} data-testid="docx-comment-input" />
     <div class="flex gap-1.5">
-      <Button class="h-7 text-xs" type="submit" disabled={!text.trim()} data-testid="docx-comment-save">{label}</Button>
-      <Button variant="ghost" class="h-7 text-xs" type="button" onclick={() => (draft = null)}>{m.drive_docx_cancel()}</Button>
+      <Button size="xs" type="submit" disabled={!text.trim()} data-testid="docx-comment-save">{label}</Button>
+      <Button variant="ghost" size="xs" type="button" onclick={() => (draft = null)}>{m.drive_docx_cancel()}</Button>
     </div>
   </form>
 {/snippet}
@@ -121,9 +121,9 @@
     {#if canWrite && !draft}
       <div class="flex flex-wrap gap-0.5">
         {#if c.author === me}
-          <Button variant="ghost" class="h-6 px-1.5 text-xs" onclick={() => open({ kind: 'edit', id: c.id }, c.text)} aria-label={m.drive_docx_comment_edit_label()}><PencilIcon class="size-3" />{m.drive_docx_comment_edit()}</Button>
+          <Button variant="ghost" size="xs" onclick={() => open({ kind: 'edit', id: c.id }, c.text)} aria-label={m.drive_docx_comment_edit_label()}><PencilIcon class="size-3" />{m.drive_docx_comment_edit()}</Button>
         {/if}
-        <Button variant="ghost" class="h-6 px-1.5 text-xs" onclick={() => ondelete(c.id)} aria-label={m.drive_docx_comment_delete_label()}><TrashIcon class="size-3" />{m.drive_docx_comment_delete()}</Button>
+        <Button variant="ghost" size="xs" onclick={() => ondelete(c.id)} aria-label={m.drive_docx_comment_delete_label()}><TrashIcon class="size-3" />{m.drive_docx_comment_delete()}</Button>
       </div>
     {/if}
   </div>
@@ -133,7 +133,7 @@
   <div class="flex items-center gap-2 border-b px-3 py-2">
     <h2 class="text-xs font-semibold">{m.drive_docx_comments_count({ count: comments.length })}</h2>
     {#if canWrite}
-      <Button variant="outline" class="ms-auto h-7 text-xs" disabled={!canAdd || draft !== null} onclick={() => open({ kind: 'new' })} title={canAdd ? m.drive_docx_comment_add_hint() : m.drive_docx_comment_add_select()} data-testid="docx-comment-add">
+      <Button variant="outline" size="xs" class="ms-auto" disabled={!canAdd || draft !== null} onclick={() => open({ kind: 'new' })} title={canAdd ? m.drive_docx_comment_add_hint() : m.drive_docx_comment_add_select()} data-testid="docx-comment-add">
         <MessageSquarePlusIcon />{m.drive_docx_comment()}
       </Button>
     {/if}
@@ -168,10 +168,10 @@
         {:else if canWrite && !draft}
           <div class="flex flex-wrap gap-0.5 border-t pt-1">
             {#if !t.root.done}
-              <Button variant="ghost" class="h-6 px-1.5 text-xs" onclick={() => open({ kind: 'reply', id: t.root.id })} data-testid="docx-comment-reply"><ReplyIcon class="size-3" />{m.drive_docx_reply()}</Button>
-              <Button variant="ghost" class="h-6 px-1.5 text-xs" onclick={() => ondone(t.root.id, true)} data-testid="docx-comment-resolve"><CircleCheckIcon class="size-3" />{m.drive_docx_resolve()}</Button>
+              <Button variant="ghost" size="xs" onclick={() => open({ kind: 'reply', id: t.root.id })} data-testid="docx-comment-reply"><ReplyIcon class="size-3" />{m.drive_docx_reply()}</Button>
+              <Button variant="ghost" size="xs" onclick={() => ondone(t.root.id, true)} data-testid="docx-comment-resolve"><CircleCheckIcon class="size-3" />{m.drive_docx_resolve()}</Button>
             {:else}
-              <Button variant="ghost" class="h-6 px-1.5 text-xs" onclick={() => ondone(t.root.id, false)} data-testid="docx-comment-reopen"><RotateCcwIcon class="size-3" />{m.drive_docx_reopen()}</Button>
+              <Button variant="ghost" size="xs" onclick={() => ondone(t.root.id, false)} data-testid="docx-comment-reopen"><RotateCcwIcon class="size-3" />{m.drive_docx_reopen()}</Button>
             {/if}
           </div>
         {/if}

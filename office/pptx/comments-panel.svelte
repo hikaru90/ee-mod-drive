@@ -207,12 +207,12 @@
       >
       <div class="mt-1 flex gap-1.5">
         <Button
-          class="h-7"
+          size="xs"
           disabled={busy || !editText.trim()}
           onclick={() => saveEdit(slide, t, null)}
           data-testid="pptx-comment-save">{m.drive_dialog_save()}</Button
         >
-        <Button variant="ghost" class="h-7" onclick={() => (editing = null)}
+        <Button variant="ghost" size="xs" onclick={() => (editing = null)}
           >{m.drive_dialog_cancel()}</Button
         >
       </div>
@@ -243,12 +243,12 @@
               >
               <div class="mt-1 flex gap-1.5">
                 <Button
-                  class="h-7"
+                  size="xs"
                   disabled={busy || !editText.trim()}
                   onclick={() => saveEdit(slide, t, r.id)}
                   data-testid="pptx-comment-save">{m.drive_dialog_save()}</Button
                 >
-                <Button variant="ghost" class="h-7" onclick={() => (editing = null)}
+                <Button variant="ghost" size="xs" onclick={() => (editing = null)}
                   >{m.drive_dialog_cancel()}</Button
                 >
               </div>
@@ -308,12 +308,12 @@
         >
         <div class="mt-1 flex gap-1.5">
           <Button
-            class="h-7"
+            size="xs"
             disabled={busy || !replyText.trim()}
             onclick={() => sendReply(slide, t)}
             data-testid="pptx-reply-send">{m.drive_sheet_comment_reply()}</Button
           >
-          <Button variant="ghost" class="h-7" onclick={() => (replyFor = null)}
+          <Button variant="ghost" size="xs" onclick={() => (replyFor = null)}
             >{m.drive_dialog_cancel()}</Button
           >
         </div>
@@ -466,14 +466,14 @@
             >
             <div class="mt-1 flex gap-1.5">
               <Button
-                class="h-7"
+                size="xs"
                 disabled={busy || !draft.trim()}
                 onclick={post}
                 data-testid="pptx-comment-post">{m.drive_pptx_comment()}</Button
               >
               <Button
                 variant="ghost"
-                class="h-7"
+                size="xs"
                 onclick={cancelPending}
                 data-testid="pptx-comment-cancel">{m.drive_dialog_cancel()}</Button
               >
@@ -494,14 +494,14 @@
           <div class="flex flex-wrap gap-1.5">
             <Button
               variant="outline"
-              class="h-7 text-xs"
+              size="xs"
               onclick={() => onstart('slide')}
               data-testid="pptx-comment-new"
               ><MessageSquarePlusIcon class="size-3.5" aria-hidden="true" /> {m.drive_pptx_comment_on_slide()}</Button
             >
             <Button
               variant="outline"
-              class="h-7 text-xs"
+              size="xs"
               onclick={() => onstart('point')}
               data-testid="pptx-comment-point"
               ><MapPinIcon class="size-3.5" aria-hidden="true" /> {m.drive_pptx_comment_at_point()}</Button
@@ -509,7 +509,7 @@
             {#if selectedShape}
               <Button
                 variant="outline"
-                class="h-7 text-xs"
+                size="xs"
                 onclick={() => onstart('shape')}
                 data-testid="pptx-comment-shape">{m.drive_pptx_comment_on_shape({ name: selectedShape.name })}</Button
               >

@@ -1570,7 +1570,7 @@
               >
               <Button
                 variant="outline"
-                class="h-6 px-2 text-xs"
+                size="xs"
                 onclick={() => void autosave.retry()}
                 data-testid="pptx-save-retry">{m.drive_sheet_retry()}</Button
               >

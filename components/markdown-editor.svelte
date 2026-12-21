@@ -170,9 +170,8 @@
         {:else}
           {@const Icon = tool.icon}
           <Button
-            size="icon"
             variant="ghost"
-            class="size-8"
+            size="icon"
             title={tool.keys ? `${tool.label} (${tool.keys.replace('Mod', 'Ctrl/⌘')})` : tool.label}
             aria-label={tool.label}
             onmousedown={(e: MouseEvent) => e.preventDefault()}
@@ -182,9 +181,8 @@
         {/if}
       {/each}
       <Button
-        size="icon"
         variant="ghost"
-        class="size-8"
+        size="icon"
         title={m.drive_md_link_shortcut()}
         aria-label={m.drive_sheet_link_btn()}
         onmousedown={(e: MouseEvent) => e.preventDefault()}

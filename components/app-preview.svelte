@@ -236,7 +236,7 @@
         {#if canRun}
           <Button
             variant="outline"
-            class="h-7"
+            size="xs"
             onclick={stopOther}
             disabled={acting}
             data-testid="drive-app-stop-other">{m.drive_app_stop_other()}</Button

@@ -684,7 +684,7 @@
             >
             <Button
               variant="outline"
-              class="h-6 px-2 text-xs"
+              size="xs"
               onclick={() => autosave.retry()}
               data-testid="docx-save-retry">{m.drive_docx_retry()}</Button
             >
@@ -873,13 +873,13 @@
           bind:value={linkValue}
           data-testid="docx-link-input"
         />
-        <Button class="h-7 text-xs" type="submit" data-testid="docx-link-apply"
+        <Button size="xs" type="submit" data-testid="docx-link-apply"
           >{m.drive_md_link_apply()}</Button
         >
         {#if pmState && linkAt(pmState)}
           <Button
             variant="outline"
-            class="h-7 text-xs"
+            size="xs"
             type="button"
             onclick={removeLink}
             data-testid="docx-link-remove">{m.drive_docx_link_remove()}</Button
@@ -887,7 +887,7 @@
         {/if}
         <Button
           variant="ghost"
-          class="h-7 text-xs"
+          size="xs"
           type="button"
           onclick={() => (linkOpen = false)}>{m.drive_docx_cancel()}</Button
         >
