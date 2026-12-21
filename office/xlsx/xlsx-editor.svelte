@@ -3571,7 +3571,7 @@
     <!-- Sheet tabs -->
     <div
       class="relative flex items-center gap-0.5 overflow-x-auto border-t bg-muted/30 px-1 py-1"
-      role="tablist"
+      role="tablist" data-canvas-tabs
       aria-label={m.drive_sheet_tabs()}
       data-testid="xlsx-tabs"
     >
