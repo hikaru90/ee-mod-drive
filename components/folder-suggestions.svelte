@@ -121,8 +121,8 @@
     {#if open && count > 1}
       <Button onclick={() => accept(allIds)} disabled={busy} data-testid="drive-folder-suggestions-accept-all">{m.drive_suggest_accept_all()}</Button>
     {/if}
-    <!-- Royal blue (the website's blue accent, --tone-blue): the feature is easy to miss otherwise (wish a8561995). -->
-    <Button class="bg-(--tone-blue) text-white hover:bg-(--tone-blue)/90" onclick={refresh} disabled={busy} data-testid="drive-folder-suggestions-refresh">
+    <!-- The accent Button (the wish blue on the lit build): the feature is easy to miss otherwise (wish a8561995). -->
+    <Button variant="accent" onclick={refresh} disabled={busy} data-testid="drive-folder-suggestions-refresh">
       {busy ? m.drive_suggest_working() : m.drive_suggest_sort()}
     </Button>
   </div>

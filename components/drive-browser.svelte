@@ -21,7 +21,7 @@
   import UploadIcon from '@lucide/svelte/icons/upload'
   import UsersIcon from '@lucide/svelte/icons/users'
   import { onMount } from 'svelte'
-  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf } from 'eigen-sdk/official/ui'
+  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, DropdownMenu, Input, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     formatSize,
@@ -786,8 +786,6 @@
   /** Search results mark what is archived (itself or with its folder); listings never show archived items. */
   const archivedMark = (item: DriveItem) =>
     !trashView && (item.inArchive === true || !!item.archivedAt)
-  const toolbarBtn =
-    'inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-sm hover:bg-muted disabled:opacity-50'
 </script>
 
 {#snippet dated(d: NonNullable<DriveItem['dated']>)}
@@ -871,11 +869,12 @@
     {#if showToolbar}
       <form class="relative basis-full sm:basis-auto" onsubmit={submitSearch} role="search">
         <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+          class="pointer-events-none absolute top-1/2 left-2.5 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
-        <input
-          class="h-8 w-full rounded-md border border-input bg-background pr-2 pl-8 text-sm outline-none focus-visible:ring-2 -ring sm:w-60"
+        <Input
+          class="pl-8 sm:w-60"
+          dictation={false}
           placeholder={m.drive_browser_search_placeholder()}
           bind:value={search}
           aria-label={m.drive_browser_search_label()}
@@ -883,161 +882,96 @@
         />
       </form>
       {#if canEdit}
-        <button
-          type="button"
-          class={toolbarBtn}
-          onclick={newFolder}
-          data-testid="drive-new-folder-button"
-        >
-          <FolderPlusIcon class="size-4" aria-hidden="true" />
-          <span class="hidden lg:inline">{m.drive_browser_new_folder()}</span>
-        </button>
+        <Button variant="outline" onclick={newFolder} data-testid="drive-new-folder-button">
+          <FolderPlusIcon aria-hidden="true" />{m.drive_browser_new_folder()}
+        </Button>
         <!-- Upload: the button itself picks files (several at once); ▾ also offers a whole folder. -->
-        <div class="relative flex" role="group" aria-label={m.drive_upload()} data-testid="drive-upload-group">
-          <button
-            type="button"
-            class="{toolbarBtn} rounded-r-none"
+        <ButtonGroup.Root aria-label={m.drive_upload()} data-testid="drive-upload-group">
+          <Button
+            variant="outline"
             onclick={pickFiles}
             aria-label={m.drive_upload_files()}
             title={m.drive_upload_files()}
             data-testid="drive-upload"
           >
-            <UploadIcon class="size-4" aria-hidden="true" />
-            <span>{m.drive_upload()}</span>
-          </button>
-          <button
-            type="button"
-            class="{toolbarBtn} -ml-px rounded-l-none px-1.5"
-            onclick={() => (uploadMenuOpen = !uploadMenuOpen)}
-            aria-expanded={uploadMenuOpen}
-            aria-haspopup="menu"
-            aria-label={m.drive_upload_more()}
-            title={m.drive_upload_more()}
-            data-testid="drive-upload-more"
-          >
-            <ChevronDownIcon class="size-4" aria-hidden="true" />
-          </button>
-          {#if uploadMenuOpen}
-            <div
-              class="absolute top-full right-0 z-20 mt-1 flex w-56 flex-col rounded-md border bg-popover p-1 text-sm shadow-md"
-              role="menu"
-              data-testid="drive-upload-menu"
-            >
-              <button
-                class="flex items-center gap-2 rounded px-3 py-2 text-left hover:bg-muted"
-                role="menuitem"
-                onclick={pickFiles}
-                data-testid="drive-upload-files"
-              >
-                <UploadIcon class="size-4 text-muted-foreground" aria-hidden="true" />
+            <UploadIcon aria-hidden="true" />{m.drive_upload()}
+          </Button>
+          <DropdownMenu.Root bind:open={uploadMenuOpen}>
+            <DropdownMenu.Trigger>
+              {#snippet child({ props })}
+                <Button
+                  {...props}
+                  variant="outline"
+                  size="icon"
+                  aria-label={m.drive_upload_more()}
+                  title={m.drive_upload_more()}
+                  data-testid="drive-upload-more"
+                >
+                  <ChevronDownIcon aria-hidden="true" />
+                </Button>
+              {/snippet}
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content align="end" class="w-56" data-testid="drive-upload-menu">
+              <DropdownMenu.Item onSelect={pickFiles} data-testid="drive-upload-files">
+                <UploadIcon class="text-muted-foreground" aria-hidden="true" />
                 {m.drive_upload_menu_files()}
-              </button>
-              <button
-                class="flex items-center gap-2 rounded px-3 py-2 text-left hover:bg-muted"
-                role="menuitem"
-                onclick={pickFolder}
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={pickFolder}
                 title={m.drive_upload_folder_hint()}
                 aria-label={m.drive_upload_menu_folder()}
                 aria-describedby="drive-upload-folders-hint"
                 data-testid="drive-upload-folder"
               >
-                <FolderUpIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <FolderUpIcon class="shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="flex flex-col">
                   {m.drive_upload_menu_folder()}
                   <span id="drive-upload-folders-hint" class="text-xs text-muted-foreground"
                     >{m.drive_upload_folders_hint()}</span
                   >
                 </span>
-              </button>
-            </div>
-          {/if}
-        </div>
-        <div class="relative">
-          <Button
-            class="h-8 gap-1"
-            onclick={() => (newMenuOpen = !newMenuOpen)}
-            aria-expanded={newMenuOpen}
-            aria-haspopup="menu"
-            data-testid="drive-new"
-          >
-            <PlusIcon class="size-4" aria-hidden="true" /> {m.drive_browser_new()}
-          </Button>
-          {#if newMenuOpen}
-            <div
-              class="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-md border bg-popover p-1 text-sm shadow-md"
-              role="menu"
-              data-testid="drive-new-menu"
-            >
-              <button
-                class="flex items-center gap-2 rounded px-3 py-2 text-left hover:bg-muted"
-                role="menuitem"
-                onclick={newFolder}
-                data-testid="drive-new-folder"
-              >
-                <FolderIcon class="size-4 text-muted-foreground" aria-hidden="true" /> {m.drive_browser_new_menu_folder()}
-              </button>
-              <button
-                class="flex items-center gap-2 rounded px-3 py-2 text-left hover:bg-muted"
-                role="menuitem"
-                onclick={() => newDocument('md')}
-                data-testid="drive-new-document"
-              >
-                <FileTextIcon class="size-4 text-muted-foreground" aria-hidden="true" /> {m.drive_browser_new_menu_document()}
-              </button>
-              <button
-                class="flex items-center gap-2 rounded px-3 py-2 text-left hover:bg-muted"
-                role="menuitem"
-                onclick={() => newDocument('csv')}
-                data-testid="drive-new-table"
-              >
-                <SheetIcon class="size-4 text-muted-foreground" aria-hidden="true" /> {m.drive_browser_new_menu_table()}
-              </button>
-              <button
-                class="flex items-center gap-2 rounded px-3 py-2 text-left hover:bg-muted"
-                role="menuitem"
-                onclick={() => newDocument('xlsx')}
-                data-testid="drive-new-spreadsheet"
-              >
-                <SheetIcon class="size-4 text-muted-foreground" aria-hidden="true" />
-                {m.drive_new_spreadsheet()}
-              </button>
-            </div>
-          {/if}
-        </div>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+        </ButtonGroup.Root>
+        <DropdownMenu.Root bind:open={newMenuOpen}>
+          <DropdownMenu.Trigger>
+            {#snippet child({ props })}
+              <Button {...props} data-testid="drive-new">
+                <PlusIcon aria-hidden="true" />{m.drive_browser_new()}
+              </Button>
+            {/snippet}
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="end" class="w-52" data-testid="drive-new-menu">
+            <DropdownMenu.Item onSelect={newFolder} data-testid="drive-new-folder">
+              <FolderIcon class="text-muted-foreground" aria-hidden="true" />{m.drive_browser_new_menu_folder()}
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => newDocument('md')} data-testid="drive-new-document">
+              <FileTextIcon class="text-muted-foreground" aria-hidden="true" />{m.drive_browser_new_menu_document()}
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => newDocument('csv')} data-testid="drive-new-table">
+              <SheetIcon class="text-muted-foreground" aria-hidden="true" />{m.drive_browser_new_menu_table()}
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => newDocument('xlsx')} data-testid="drive-new-spreadsheet">
+              <SheetIcon class="text-muted-foreground" aria-hidden="true" />{m.drive_new_spreadsheet()}
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
       {/if}
     {/if}
-    <div
-      class="flex items-center rounded-md border border-border p-0.5"
+    <!-- List / Grid: the one sliding segmented control (PillTabs), icon + word. -->
+    <PillTabs
       role="group"
-      aria-label={m.drive_browser_view()}
-    >
-      <button
-        type="button"
-        class="inline-flex size-7 items-center justify-center rounded {view === 'list'
-          ? 'bg-muted text-foreground'
-          : 'text-muted-foreground hover:text-foreground'}"
-        aria-pressed={view === 'list'}
-        aria-label={m.drive_browser_view_list()}
-        title={m.drive_browser_view_list()}
-        onclick={() => setView('list')}
-        data-testid="drive-view-list"
-      >
-        <ListIcon class="size-4" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        class="inline-flex size-7 items-center justify-center rounded {view === 'grid'
-          ? 'bg-muted text-foreground'
-          : 'text-muted-foreground hover:text-foreground'}"
-        aria-pressed={view === 'grid'}
-        aria-label={m.drive_browser_view_grid()}
-        title={m.drive_browser_view_grid()}
-        onclick={() => setView('grid')}
-        data-testid="drive-view-grid"
-      >
-        <LayoutGridIcon class="size-4" aria-hidden="true" />
-      </button>
-    </div>
+      size="sm"
+      label={m.drive_browser_view()}
+      current={view}
+      tabs={[
+        { id: 'list', label: m.drive_browser_view_list(), icon: ListIcon },
+        { id: 'grid', label: m.drive_browser_view_grid(), icon: LayoutGridIcon },
+      ]}
+      tabTestId={(id) => `drive-view-${id}`}
+      onselect={(id) => setView(id)}
+    />
   </header>
 
   {#if hasOverviewOrigins}
@@ -1079,27 +1013,16 @@
         {/each}
       </div>
       <div class="flex items-center gap-2">
-        <div
-          class="flex items-center rounded-full border border-border bg-background p-0.5"
+        <PillTabs
           role="group"
-          aria-label={m.drive_browser_filter_type()}
-          data-testid="drive-type-filter"
-        >
-          {#each KIND_FILTERS as kindOpt (kindOpt.id)}
-            <button
-              type="button"
-              class="rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors {kindFilter ===
-              kindOpt.id
-                ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:text-foreground'}"
-              aria-pressed={kindFilter === kindOpt.id}
-              data-testid="drive-type-{kindOpt.id}"
-              onclick={() => selectKind(kindOpt.id)}
-            >
-              {kindOpt.label}
-            </button>
-          {/each}
-        </div>
+          size="sm"
+          label={m.drive_browser_filter_type()}
+          testId="drive-type-filter"
+          current={kindFilter}
+          tabs={KIND_FILTERS}
+          tabTestId={(id) => `drive-type-${id}`}
+          onselect={(id) => selectKind(id)}
+        />
         <span class="text-xs text-muted-foreground tabular-nums" data-testid="drive-visible-count">
           {isFiltered
             ? listed.length === 1
