@@ -1,7 +1,7 @@
 {
   "id": "drive",
-  "version": "1.7.2",
-  "coreApi": "^1.12.0",
+  "version": "1.8.0",
+  "coreApi": "^1.22.0",
   "mounts": [
     {
       "prefix": "/drive",
