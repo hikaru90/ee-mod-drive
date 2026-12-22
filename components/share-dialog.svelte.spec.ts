@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-svelte'
 import { page, userEvent } from 'vitest/browser'
 import type { DriveItem, GrantEntry } from '../client/api'
 import ShareDialog from './share-dialog.svelte'
+import ShareManyDialog from './share-many-dialog.svelte'
 
 const { api } = vi.hoisted(() => ({
   api: {
@@ -190,5 +191,30 @@ describe('share dialog: privacy mode', () => {
     await expect.element(page.getByRole('button', { name: 'Share with Bea Member' })).toBeVisible()
     expect(document.body.textContent).not.toContain('null')
     expect(document.body.textContent).not.toContain('@')
+  })
+})
+
+describe('share many: the add drop-down', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    api.shareTargets.mockResolvedValue({ people: [{ id: 'u2', name: 'Bea Member', email: null }], groups: [] })
+  })
+
+  it('adds what is picked and goes back to its first entry, also for someone removed and picked again', async () => {
+    const submit = vi.fn(async () => undefined)
+    render(ShareManyDialog, { props: { count: 2, submit, onclose: vi.fn() } })
+    const pick = page.getByTestId('drive-share-many-pick')
+    const rows = page.getByTestId('drive-share-many-row')
+    await expect.element(pick).toBeEnabled()
+    await pick.selectOptions('user:u2')
+    await expect.element(rows).toHaveTextContent('Bea Member')
+    await expect.element(pick).toHaveValue('')
+    await page.getByRole('button', { name: /Bea Member/ }).click()
+    await expect.poll(() => rows.elements().length).toBe(0)
+    await expect.element(pick).toHaveValue('')
+    await pick.selectOptions('user:u2')
+    await page.getByTestId('drive-share-many-level').selectOptions('edit')
+    await page.getByTestId('drive-share-many-submit').click()
+    expect(submit).toHaveBeenCalledWith([{ subject: { kind: 'user', userId: 'u2' }, level: 'edit' }])
   })
 })

@@ -6,7 +6,7 @@
   import Share2Icon from '@lucide/svelte/icons/share-2'
   import TrashIcon from '@lucide/svelte/icons/trash'
   import XIcon from '@lucide/svelte/icons/x'
-  import { Button } from 'eigen-sdk/official/ui'
+  import { Button, Checkbox } from 'eigen-sdk/official/ui'
   import type { DriveItem } from '../client/api'
   import { BULK_LABEL, confirmDeleteText, type BulkRequest } from '../client/bulk'
   import type { BulkAction, HeaderState } from '../client/selection'
@@ -70,11 +70,10 @@
   aria-label={m.drive_selection_toolbar()}
   data-testid="drive-selection-bar"
 >
-  <input
-    type="checkbox"
-    class="size-4 shrink-0 accent-primary"
-    checked={page === 'all'}
-    indeterminate={page === 'some'}
+  <!-- Shows the selection only (no-op setters): the list's own toggle changes it. -->
+  <Checkbox
+    bind:checked={() => page === 'all', () => {}}
+    bind:indeterminate={() => page === 'some', () => {}}
     aria-label={m.drive_select_page()}
     data-testid="drive-selection-page"
     onclick={ontoggleall}

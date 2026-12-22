@@ -280,6 +280,7 @@
                 >
                   {#if isEditable}
                     <textarea
+                      data-canvas-field
                       rows="1"
                       class="block w-full resize-none bg-transparent px-2 py-1.5 outline-none [field-sizing:content]"
                       value={cell}

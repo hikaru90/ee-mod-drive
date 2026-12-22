@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ErrorNotice, Button, Dialog, Heading, PillTabs } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Checkbox, Dialog, Heading, Label, PillTabs, Switch } from 'eigen-sdk/official/ui'
   import { onMount } from 'svelte'
   import { driveApi, formatSize, type Revision, type RevisionDiff } from '../client/api'
   import { driveShownError } from '../client/shown-error'
@@ -157,15 +157,15 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <Heading level={3} as="h2">{m.drive_revisions_title()}</Heading>
     {#if canRestore && keep !== null}
-      <label class="flex items-center gap-2 text-sm text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={keep}
+      <div class="flex items-center gap-2 text-muted-foreground">
+        <!-- Shows what the server holds: a change that fails leaves it where it was. -->
+        <Switch
+          id="drive-revisions-keep"
+          bind:checked={() => keep === true, (on) => void setKeep(on)}
           data-testid="drive-revisions-keep"
-          onchange={(e) => setKeep(e.currentTarget.checked)}
         />
-        {m.drive_revisions_keep()}
-      </label>
+        <Label for="drive-revisions-keep">{m.drive_revisions_keep()}</Label>
+      </div>
     {/if}
   </div>
   {#if keep === false}
@@ -201,12 +201,9 @@
               >{/if}
           </span>
           {#if compare}
-            <input
-              type="checkbox"
-              class="size-4"
-              checked={picked.includes(rev.id)}
+            <Checkbox
+              bind:checked={() => picked.includes(rev.id), (on) => togglePick(rev.id, on)}
               aria-label={m.drive_revisions_compare_pick({ when: fmt(rev.createdAt) })}
-              onchange={(e) => togglePick(rev.id, e.currentTarget.checked)}
               data-testid="drive-revision-pick"
             />
           {/if}

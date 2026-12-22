@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { ErrorNotice, Button, Dialog } from 'eigen-sdk/official/ui'
+  import { onMount, tick } from 'svelte'
+  import { ErrorNotice, Button, Dialog, NativeSelect } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     type AccessLevel,
@@ -69,9 +69,15 @@
     }
   })
 
-  function add(select: HTMLSelectElement) {
-    const subject = candidates.find((c) => keyOf(c) === select.value)
-    select.value = ''
+  /** The add drop-down's value: back to its first entry ("Add…") after every pick. */
+  let adding = $state('')
+
+  async function add(key: string) {
+    const subject = candidates.find((c) => keyOf(c) === key)
+    // The pick lands in the drop-down first, so going back to "Add…" is a change it shows.
+    adding = key
+    await tick()
+    adding = ''
     if (subject) grants = [...grants, { subject, level: 'view' }]
   }
 
@@ -111,14 +117,13 @@
         {#each grants as g, i (keyOf(g.subject))}
           <li class="flex items-center gap-2 px-3 py-2" data-testid="drive-share-many-row">
             <span class="min-w-0 flex-1 truncate">{labelOf(g.subject)}</span>
-            <select
-              class="h-8 rounded-md border bg-background px-2"
+            <NativeSelect
               bind:value={grants[i]!.level}
               aria-label={m.drive_share_many_level()}
               data-testid="drive-share-many-level"
             >
               {#each LEVELS as l (l.id)}<option value={l.id}>{l.label()}</option>{/each}
-            </select>
+            </NativeSelect>
             <button
               type="button"
               class="text-muted-foreground hover:text-foreground"
@@ -130,16 +135,16 @@
       </ul>
     {/if}
 
-    <select
-      class="h-9 rounded-md border bg-background px-2 text-sm"
+    <NativeSelect
+      containerClass="w-full"
+      bind:value={() => adding, (key) => void add(key)}
       aria-label={m.drive_share_many_add()}
       disabled={loading}
       data-testid="drive-share-many-pick"
-      onchange={(e) => add(e.currentTarget)}
     >
       <option value="">{m.drive_share_many_add()}</option>
       {#each candidates as c (keyOf(c))}<option value={keyOf(c)}>{labelOf(c)}</option>{/each}
-    </select>
+    </NativeSelect>
 
     {#if error}<ErrorNotice
         testid="drive-share-many-error"

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { NameOp, NameView } from 'eigen-sdk/official/office/xlsx/names'
   import { untrack } from 'svelte'
-  import { Button, Dialog } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -79,9 +79,6 @@
     if (err) error = err
     else reset()
   }
-
-  const field =
-    'h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground'
 </script>
 
 <Dialog.Root
@@ -147,28 +144,28 @@
       <div class="grid grid-cols-2 gap-2.5">
         <label class="flex flex-col gap-1">
           <span class="text-muted-foreground">{m.drive_sheet_names_name()}</span>
-          <input class={field} bind:value={name} data-testid="xlsx-name-input" />
+          <Input dictation={false} bind:value={name} data-testid="xlsx-name-input" />
         </label>
         <label class="flex flex-col gap-1">
           <span class="text-muted-foreground">{m.drive_sheet_names_scope()}</span>
-          <select
-            class={field}
+          <NativeSelect
+            containerClass="w-full"
             bind:value={scope}
             disabled={selected !== null}
             data-testid="xlsx-name-scope"
           >
             <option value="">{m.drive_sheet_names_workbook()}</option>
             {#each sheets as s (s)}<option value={s}>{s}</option>{/each}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       <label class="flex flex-col gap-1">
         <span class="text-muted-foreground">{m.drive_sheet_names_refers()}</span>
-        <input class={field} bind:value={refersTo} data-testid="xlsx-name-refers" />
+        <Input dictation={false} bind:value={refersTo} data-testid="xlsx-name-refers" />
       </label>
       <label class="flex flex-col gap-1">
         <span class="text-muted-foreground">{m.drive_sheet_names_comment()}</span>
-        <input class={field} bind:value={comment} data-testid="xlsx-name-comment" />
+        <Input bind:value={comment} data-testid="xlsx-name-comment" />
       </label>
       <Dialog.Footer class="pt-1">
         {#if selected}

@@ -141,4 +141,18 @@ describe('xlsx editor: tables and pivot tables', () => {
     await userEvent.selectOptions(page.getByTestId('xlsx-pivot-agg'), 'count')
     await expect.poll(() => shown('B6')).toBe('4')
   })
+
+  it('a PivotTable on this sheet: the cell can be typed once that place is chosen', async () => {
+    render(XlsxEditor, props)
+    await expect.poll(() => shown('C2')).toBe('10')
+    await click('A1')
+    await page.getByTestId('xlsx-pivot-create-open').click()
+    await expect.element(page.getByTestId('xlsx-pivot-at')).toBeDisabled()
+    await page.getByTestId('xlsx-pivot-here').click()
+    await expect.element(page.getByTestId('xlsx-pivot-here')).toBeChecked()
+    await userEvent.fill(page.getByTestId('xlsx-pivot-at'), 'F2')
+    await page.getByTestId('xlsx-pivot-create').click()
+    await expect.element(page.getByTestId('xlsx-pivot-fields')).toBeInTheDocument()
+    await expect.poll(() => readSheetPivots(savedBook(), 'Data').length).toBe(1)
+  })
 })

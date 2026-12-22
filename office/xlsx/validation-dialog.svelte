@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ValidationOp, ValidationRule, ValidationView } from 'eigen-sdk/official/office/xlsx/validation'
   import { untrack } from 'svelte'
-  import { Button, Dialog, DictationField } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Checkbox, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import {
     ERROR_STYLES,
@@ -131,13 +131,6 @@
     if (err) error = err
     else onclose()
   }
-
-  const field =
-    'h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground'
-  let inTitleEl = $state<HTMLInputElement | null>(null)
-  let inMsgEl = $state<HTMLInputElement | null>(null)
-  let errTitleEl = $state<HTMLInputElement | null>(null)
-  let errMsgEl = $state<HTMLInputElement | null>(null)
 </script>
 
 <Dialog.Root
@@ -163,21 +156,21 @@
       <div class="grid grid-cols-2 gap-3">
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_dv_range()}</span>
-          <input class={field} bind:value={range} data-testid="xlsx-dv-range" />
+          <Input dictation={false} bind:value={range} data-testid="xlsx-dv-range" />
         </label>
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_dv_allow()}</span>
-          <select class={field} bind:value={type} data-testid="xlsx-dv-type">
+          <NativeSelect containerClass="w-full" bind:value={type} data-testid="xlsx-dv-type">
             {#each VALIDATION_TYPES as t (t)}<option value={t}>{typeLabel(t)}</option>{/each}
-          </select>
+          </NativeSelect>
         </label>
       </div>
 
       {#if type === 'list'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_dv_source()}</span>
-          <input
-            class={field}
+          <Input
+            dictation={false}
             bind:value={source}
             placeholder={m.drive_sheet_dv_source_sample()}
             data-testid="xlsx-dv-source"
@@ -185,107 +178,95 @@
         </label>
         <div class="flex gap-4 text-xs">
           <label class="flex items-center gap-1.5"
-            ><input type="checkbox" bind:checked={dropdown} data-testid="xlsx-dv-dropdown" />
+            ><Checkbox bind:checked={dropdown} data-testid="xlsx-dv-dropdown" />
             {m.drive_sheet_dv_dropdown()}</label
           >
           <label class="flex items-center gap-1.5"
-            ><input type="checkbox" bind:checked={allowBlank} data-testid="xlsx-dv-blank" />
+            ><Checkbox bind:checked={allowBlank} data-testid="xlsx-dv-blank" />
             {m.drive_sheet_dv_allow_blank()}</label
           >
         </div>
       {:else if needsOperator}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_operator()}</span>
-          <select class={field} bind:value={operator} data-testid="xlsx-dv-operator">
+          <NativeSelect containerClass="w-full" bind:value={operator} data-testid="xlsx-dv-operator">
             {#each VALIDATION_OPERATORS as o (o)}<option value={o}>{opLabel(o)}</option>{/each}
-          </select>
+          </NativeSelect>
         </label>
         <div class="grid {needsSecond ? 'grid-cols-2' : 'grid-cols-1'} gap-3">
           <label class="flex flex-col gap-1 text-xs">
             <span class="text-muted-foreground">{m.drive_sheet_cf_val1()}</span>
-            <input class={field} bind:value={source} data-testid="xlsx-dv-val1" />
+            <Input dictation={false} bind:value={source} data-testid="xlsx-dv-val1" />
           </label>
           {#if needsSecond}
             <label class="flex flex-col gap-1 text-xs">
               <span class="text-muted-foreground">{m.drive_sheet_cf_val2()}</span>
-              <input class={field} bind:value={formula2} data-testid="xlsx-dv-val2" />
+              <Input dictation={false} bind:value={formula2} data-testid="xlsx-dv-val2" />
             </label>
           {/if}
         </div>
         <label class="flex items-center gap-1.5 text-xs">
-          <input type="checkbox" bind:checked={allowBlank} data-testid="xlsx-dv-blank" />
+          <Checkbox bind:checked={allowBlank} data-testid="xlsx-dv-blank" />
           {m.drive_sheet_dv_allow_blank()}
         </label>
       {:else if type === 'custom'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_val1()}</span>
-          <input class={field} bind:value={source} placeholder={m.drive_sheet_dv_formula_sample()} data-testid="xlsx-dv-val1" />
+          <Input dictation={false} bind:value={source} placeholder={m.drive_sheet_dv_formula_sample()} data-testid="xlsx-dv-val1" />
         </label>
         <label class="flex items-center gap-1.5 text-xs">
-          <input type="checkbox" bind:checked={allowBlank} data-testid="xlsx-dv-blank" />
+          <Checkbox bind:checked={allowBlank} data-testid="xlsx-dv-blank" />
           {m.drive_sheet_dv_allow_blank()}
         </label>
       {/if}
 
       <div class="flex flex-col gap-2 rounded border border-border p-2.5 text-xs">
         <label class="flex items-center gap-1.5 font-medium">
-          <input type="checkbox" bind:checked={showInput} data-testid="xlsx-dv-show-input" />
+          <Checkbox bind:checked={showInput} data-testid="xlsx-dv-show-input" />
           {m.drive_sheet_dv_show_input()}
         </label>
         <div class="grid grid-cols-2 gap-2">
-          <DictationField field={inTitleEl} kind="input" testid="xlsx-dv-input-title-voice">
-            <input bind:this={inTitleEl}
-            class={field}
+          <Input
             bind:value={inputTitle}
             placeholder={m.drive_sheet_dv_input_title()}
             disabled={!showInput}
             data-testid="xlsx-dv-input-title"
           />
-          </DictationField>
-          <DictationField field={inMsgEl} kind="input" testid="xlsx-dv-input-msg-voice">
-            <input bind:this={inMsgEl}
-            class={field}
+          <Input
             bind:value={inputMessage}
             placeholder={m.drive_sheet_dv_input_msg()}
             disabled={!showInput}
             data-testid="xlsx-dv-input-msg"
           />
-          </DictationField>
         </div>
       </div>
 
       <div class="flex flex-col gap-2 rounded border border-border p-2.5 text-xs">
         <label class="flex items-center gap-1.5 font-medium">
-          <input type="checkbox" bind:checked={showError} data-testid="xlsx-dv-show-error" />
+          <Checkbox bind:checked={showError} data-testid="xlsx-dv-show-error" />
           {m.drive_sheet_dv_show_error()}
         </label>
-        <select
-          class={field}
+        <NativeSelect
+          containerClass="w-full"
           bind:value={errorStyle}
           disabled={!showError}
           data-testid="xlsx-dv-error-style"
         >
           {#each ERROR_STYLES as s (s)}<option value={s}>{styleLabel(s)}</option>{/each}
-        </select>
+        </NativeSelect>
         <div class="grid grid-cols-2 gap-2">
-          <DictationField field={errTitleEl} kind="input" testid="xlsx-dv-error-title-voice">
-            <input bind:this={errTitleEl}
-            class={field}
+          <Input
             bind:value={errorTitle}
             placeholder={m.drive_sheet_dv_error_title()}
             disabled={!showError}
             data-testid="xlsx-dv-error-title"
           />
-          </DictationField>
-          <DictationField field={errMsgEl} kind="input" testid="xlsx-dv-error-msg-voice">
-            <input bind:this={errMsgEl}
-            class={field}
+          <Input
             bind:value={errorMessage}
             placeholder={m.drive_sheet_dv_error_msg()}
             disabled={!showError}
             data-testid="xlsx-dv-error-msg"
           />
-          </DictationField>
         </div>
       </div>
 

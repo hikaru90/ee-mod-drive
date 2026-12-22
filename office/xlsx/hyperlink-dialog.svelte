@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HyperlinkOp, HyperlinkView } from 'eigen-sdk/official/office/xlsx/hyperlinks'
   import { untrack } from 'svelte'
-  import { Button, Dialog, DictationField } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Input } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -58,11 +58,6 @@
     if (err) error = err
     else onclose()
   }
-
-  const field =
-    'h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground'
-  let linkTextEl = $state<HTMLInputElement | null>(null)
-  let linkTipEl = $state<HTMLInputElement | null>(null)
 </script>
 
 <Dialog.Root
@@ -87,8 +82,8 @@
     <form class="flex flex-col gap-3 text-sm" onsubmit={submit}>
       <label class="flex flex-col gap-1 text-xs">
         <span class="text-muted-foreground">{m.drive_sheet_link_target()}</span>
-        <input
-          class={field}
+        <Input
+          dictation={false}
           bind:value={target}
           placeholder="https://example.com"
           data-testid="xlsx-link-target"
@@ -96,15 +91,11 @@
       </label>
       <label class="flex flex-col gap-1 text-xs">
         <span class="text-muted-foreground">{m.drive_sheet_link_text()}</span>
-        <DictationField field={linkTextEl} kind="input" testid="xlsx-link-text-voice">
-          <input bind:this={linkTextEl} class={field} bind:value={text} data-testid="xlsx-link-text" />
-        </DictationField>
+        <Input bind:value={text} data-testid="xlsx-link-text" />
       </label>
       <label class="flex flex-col gap-1 text-xs">
         <span class="text-muted-foreground">{m.drive_sheet_link_tooltip()}</span>
-        <DictationField field={linkTipEl} kind="input" testid="xlsx-link-tooltip-voice">
-          <input bind:this={linkTipEl} class={field} bind:value={tooltip} data-testid="xlsx-link-tooltip" />
-        </DictationField>
+        <Input bind:value={tooltip} data-testid="xlsx-link-tooltip" />
       </label>
       <Dialog.Footer>
         {#if current}

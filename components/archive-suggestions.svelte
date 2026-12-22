@@ -1,6 +1,6 @@
 <script lang="ts">
   import SparklesIcon from '@lucide/svelte/icons/sparkles'
-  import { invalidateAll, resolve, ErrorNotice, Button } from 'eigen-sdk/official/ui'
+  import { invalidateAll, resolve, ErrorNotice, Button, Checkbox, Label, NativeSelect } from 'eigen-sdk/official/ui'
   import { driveApi, formatSize, type ArchiveSuggestions } from '../client/api'
   import { shortWhen } from '../client/display'
   import { rootLabel } from '../client/root-label'
@@ -110,12 +110,9 @@
 >
   <div class="flex flex-wrap items-center gap-2 text-sm">
     <SparklesIcon class="size-4 text-primary" aria-hidden="true" />
-    <label for="drive-suggest-age" class="font-medium"
-      >{m.drive_archive_suggest_age_label()}</label
-    >
-    <select
+    <Label for="drive-suggest-age">{m.drive_archive_suggest_age_label()}</Label>
+    <NativeSelect
       id="drive-suggest-age"
-      class="h-8 rounded-md border border-input bg-background px-2 text-sm"
       bind:value={age}
       disabled={asking || archiving}
       data-testid="drive-suggest-age"
@@ -123,7 +120,7 @@
       {#each AGES as a (a.days)}
         <option value={String(a.days)}>{a.label}</option>
       {/each}
-    </select>
+    </NativeSelect>
     <Button onclick={ask} disabled={asking || archiving} data-testid="drive-suggest-run">
       {asking
         ? m.drive_archive_suggest_looking()
@@ -157,9 +154,8 @@
       <ul class="flex flex-col divide-y divide-border/60 rounded-md border border-border">
         {#each result.suggestions as s (s.file.id)}
           <li class="flex items-start gap-3 px-3 py-2.5 text-sm" data-testid="drive-suggestion">
-            <input
-              type="checkbox"
-              class="mt-1 size-4 shrink-0"
+            <Checkbox
+              class="mt-0.5"
               bind:checked={ticked[s.file.id]}
               aria-label={m.drive_archive_suggest_archive_item({ name: s.file.name })}
             />

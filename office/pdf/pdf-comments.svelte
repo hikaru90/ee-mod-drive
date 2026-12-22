@@ -1,7 +1,7 @@
 <script lang="ts">
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check'
   import Trash2Icon from '@lucide/svelte/icons/trash-2'
-  import { Button, DictationField, enterSends, Heading } from 'eigen-sdk/official/ui'
+  import { Button, Checkbox, enterSends, Heading, Label, Textarea } from 'eigen-sdk/official/ui'
   import { rgbHex, type PdfAnnotation } from 'eigen-sdk/official/office/pdf/annotate-model'
   import { m } from '../../m'
   import { intlLocale } from '../../client/display'
@@ -37,8 +37,6 @@
   let replyText = $state('')
   let editing = $state<string | null>(null)
   let editText = $state('')
-  let editEl = $state<HTMLTextAreaElement | null>(null)
-  let replyEl = $state<HTMLTextAreaElement | null>(null)
 
   const date = (iso: string | null) =>
     iso
@@ -69,7 +67,7 @@
     </p>
   {/if}
   <ol class="flex flex-col">
-    {#each threads as t (t.root.id)}
+    {#each threads as t, i (t.root.id)}
       {@const a = t.root}
       <li
         class="border-b px-3 py-2 text-sm"
@@ -100,17 +98,17 @@
           {a.author ?? m.drive_pdf_comment_unknown_author()} · {date(a.modified ?? a.created)}
         </p>
         {#if editing === a.id}
-          <DictationField field={editEl} kind="textarea" testid="pdf-comment-edit-voice" class="mt-1">
-            <textarea
-              bind:this={editEl}
-              class="h-16 w-full rounded border bg-background p-1 pr-10 text-sm"
+          <div class="mt-1">
+            <Textarea
+              id="pdf-comment-edit"
               aria-label={m.drive_pdf_comment_text()}
               onkeydown={enterSends(() => {
                 if (a.kind !== 'FreeText' || editText.trim()) saveEdit(a.id)
               })}
-              bind:value={editText}></textarea>
-          </DictationField>
-          <div class="flex justify-end gap-1">
+              bind:value={editText}
+            />
+          </div>
+          <div class="mt-1 flex justify-end gap-1">
             <Button variant="ghost" onclick={() => (editing = null)}>{m.drive_dialog_cancel()}</Button>
             <Button
               disabled={a.kind === 'FreeText' && !editText.trim()}
@@ -141,15 +139,13 @@
                 sendReply(a.id)
               }}
             >
-              <DictationField field={replyEl} kind="textarea" testid="pdf-comment-reply-voice">
-                <textarea
-                  bind:this={replyEl}
-                  class="h-14 w-full rounded border bg-background p-1 pr-10 text-sm"
-                  aria-label={m.drive_sheet_comment_reply()}
-                  placeholder={m.drive_pdf_comment_reply_placeholder()}
-                  onkeydown={enterSends()}
-                  bind:value={replyText}></textarea>
-              </DictationField>
+              <Textarea
+                id="pdf-comment-reply"
+                aria-label={m.drive_sheet_comment_reply()}
+                placeholder={m.drive_pdf_comment_reply_placeholder()}
+                onkeydown={enterSends()}
+                bind:value={replyText}
+              />
               <div class="flex justify-end gap-1">
                 <Button variant="ghost" onclick={() => (replying = null)}>{m.drive_dialog_cancel()}</Button>
                 <Button
@@ -178,15 +174,14 @@
                   }}>{m.drive_sheet_comment_edit()}</Button
                 >
               {/if}
-              <label class="flex items-center gap-1 text-xs">
-                <input
-                  type="checkbox"
-                  checked={reviewed(a)}
-                  onchange={(e) => onreview(a.id, e.currentTarget.checked)}
+              <div class="flex items-center gap-1.5">
+                <Checkbox
+                  id="pdf-comment-reviewed-{i}"
+                  bind:checked={() => reviewed(a), (on) => onreview(a.id, on)}
                   data-testid="pdf-comment-reviewed"
                 />
-                {m.drive_pdf_comment_reviewed()}
-              </label>
+                <Label for="pdf-comment-reviewed-{i}">{m.drive_pdf_comment_reviewed()}</Label>
+              </div>
               <Button
                 size="icon"
                 variant="ghost"

@@ -7,7 +7,7 @@
   } from 'eigen-sdk/official/office/xlsx/protection'
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
-  import { Button, Dialog, Heading } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Heading, Checkbox, Input } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import { SHEET_ALLOW, type SheetAllow } from 'eigen-sdk/official/office/xlsx/rules-choices'
 
@@ -83,9 +83,6 @@
     >
     void run({ op: 'protect_sheet', sheet, password: sheetPw || null, allow }, true, false)
   }
-
-  const field =
-    'h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground'
 </script>
 
 <Dialog.Root
@@ -118,9 +115,8 @@
           </span>
         </div>
         {#if !sheetProt}
-          <input
+          <Input
             type="password"
-            class={field}
             bind:value={sheetPw}
             placeholder={m.drive_sheet_protect_password()}
             aria-label={m.drive_sheet_protect_password()}
@@ -132,10 +128,9 @@
           >
             {#each SHEET_ALLOW as k (k)}
               <label class="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={allowed.has(k)}
-                  onchange={(e) => toggleAllow(k, e.currentTarget.checked)}
+                <Checkbox
+                  class="after:-inset-0.5"
+                  bind:checked={() => allowed.has(k), (v) => toggleAllow(k, v)}
                   data-testid="xlsx-allow-{k}"
                 />
                 {allowLabel(k)}
@@ -149,9 +144,8 @@
           </div>
         {:else}
           {#if sheetProt.hasPassword}
-            <input
+            <Input
               type="password"
-              class={field}
               bind:value={sheetPw}
               placeholder={m.drive_sheet_protect_password_enter()}
               aria-label={m.drive_sheet_protect_password_enter()}
@@ -179,11 +173,11 @@
         <div class="flex items-center justify-between gap-3">
           <div class="flex gap-4">
             <label class="flex items-center gap-1.5">
-              <input type="checkbox" bind:checked={locked} data-testid="xlsx-cell-locked" />
+              <Checkbox bind:checked={locked} data-testid="xlsx-cell-locked" />
               {m.drive_sheet_protect_locked()}
             </label>
             <label class="flex items-center gap-1.5">
-              <input type="checkbox" bind:checked={hidden} data-testid="xlsx-cell-hidden" />
+              <Checkbox bind:checked={hidden} data-testid="xlsx-cell-hidden" />
               {m.drive_sheet_protect_hidden()}
             </label>
           </div>
@@ -210,9 +204,8 @@
         </div>
         {#if !wbProt?.structure}
           <div class="flex gap-2">
-            <input
+            <Input
               type="password"
-              class={field}
               bind:value={wbPw}
               placeholder={m.drive_sheet_protect_password()}
               aria-label={m.drive_sheet_protect_password()}
@@ -229,9 +222,8 @@
         {:else}
           <div class="flex gap-2">
             {#if wbProt.hasPassword}
-              <input
+              <Input
                 type="password"
-                class={field}
                 bind:value={wbPw}
                 placeholder={m.drive_sheet_protect_password_enter()}
                 aria-label={m.drive_sheet_protect_password_enter()}

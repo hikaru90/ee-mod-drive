@@ -14,7 +14,7 @@
 <script lang="ts">
   import type { FieldValue, PdfFormField } from 'eigen-sdk/official/office/pdf/forms'
   import { onMount } from 'svelte'
-  import { Button, DictationField } from 'eigen-sdk/official/ui'
+  import { Button, DictationField, Textarea } from 'eigen-sdk/official/ui'
   import {
     appearanceOf,
     moveShape,
@@ -498,9 +498,11 @@
       data-testid="pdf-field"
       data-field={f.name}
     >
+      <!-- `data-canvas-field`: the PDF's own fields, drawn over the page at the size and place the file gives them. -->
       {#if f.type === 'text'}
         {#if f.multiline}
           <textarea
+            data-canvas-field
             aria-label={f.name}
             value={valueOf(f) as string}
             maxlength={f.maxLength ?? undefined}
@@ -510,6 +512,7 @@
             oninput={(e) => onfield(f.name, e.currentTarget.value)}></textarea>
         {:else}
           <input
+            data-canvas-field
             type="text"
             aria-label={f.name}
             value={valueOf(f) as string}
@@ -522,6 +525,7 @@
         {/if}
       {:else if f.type === 'checkbox'}
         <input
+          data-canvas-field
           type="checkbox"
           aria-label={f.name}
           checked={valueOf(f) === true}
@@ -530,6 +534,7 @@
         />
       {:else if f.type === 'radio'}
         <input
+          data-canvas-field
           type="radio"
           name={`pdf-radio-${f.name}`}
           aria-label={`${f.name}: ${w.widget.option ?? ''}`}
@@ -539,6 +544,7 @@
         />
       {:else if f.type === 'dropdown' && !f.multiselect}
         <select
+          data-canvas-field
           aria-label={f.name}
           value={listValue(f)[0] ?? ''}
           {disabled}
@@ -549,6 +555,7 @@
         </select>
       {:else if f.type === 'dropdown' || f.type === 'listbox'}
         <select
+          data-canvas-field
           aria-label={f.name}
           multiple={f.multiselect}
           size={Math.max(2, Math.min(f.options.length, 6))}
@@ -592,9 +599,10 @@
       }}
     >
       <DictationField field={draftEl} kind="textarea" testid="pdf-edit-draft-voice" class="w-56">
-      <textarea
-        bind:this={draftEl}
-        class="h-20 w-full rounded border bg-background p-1 pr-10 text-sm"
+      <Textarea
+        bind:ref={draftEl}
+        class="pr-10"
+        dictation={false}
         aria-label={draft.shape.kind === 'Text' ? m.drive_pdf_note_text() : m.drive_pdf_textbox_text()}
         placeholder={draft.shape.kind === 'Text' ? m.drive_sheet_note_placeholder() : m.drive_pdf_textbox_placeholder()}
         bind:value={draftText}
@@ -607,7 +615,8 @@
             e.preventDefault()
             draft = null
           }
-        }}></textarea>
+        }}
+      />
       </DictationField>
       <div class="mt-1 flex justify-end gap-1">
         <Button type="button" variant="ghost" onclick={() => (draft = null)}

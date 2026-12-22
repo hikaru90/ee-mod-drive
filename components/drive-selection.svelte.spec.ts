@@ -87,11 +87,11 @@ describe('drive selection: checkboxes, header state, ranges, keyboard', () => {
     expect(page.getByTestId('drive-selection-bar').elements()).toHaveLength(0)
     await box('bravo.txt').click()
     await expect.element(page.getByTestId('drive-selection-count')).toHaveTextContent('1 selected')
-    expect((pageBox().element() as HTMLInputElement).indeterminate).toBe(true)
+    await expect.element(pageBox()).toBePartiallyChecked()
     await pageBox().click()
     await expect.element(page.getByTestId('drive-selection-count')).toHaveTextContent('3 selected')
     await expect.element(pageBox()).toBeChecked()
-    expect((pageBox().element() as HTMLInputElement).indeterminate).toBe(false)
+    await expect.element(pageBox()).not.toBePartiallyChecked()
     await pageBox().click()
     expect(page.getByTestId('drive-selection-bar').elements()).toHaveLength(0)
     expect(selectedNames()).toEqual([])
@@ -131,7 +131,7 @@ describe('drive selection: checkboxes, header state, ranges, keyboard', () => {
     await expect.element(page.getByTestId('drive-selection-count')).toHaveTextContent('1 selected')
     await expect.element(box('file-001.txt')).toBeChecked()
     // The header checkbox speaks for this page only.
-    expect((pageBox().element() as HTMLInputElement).indeterminate).toBe(true)
+    await expect.element(pageBox()).toBePartiallyChecked()
   })
 
   it('the grid has a checkbox per card too', async () => {

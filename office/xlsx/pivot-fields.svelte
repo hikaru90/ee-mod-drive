@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-  import { Heading, Button } from 'eigen-sdk/official/ui'
+  import { Heading, Button, Checkbox, NativeSelect } from 'eigen-sdk/official/ui'
   import type { PivotTableInfo } from 'eigen-sdk/official/office/xlsx/pivot'
   import type { PivotAgg } from 'eigen-sdk/official/office/xlsx/pivot-calc'
   import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical'
@@ -153,8 +153,6 @@
     if (d.from === to && to !== 'values') return
     onchange(moved(d.field, d.from, d.index, to))
   }
-
-  const select = 'h-6 min-w-0 rounded border border-input bg-background px-1 text-xs'
 </script>
 
 <aside
@@ -178,21 +176,19 @@
         draggable={editable}
         ondragstart={(e) => start(e, { field: f, from: null, index: -1 })}
       >
-        <input
-          type="checkbox"
-          class="accent-primary"
-          checked={used.has(f)}
+        <Checkbox
+          class="after:-inset-y-0.5"
+          bind:checked={() => used.has(f), (v) => toggleField(f, v)}
           disabled={!editable}
-          onchange={(e) => toggleField(f, e.currentTarget.checked)}
           aria-label={f}
           data-testid="xlsx-pivot-field"
           data-field={f}
         />
         <span class="min-w-0 flex-1 truncate">{f}</span>
         {#if editable}
-          <select
-            class={select}
-            value=""
+          <NativeSelect
+            size="xs"
+            bind:value={() => '', () => {}}
             aria-label={m.drive_sheet_pivot_add_to({ field: f })}
             onchange={(e) => {
               const to = e.currentTarget.value as PivotArea
@@ -204,7 +200,7 @@
           >
             <option value="">+</option>
             {#each AREAS as a (a)}<option value={a}>{areaLabel(a)}</option>{/each}
-          </select>
+          </NativeSelect>
         {/if}
       </li>
     {/each}
@@ -256,9 +252,9 @@
               {/if}
             </div>
             {#if editable}
-              <select
-                class={select}
-                value={area}
+              <NativeSelect
+                size="xs"
+                bind:value={() => area, () => {}}
                 aria-label={m.drive_sheet_pivot_move({ field: f })}
                 onchange={(e) => {
                   const to = e.currentTarget.value as PivotArea
@@ -267,23 +263,23 @@
                 data-testid="xlsx-pivot-move"
               >
                 {#each AREAS as a (a)}<option value={a}>{areaLabel(a)}</option>{/each}
-              </select>
+              </NativeSelect>
             {/if}
             {#if area === 'values'}
-              <select
-                class={select}
-                value={layout.values[i]!.agg}
+              <NativeSelect
+                size="xs"
+                bind:value={() => layout.values[i]!.agg, () => {}}
                 disabled={!editable}
                 aria-label={m.drive_sheet_pivot_agg({ field: f })}
                 onchange={(e) => setAgg(i, e.currentTarget.value as PivotAgg)}
                 data-testid="xlsx-pivot-agg"
               >
                 {#each AGGS as a (a)}<option value={a}>{aggLabel(a)}</option>{/each}
-              </select>
+              </NativeSelect>
             {:else if area === 'filters'}
-              <select
-                class={select}
-                value={layout.filters[i]!.selectedItem ?? ''}
+              <NativeSelect
+                size="xs"
+                bind:value={() => layout.filters[i]!.selectedItem ?? '', () => {}}
                 disabled={!editable}
                 aria-label={m.drive_sheet_pivot_filter_item({ field: f })}
                 onchange={(e) => setFilterItem(i, e.currentTarget.value)}
@@ -292,7 +288,7 @@
                 <option value="">{m.drive_sheet_pivot_filter_all()}</option>
                 {#each pivot.fieldItems[f] ?? [] as item (item)}<option value={item}>{item}</option
                   >{/each}
-              </select>
+              </NativeSelect>
             {/if}
           </div>
         {/each}

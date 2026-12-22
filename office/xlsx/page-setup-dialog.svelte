@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Button, Dialog } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Checkbox, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import { PAPER_SIZES, type PageSetup, type PaperSize } from 'eigen-sdk/official/office/xlsx/print'
 
@@ -55,9 +55,6 @@
       repeatCols: repeatCols.trim() || null,
     }
   }
-
-  const inputCls = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm'
-  const selectCls = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm'
 </script>
 
 <Dialog.Root
@@ -75,20 +72,20 @@
       <div class="grid grid-cols-2 gap-3">
         <label class="flex flex-col gap-1">
           <span class="text-xs text-muted-foreground">{m.drive_sheet_page_orientation()}</span>
-          <select
-            class={selectCls}
+          <NativeSelect
+            containerClass="w-full"
             bind:value={orientation}
             disabled={!editable}
             data-testid="xlsx-page-orientation"
           >
             <option value="portrait">{m.drive_sheet_page_portrait()}</option>
             <option value="landscape">{m.drive_sheet_page_landscape()}</option>
-          </select>
+          </NativeSelect>
         </label>
         <label class="flex flex-col gap-1">
           <span class="text-xs text-muted-foreground">{m.drive_sheet_page_paper()}</span>
-          <select
-            class={selectCls}
+          <NativeSelect
+            containerClass="w-full"
             bind:value={paperSize}
             disabled={!editable}
             data-testid="xlsx-page-paper"
@@ -96,23 +93,21 @@
             {#each PAPER_SIZES as p (p)}
               <option value={p}>{p.toUpperCase()}</option>
             {/each}
-          </select>
+          </NativeSelect>
         </label>
       </div>
 
       <label class="flex flex-col gap-1">
         <span class="text-xs text-muted-foreground">{m.drive_sheet_page_scaling()}</span>
-        <select class={selectCls} bind:value={scale} disabled={!editable || fitToWidth}>
+        <NativeSelect containerClass="w-full" bind:value={scale} disabled={!editable || fitToWidth}>
           {#each [50, 70, 80, 90, 100, 110, 125, 150] as pct (pct)}
             <option value={pct}>{m.drive_sheet_page_scale_pct({ pct })}</option>
           {/each}
-        </select>
+        </NativeSelect>
       </label>
 
       <label class="flex items-center gap-2">
-        <input
-          type="checkbox"
-          class="accent-primary"
+        <Checkbox
           bind:checked={fitToWidth}
           disabled={!editable}
           data-testid="xlsx-page-fit-width"
@@ -122,9 +117,7 @@
 
       <div class="grid grid-cols-2 gap-3">
         <label class="flex items-center gap-2">
-          <input
-            type="checkbox"
-            class="accent-primary"
+          <Checkbox
             bind:checked={printGridlines}
             disabled={!editable}
             data-testid="xlsx-page-print-gridlines"
@@ -132,9 +125,7 @@
           {m.drive_sheet_page_print_gridlines()}
         </label>
         <label class="flex items-center gap-2">
-          <input
-            type="checkbox"
-            class="accent-primary"
+          <Checkbox
             bind:checked={printHeadings}
             disabled={!editable}
             data-testid="xlsx-page-print-headings"
@@ -145,9 +136,9 @@
 
       <label class="flex flex-col gap-1">
         <span class="text-xs text-muted-foreground">{m.drive_sheet_page_print_area()}</span>
-        <input
+        <Input
+          dictation={false}
           type="text"
-          class={inputCls}
           bind:value={printArea}
           disabled={!editable}
           placeholder={m.drive_sheet_page_print_area_sample()}
@@ -158,9 +149,9 @@
       <div class="grid grid-cols-2 gap-3">
         <label class="flex flex-col gap-1">
           <span class="text-xs text-muted-foreground">{m.drive_sheet_page_repeat_rows()}</span>
-          <input
+          <Input
+            dictation={false}
             type="text"
-            class={inputCls}
             bind:value={repeatRows}
             disabled={!editable}
             placeholder="1:1"
@@ -169,9 +160,9 @@
         </label>
         <label class="flex flex-col gap-1">
           <span class="text-xs text-muted-foreground">{m.drive_sheet_page_repeat_cols()}</span>
-          <input
+          <Input
+            dictation={false}
             type="text"
-            class={inputCls}
             bind:value={repeatCols}
             disabled={!editable}
             placeholder={m.drive_sheet_page_repeat_cols_sample()}
@@ -182,10 +173,10 @@
 
       <label class="flex flex-col gap-1 border-t border-border pt-2">
         <span class="text-xs text-muted-foreground">{m.drive_sheet_page_scope()}</span>
-        <select class={selectCls} bind:value={pdfScope} data-testid="xlsx-page-pdf-scope">
+        <NativeSelect containerClass="w-full" bind:value={pdfScope} data-testid="xlsx-page-pdf-scope">
           <option value="all">{m.drive_sheet_page_scope_all()}</option>
           <option value="active">{m.drive_sheet_page_scope_active()}</option>
-        </select>
+        </NativeSelect>
       </label>
     </div>
 

@@ -17,7 +17,7 @@
   import TypeIcon from '@lucide/svelte/icons/type'
   import UnderlineIcon from '@lucide/svelte/icons/underline'
   import Undo2Icon from '@lucide/svelte/icons/undo-2'
-  import { Button } from 'eigen-sdk/official/ui'
+  import { Button, Input } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -108,12 +108,12 @@
   <Button variant={s.underline && text ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_sheet_fmt_underline()} aria-pressed={text ? s.underline : undefined} title={m.drive_sheet_fmt_underline()} disabled={!text} onclick={() => onformat({ underline: !s.underline })} data-testid="pptx-underline"><UnderlineIcon aria-hidden="true" /></Button>
   <label class="flex items-center gap-1 text-xs text-muted-foreground">
     <span class="sr-only">{m.drive_pptx_font_size()}</span>
-    <input
+    <Input
       type="number"
       min="1"
       max="4000"
       step="1"
-      class="h-7 w-14 rounded-md border bg-background px-1.5 text-xs text-foreground tabular-nums disabled:opacity-50"
+      class="w-20 text-foreground tabular-nums"
       value={text && s.size !== null ? s.size : ''}
       placeholder={m.drive_pptx_font_size_unit()}
       disabled={!text}

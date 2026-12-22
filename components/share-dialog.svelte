@@ -1,9 +1,8 @@
 <script lang="ts">
-  import SearchIcon from '@lucide/svelte/icons/search'
   import CheckIcon from '@lucide/svelte/icons/check'
   import LinkIcon from '@lucide/svelte/icons/link'
   import { onMount } from 'svelte'
-  import { invalidateAll, resolve, ErrorNotice, Button, Dialog, Heading, Item } from 'eigen-sdk/official/ui'
+  import { invalidateAll, resolve, ErrorNotice, Button, Dialog, Heading, Item, NativeSelect, SearchField } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     type AccessLevel,
@@ -163,14 +162,13 @@
         {#each grants as g, i (keyOf(g.subject))}
           <li class="flex items-center gap-2 px-3 py-2" data-testid="drive-share-row">
             <span class="min-w-0 flex-1 truncate">{labelOf(g.subject)}</span>
-            <select
-              class="h-8 rounded-md border bg-background px-2"
+            <NativeSelect
               bind:value={grants[i]!.level}
               aria-label={m.drive_share_access_for({ name: labelOf(g.subject) })}
               data-testid="drive-share-level"
             >
               {#each LEVELS as l (l.id)}<option value={l.id}>{l.label}</option>{/each}
-            </select>
+            </NativeSelect>
             <button
               class="text-muted-foreground hover:text-foreground"
               onclick={() => (grants = grants.filter((_, j) => j !== i))}
@@ -186,28 +184,23 @@
 
       <div class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <div class="relative min-w-0 flex-1">
-            <SearchIcon class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
-            <input
-              bind:this={search}
-              bind:value={query}
-              type="search"
-              class="surface-rim h-8 w-full min-w-0 rounded-md bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              placeholder={m.drive_share_search_placeholder()}
-              aria-label={m.drive_share_search_label()}
-              aria-describedby="drive-share-pick-help"
-              onkeydown={onSearchKeydown}
-              data-testid="drive-share-pick"
-            />
-          </div>
-          <select
-            class="surface-rim h-8 rounded-md bg-card px-2 text-sm"
+          <SearchField
+            containerClass="flex-1"
+            bind:ref={search}
+            bind:value={query}
+            placeholder={m.drive_share_search_placeholder()}
+            aria-label={m.drive_share_search_label()}
+            aria-describedby="drive-share-pick-help"
+            onkeydown={onSearchKeydown}
+            data-testid="drive-share-pick"
+          />
+          <NativeSelect
             bind:value={pickLevel}
             aria-label={m.drive_share_pick_level_label()}
             data-testid="drive-share-pick-level"
           >
             {#each LEVELS as l (l.id)}<option value={l.id}>{l.label}</option>{/each}
-          </select>
+          </NativeSelect>
         </div>
         <p id="drive-share-pick-help" class="type-small text-muted-foreground">
           {m.drive_share_pick_help()}

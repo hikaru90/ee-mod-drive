@@ -73,6 +73,70 @@ const newFolder: DriveItem & { canEdit: boolean; canManage: boolean } = {
   name: 'Fresh',
 }
 
+/**
+ * The app's stylesheet is the core's, so a spec here renders unstyled. This writes the layout utilities the
+ * toolbar uses (Tailwind's own values and breakpoints) into the page, so its real positions can be measured.
+ * A placement or width class on the toolbar or its direct children that this does not know throws: add it,
+ * or the measured layout is not the app's.
+ */
+function layoutSheet(toolbar: HTMLElement): HTMLStyleElement {
+  const FIXED: Record<string, string> = {
+    flex: 'display:flex',
+    'inline-flex': 'display:inline-flex',
+    hidden: 'display:none',
+    relative: 'position:relative',
+    absolute: 'position:absolute',
+    'flex-row': 'flex-direction:row',
+    'flex-wrap': 'flex-wrap:wrap',
+    'flex-auto': 'flex:auto',
+    'flex-1': 'flex:1',
+    'shrink-0': 'flex-shrink:0',
+    'items-center': 'align-items:center',
+    'items-stretch': 'align-items:stretch',
+    'justify-center': 'justify-content:center',
+    'whitespace-nowrap': 'white-space:nowrap',
+    'basis-full': 'flex-basis:100%',
+    'basis-auto': 'flex-basis:auto',
+    'order-none': 'order:0',
+    'wrap-anywhere': 'overflow-wrap:anywhere',
+    'w-full': 'width:100%',
+    'w-fit': 'width:fit-content',
+    'max-w-full': 'max-width:100%',
+  }
+  const SPACED: Record<string, string> = {
+    gap: 'gap', 'gap-x': 'column-gap', 'gap-y': 'row-gap', p: 'padding', px: 'padding-inline', py: 'padding-block',
+    pl: 'padding-left', pr: 'padding-right', w: 'width', h: 'height', 'min-w': 'min-width',
+  }
+  const BREAKPOINTS: Record<string, string> = { '': '0rem', sm: '40rem', md: '48rem', lg: '64rem', xl: '80rem' }
+  const LAYOUT = /^-?(order|basis|flex|grid|inline|block|hidden|contents|gap|m[xytblr]?|w|min-w|max-w|grow|shrink|self|float)(-|$)/
+  const declaration = (utility: string): string | null => {
+    if (FIXED[utility]) return FIXED[utility]
+    const order = /^order-(\d+)$/.exec(utility)
+    if (order) return `order:${order[1]}`
+    const height = /^h-\((--[\w-]+)\)$/.exec(utility)
+    if (height) return `height:var(${height[1]})`
+    const spaced = /^([a-z-]+)-(\d+(?:\.5)?)$/.exec(utility)
+    const property = spaced && SPACED[spaced[1]!]
+    return property ? `${property}:${Number(spaced[2]) / 4}rem` : null
+  }
+  const parts = [toolbar, ...toolbar.children]
+  const inToolbar = '[data-testid="drive-toolbar"], [data-testid="drive-toolbar"] *'
+  const rules = Object.fromEntries(Object.keys(BREAKPOINTS).map((b) => [b, new Set<string>()]))
+  for (const el of [toolbar, ...toolbar.querySelectorAll('*')])
+    for (const name of el.classList) {
+      const [, variant = '', utility = ''] = /^(?:([\w-]+):)?([^:]+)$/.exec(name) ?? []
+      if (!utility || !(variant in BREAKPOINTS)) continue
+      const css = declaration(utility)
+      if (css) rules[variant]!.add(`.${CSS.escape(name)}:is(${inToolbar}){${css}}`)
+      else if (parts.includes(el) && LAYOUT.test(utility)) throw new Error(`layoutSheet does not know "${name}"`)
+    }
+  const sheet = document.createElement('style')
+  sheet.textContent = `:root{--control-h:32px;--control-h-xs:24px}*{box-sizing:border-box}body{margin:0}
+${Object.entries(BREAKPOINTS).map(([b, from]) => `@media (width >= ${from}){${[...rules[b]!].join('')}}`).join('\n')}`
+  document.head.append(sheet)
+  return sheet
+}
+
 /** A drag event as the browser fires it, carrying `data`. */
 function fire(target: Element, type: string, data: DataTransfer) {
   target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
@@ -1242,9 +1306,54 @@ describe('drive-browser on a phone (wish 730c7a46)', () => {
     await expect.element(sort).toHaveClass(/(^|\s)text-accent-wish-foreground(\s|$)/)
   })
 
-  it('the path (the listing’s title) takes its own line above the search and buttons', async () => {
-    render(DriveBrowser, overview([long(1)]))
-    await expect.element(page.getByTestId('drive-path')).toHaveClass(/(^|\s)basis-full(\s|$)/)
-    await expect.element(page.getByTestId('drive-path')).toHaveClass(/(^|\s)sm:basis-auto(\s|$)/)
-  })
+  for (const width of [375, 820])
+    it(`${width}px: the path and the view switch share a line, the search spans the next, then Upload and New`, async () => {
+      await page.viewport(width, 800)
+      render(DriveBrowser, {
+        props: { ...overview([long(1)]).props, folderId: 'f1', path: [{ id: 'f1', name: 'Angebotszeichnungen_2026' }] },
+      })
+      await expect.element(page.getByTestId('drive-path')).toBeVisible()
+      const toolbar = page.getByTestId('drive-toolbar').element() as HTMLElement
+      const sheet = layoutSheet(toolbar)
+      try {
+        const rect = (el: Element) => el.getBoundingClientRect()
+        const at = (id: string) => rect(page.getByTestId(id).element())
+        const middle = (r: DOMRect) => (r.top + r.bottom) / 2
+        const bar = rect(toolbar)
+        const pad = parseFloat(getComputedStyle(toolbar).paddingLeft)
+        const [left, right] = [bar.left + pad, bar.right - pad]
+        const path = at('drive-path')
+        const view = rect(page.getByTestId('drive-view-list').element().closest('[role="group"]')!)
+        const search = at('drive-search')
+        const upload = at('drive-upload-group')
+        const create = at('drive-new')
+
+        // Line 1: the folder at the left edge, the view switch at the right one.
+        expect(middle(path)).toBeCloseTo(middle(view), 0)
+        expect(path.left).toBeCloseTo(left, 0)
+        expect(path.right).toBeLessThanOrEqual(view.left)
+        expect(view.right).toBeCloseTo(right, 0)
+        // A long folder name stays inside the path's part; on the iPad root and folder read on one line.
+        const [root, folder] = [at('drive-path-root'), at('drive-path-crumb')]
+        expect(folder.right).toBeLessThanOrEqual(path.right + 0.5)
+        if (width >= 640) expect(middle(folder)).toBeCloseTo(middle(root), 0)
+        // Line 2: the search alone, edge to edge.
+        expect(search.top).toBeGreaterThanOrEqual(Math.max(path.bottom, view.bottom))
+        expect(search.left).toBeCloseTo(left, 0)
+        expect(search.right).toBeCloseTo(right, 0)
+        // Line 3: Upload, then New (from sm up New folder comes first; on a phone it is New's first item).
+        const newFolderButton = at('drive-new-folder-button')
+        const first = width < 640 ? upload : newFolderButton
+        if (width < 640) expect(newFolderButton.width).toBe(0)
+        else expect(newFolderButton.right).toBeLessThanOrEqual(upload.left)
+        expect(first.top).toBeGreaterThanOrEqual(search.bottom)
+        expect(first.left).toBeCloseTo(left, 0)
+        expect(middle(first)).toBeCloseTo(middle(upload), 0)
+        expect(middle(upload)).toBeCloseTo(middle(create), 0)
+        expect(upload.right).toBeLessThanOrEqual(create.left)
+        expect(create.right).toBeLessThanOrEqual(right)
+      } finally {
+        sheet.remove()
+      }
+    })
 })

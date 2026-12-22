@@ -1,11 +1,10 @@
 <script lang="ts">
-  import SearchIcon from '@lucide/svelte/icons/search'
   import type { ColumnFilter, FilterChoice } from 'eigen-sdk/official/office/xlsx/filter'
   import ArrowDownAZIcon from '@lucide/svelte/icons/arrow-down-a-z'
   import ArrowDownZAIcon from '@lucide/svelte/icons/arrow-down-z-a'
   import { onMount, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
-  import { Button } from 'eigen-sdk/official/ui'
+  import { Button, Checkbox, SearchField } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -158,42 +157,33 @@
       {m.drive_sheet_filter_kept()}
     </p>
   {/if}
-  <div class="relative w-full">
-    <SearchIcon class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
-    <input
-      bind:this={search}
-      bind:value={query}
-      type="search"
-      class="surface-rim h-8 w-full min-w-0 rounded-md bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      placeholder={m.drive_sheet_filter_search()}
-      aria-label={m.drive_sheet_filter_search()}
-      data-testid="xlsx-filter-search"
-    />
-  </div>
+  <SearchField
+    bind:ref={search}
+    bind:value={query}
+    placeholder={m.drive_sheet_filter_search()}
+    aria-label={m.drive_sheet_filter_search()}
+    data-testid="xlsx-filter-search"
+  />
   <div class="max-h-60 overflow-y-auto rounded border border-border/60 py-1" role="group">
     {#if shown.length === 0}
       <p class="px-2 py-1 text-xs text-muted-foreground">{m.drive_sheet_filter_none_found()}</p>
     {:else}
       <label class="flex items-center gap-2 px-2 py-0.5">
-        <input
-          type="checkbox"
-          class="accent-primary"
-          checked={allTicked}
+        <Checkbox
+          class="after:-inset-y-1"
+          bind:checked={() => allTicked, (v) => toggleAll(v)}
           indeterminate={!allTicked && someTicked}
           disabled={!editable}
-          onchange={(e) => toggleAll(e.currentTarget.checked)}
           data-testid="xlsx-filter-all"
         />
         {m.drive_sheet_filter_select_all()}
       </label>
       {#each shown as c (keyOf(c))}
         <label class="flex items-center gap-2 px-2 py-0.5">
-          <input
-            type="checkbox"
-            class="accent-primary"
-            checked={ticked.has(keyOf(c))}
+          <Checkbox
+            class="after:-inset-y-1"
+            bind:checked={() => ticked.has(keyOf(c)), (v) => toggle(c, v)}
             disabled={!editable}
-            onchange={(e) => toggle(c, e.currentTarget.checked)}
             data-testid="xlsx-filter-value"
             data-value={c.value}
           />

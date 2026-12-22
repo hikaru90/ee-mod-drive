@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from 'eigen-sdk/official/ui'
+  import { Button, Input, NativeSelect, Switch } from 'eigen-sdk/official/ui'
   import type { ExcelTable, UpdateTableOp } from 'eigen-sdk/official/office/xlsx/tables'
   import TableIcon from '@lucide/svelte/icons/table'
   import { m } from '../../m'
@@ -32,9 +32,13 @@
       : [{ id: table.style.name, label: table.style.name }, ...TABLE_STYLE_PRESETS],
   )
 
+  /** As plain text, so another change to the workbook leaves what is being typed in the fields alone. */
+  const nameNow = $derived(table.displayName)
+  const refNow = $derived(rangeName(table.ref))
+
   function commitText(e: Event & { currentTarget: HTMLInputElement }, key: 'name' | 'ref') {
     const v = e.currentTarget.value.trim()
-    const cur = key === 'name' ? table.displayName : rangeName(table.ref)
+    const cur = key === 'name' ? nameNow : refNow
     if (v === '' || v === cur) {
       e.currentTarget.value = cur
       return
@@ -67,8 +71,6 @@
     { key: 'showLastColumn', label: m.drive_sheet_table_last_col(), on: table.style.showLastColumn },
     { key: 'autoFilter', label: m.drive_sheet_table_filter_button(), on: table.autoFilter !== null },
   ])
-
-  const field = 'h-7 rounded-md border border-input bg-background px-2 text-sm'
 </script>
 
 <div
@@ -79,9 +81,10 @@
 >
   <span class="inline-flex items-center gap-1.5 font-medium text-foreground">
     <TableIcon class="size-3" aria-hidden="true" />
-    <input
-      class="{field} w-32"
-      value={table.displayName}
+    <Input
+      dictation={false}
+      class="w-32"
+      value={nameNow}
       readonly={!editable}
       aria-label={m.drive_sheet_table_name_label()}
       onchange={(e) => commitText(e, 'name')}
@@ -91,9 +94,10 @@
   </span>
   <label class="inline-flex items-center gap-1.5 text-muted-foreground">
     {m.drive_sheet_table_resize()}
-    <input
-      class="{field} w-24 font-mono"
-      value={rangeName(table.ref)}
+    <Input
+      dictation={false}
+      class="w-28 font-mono text-foreground"
+      value={refNow}
       readonly={!editable}
       aria-label={m.drive_sheet_table_resize_label({ name: table.displayName })}
       onchange={(e) => commitText(e, 'ref')}
@@ -103,9 +107,8 @@
   </label>
   <label class="inline-flex items-center gap-1.5 text-muted-foreground">
     {m.drive_sheet_table_style()}
-    <select
-      class={field}
-      value={table.style.name}
+    <NativeSelect
+      bind:value={() => table.style.name, () => {}}
       disabled={!editable}
       onchange={(e) => onupdate({ style: e.currentTarget.value })}
       data-testid="xlsx-table-style"
@@ -114,16 +117,14 @@
       {#each styles as s (s.id)}<option value={s.id} disabled={!isBuiltinTableStyle(s.id) && s.id !== table.style.name}
           >{s.label}</option
         >{/each}
-    </select>
+    </NativeSelect>
   </label>
   {#each flags as f (f.key)}
     <label class="inline-flex items-center gap-1 text-muted-foreground">
-      <input
-        type="checkbox"
-        class="accent-primary"
-        checked={f.on}
+      <Switch
+        size="sm"
+        bind:checked={() => f.on, (v) => onupdate({ [f.key]: v })}
         disabled={!editable}
-        onchange={(e) => onupdate({ [f.key]: e.currentTarget.checked })}
         data-testid="xlsx-table-{f.key}"
       />
       {f.label}

@@ -2,7 +2,7 @@
   import type PdfEditor from './pdf-editor.svelte'
   import type PdfOrganiser from './pdf-organiser.svelte'
   import type { ComponentProps } from 'svelte'
-  import { ErrorNotice, Button, Item } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Input, Item, Label, SearchField } from 'eigen-sdk/official/ui'
   import { driveShownError } from '../../client/shown-error'
   import type { AgentReport } from 'eigen-sdk/official/ui'
 
@@ -23,7 +23,6 @@
   import MoveHorizontalIcon from '@lucide/svelte/icons/move-horizontal'
   import PanelLeftIcon from '@lucide/svelte/icons/panel-left'
   import PencilLineIcon from '@lucide/svelte/icons/pencil-line'
-  import SearchIcon from '@lucide/svelte/icons/search'
   import XIcon from '@lucide/svelte/icons/x'
   import ZoomInIcon from '@lucide/svelte/icons/zoom-in'
   import ZoomOutIcon from '@lucide/svelte/icons/zoom-out'
@@ -883,8 +882,9 @@
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <label class="flex items-center gap-1.5 text-muted-foreground">
       <span class="sr-only">{m.drive_file_html_view_page()}</span>
-      <input
-        class="h-7 w-14 rounded-md border bg-background px-1.5 text-center text-sm text-foreground tabular-nums"
+      <Input
+        class="w-16 text-center tabular-nums text-foreground"
+        dictation={false}
         aria-label={m.drive_file_html_view_page()}
         aria-invalid={pageError ? 'true' : undefined}
         value={pageDraft ?? (count ? pageName(labels, current) : '')}
@@ -981,21 +981,17 @@
       data-testid="pdf-dark-pages"><MoonIcon class="size-4" /></Button
     >
     <div class="ml-auto flex items-center gap-1" role="search">
-      <div class="relative">
-        <SearchIcon class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
-        <input
-          bind:this={findInput}
-          bind:value={query}
-          type="search"
-          class="surface-rim h-8 min-w-0 rounded-md bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring w-44"
-          placeholder={m.drive_pdf_find()}
-          aria-label={m.drive_pdf_find()}
-          disabled={status.kind !== 'ready'}
-          oninput={onFindInput}
-          onkeydown={onFindKeydown}
-          data-testid="pdf-find"
-        />
-      </div>
+      <SearchField
+        containerClass="w-44"
+        bind:ref={findInput}
+        bind:value={query}
+        placeholder={m.drive_pdf_find()}
+        aria-label={m.drive_pdf_find()}
+        disabled={status.kind !== 'ready'}
+        oninput={onFindInput}
+        onkeydown={onFindKeydown}
+        data-testid="pdf-find"
+      />
       <span
         class="min-w-16 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
         aria-live="polite"
@@ -1159,19 +1155,19 @@
             <p class="flex items-center gap-2 font-medium">
               <LockIcon class="size-4" /> {m.drive_pdf_password_title()}
             </p>
-            <label class="flex flex-col gap-1 text-sm">
-              <span class="text-muted-foreground">{m.drive_pdf_password_prompt()}</span>
-              <input
-                bind:this={passwordInput}
+            <div class="flex flex-col gap-1.5">
+              <Label for="pdf-password-input" class="text-muted-foreground">{m.drive_pdf_password_prompt()}</Label>
+              <Input
+                id="pdf-password-input"
+                bind:ref={passwordInput}
                 bind:value={password}
                 type="password"
                 autocomplete="off"
-                class="h-8 rounded-md border bg-background px-2 text-sm"
                 aria-label={m.drive_pdf_password()}
                 aria-invalid={status.incorrect ? 'true' : undefined}
                 data-testid="pdf-password-input"
               />
-            </label>
+            </div>
             {#if status.incorrect}
               <ErrorNotice
                 testid="pdf-password-wrong"

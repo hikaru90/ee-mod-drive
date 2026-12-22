@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PdfProperties, PropertiesPatch } from 'eigen-sdk/official/office/pdf/properties'
-  import { Button, Dialog, DictationField } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Input, Label } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import { intlLocale } from '../../client/display'
 
@@ -37,8 +37,6 @@
     { key: 'subject', label: () => m.drive_pdf_prop_subject() },
     { key: 'keywords', label: () => m.drive_pdf_prop_keywords() },
   ] as const
-  /** Each field's input, for dictation. */
-  const propEls = $state<Partial<Record<(typeof fields)[number]['key'], HTMLInputElement>>>({})
 
   const date = (iso: string | null) =>
     iso ? new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : '—'
@@ -68,19 +66,16 @@
     </Dialog.Header>
     <form class="flex flex-col gap-3" onsubmit={apply}>
       {#each fields as f (f.key)}
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="text-muted-foreground">{f.label()}</span>
-          <DictationField field={propEls[f.key] ?? null} kind="input" disabled={!canStage} testid={`pdf-prop-${f.key}-voice`}>
-            <input
-              bind:this={propEls[f.key]}
-              aria-label={f.label()}
-              class="h-8 w-full rounded-md border bg-background pr-9 pl-2 text-sm"
-              bind:value={draft[f.key]}
-              disabled={!canStage}
-              data-testid={`pdf-prop-${f.key}`}
-            />
-          </DictationField>
-        </label>
+        <div class="flex flex-col gap-1.5">
+          <Label for={`pdf-prop-${f.key}`} class="text-muted-foreground">{f.label()}</Label>
+          <Input
+            id={`pdf-prop-${f.key}`}
+            aria-label={f.label()}
+            bind:value={draft[f.key]}
+            disabled={!canStage}
+            data-testid={`pdf-prop-${f.key}`}
+          />
+        </div>
       {/each}
       <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <dt>{m.drive_pdf_props_made_with()}</dt>

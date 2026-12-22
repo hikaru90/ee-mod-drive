@@ -1137,6 +1137,7 @@
   {/if}
   {#if editing && quad === activeQuad}
     <textarea
+      data-canvas-field
       bind:this={cellEditor}
       bind:value={draft}
       class="g-abs g-editor resize-none border-2 border-primary bg-background px-1 leading-[18px] shadow-md outline-none focus:border-primary"
@@ -1384,7 +1385,7 @@
         >
           {#each Array.from({ length: outline.maxColLevel + 1 }, (_, i) => i + 1) as lvl (lvl)}
             <button
-              type="button"
+              type="button" data-canvas-control
               class="inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs hover:bg-accent"
               title={m.drive_sheet_outline_level({ level: lvl })}
               onclick={(e) => {
@@ -1399,7 +1400,7 @@
           {#each outline.cols as g (`c-${g.level}-${g.from}-${g.to}`)}
             {@const xIdx = Math.max(0, Math.min(cols - 1, g.summaryAt))}
             <button
-              type="button"
+              type="button" data-canvas-control
               class="g-abs top-0.5 inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs hover:bg-accent"
               style="left: {colLefts[xIdx]! + 2}px;"
               title={m.drive_sheet_outline_toggle()}
@@ -1434,7 +1435,7 @@
           >
             {#each Array.from({ length: Math.min(2, outline.maxRowLevel + 1) }, (_, i) => i + 1) as lvl (lvl)}
               <button
-                type="button"
+                type="button" data-canvas-control
                 class="inline-flex size-3.5 items-center justify-center rounded border border-border bg-background text-xs hover:bg-accent"
                 title={m.drive_sheet_outline_level({ level: lvl })}
                 onclick={(e) => {
@@ -1515,7 +1516,7 @@
           {#each outline.rows as g (`r-${g.level}-${g.from}-${g.to}`)}
             {@const rIdx = Math.max(fr, Math.min(rows - 1, g.summaryAt))}
             <button
-              type="button"
+              type="button" data-canvas-control
               class="g-abs left-0.5 inline-flex size-4 items-center justify-center rounded border border-border bg-background text-xs hover:bg-accent"
               style="top: {rowTops[rIdx]! - FH + 2}px;"
               title={m.drive_sheet_outline_toggle()}

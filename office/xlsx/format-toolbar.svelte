@@ -18,7 +18,7 @@
   import WrapIcon from '@lucide/svelte/icons/text-wrap'
   import UnderlineIcon from '@lucide/svelte/icons/underline'
   import XIcon from '@lucide/svelte/icons/x'
-  import { Button, buttonVariants, cn } from 'eigen-sdk/official/ui'
+  import { Button, buttonVariants, cn, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -160,7 +160,6 @@
 
   /** The colour pickers are labels around a hidden input, so they take the Button's own look. */
   const btn = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'text-muted-foreground')
-  const field = 'h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground'
   const sep = 'mx-1 h-5 w-px bg-border'
 </script>
 
@@ -170,24 +169,24 @@
   aria-label={m.drive_sheet_fmt_toolbar()}
   data-testid="xlsx-format-bar"
 >
-  <select
-    class="{field} w-36"
-    value={font}
+  <NativeSelect
+    containerClass="w-40"
+    bind:value={() => font, () => {}}
     aria-label={m.drive_sheet_fmt_font()}
     onchange={(e) => onstyle({ fontName: e.currentTarget.value })}
     data-testid="xlsx-font"
   >
     {#each fonts as f (f)}<option value={f}>{f}</option>{/each}
-  </select>
-  <select
-    class="{field} w-16"
-    value={String(size)}
+  </NativeSelect>
+  <NativeSelect
+    containerClass="w-20"
+    bind:value={() => String(size), () => {}}
     aria-label={m.drive_sheet_fmt_size()}
     onchange={(e) => onstyle({ fontSize: Number(e.currentTarget.value) })}
     data-testid="xlsx-font-size"
   >
     {#each sizes as s (s)}<option value={String(s)}>{s}</option>{/each}
-  </select>
+  </NativeSelect>
   <span class={sep} aria-hidden="true"></span>
   <Button
     variant={style.font.bold ? 'secondary' : 'ghost'}
@@ -313,24 +312,24 @@
     data-testid="xlsx-wrap"><WrapIcon aria-hidden="true" /></Button
   >
   <span class={sep} aria-hidden="true"></span>
-  <select
-    class="{field} w-32"
-    value=""
+  <NativeSelect
+    containerClass="w-32"
+    bind:value={() => '', () => {}}
     aria-label={m.drive_sheet_fmt_borders()}
     onchange={(e) => onBorder(e.currentTarget)}
     data-testid="xlsx-borders"
   >
     <option value="" disabled>{m.drive_sheet_fmt_borders()}</option>
     {#each PRESETS as p (p)}<option value={p}>{presetLabel(p)}</option>{/each}
-  </select>
-  <select
-    class="{field} w-28"
+  </NativeSelect>
+  <NativeSelect
+    containerClass="w-32"
     bind:value={lineStyle}
     aria-label={m.drive_sheet_fmt_line_style()}
     data-testid="xlsx-border-style"
   >
     {#each LINE_STYLES as s (s)}<option value={s}>{lineLabel(s)}</option>{/each}
-  </select>
+  </NativeSelect>
   <label class="{btn} relative cursor-pointer" title={m.drive_sheet_fmt_line_color()}>
     <span
       class="size-4 rounded-sm border border-border"
@@ -349,9 +348,9 @@
   <span class={sep} aria-hidden="true"></span>
   <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
     <span>{m.drive_sheet_fmt_col_width()}</span>
-    <input
+    <Input
       type="number"
-      class="{field} w-20"
+      class="w-20 text-foreground"
       min="0.1"
       max="255"
       step="0.01"
@@ -366,9 +365,9 @@
   </label>
   <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
     <span>{m.drive_sheet_fmt_row_height()}</span>
-    <input
+    <Input
       type="number"
-      class="{field} w-20"
+      class="w-20 text-foreground"
       min="0.25"
       max="409"
       step="0.25"
@@ -418,9 +417,9 @@
     </Button>
   {/if}
   {#if onmerge}
-    <select
-      class="{field} w-32"
-      value=""
+    <NativeSelect
+      containerClass="w-32"
+      bind:value={() => '', () => {}}
       aria-label={m.drive_sheet_merge()}
       onchange={(e) => {
         const mode = e.currentTarget.value as MergeMode | ''
@@ -434,12 +433,12 @@
       <option value="merge">{m.drive_sheet_merge_cells()}</option>
       <option value="across">{m.drive_sheet_merge_across()}</option>
       <option value="unmerge">{m.drive_sheet_unmerge()}</option>
-    </select>
+    </NativeSelect>
   {/if}
   {#if onclear}
-    <select
-      class="{field} w-28"
-      value=""
+    <NativeSelect
+      containerClass="w-28"
+      bind:value={() => '', () => {}}
       aria-label={m.drive_sheet_clear()}
       onchange={(e) => {
         const what = e.currentTarget.value as ClearWhat | ''
@@ -452,12 +451,12 @@
       <option value="all">{m.drive_sheet_clear_all()}</option>
       <option value="contents">{m.drive_sheet_clear_contents()}</option>
       <option value="formats">{m.drive_sheet_clear_formats()}</option>
-    </select>
+    </NativeSelect>
   {/if}
   {#if onrowcolaction}
-    <select
-      class="{field} w-36"
-      value=""
+    <NativeSelect
+      containerClass="w-44"
+      bind:value={() => '', () => {}}
       aria-label={m.drive_sheet_rows_cols()}
       onchange={(e) => {
         const action = e.currentTarget.value as
@@ -478,6 +477,6 @@
       <option value="ungroup_cols">{m.drive_sheet_ungroup_cols()}</option>
       <option value="autofit_col">{m.drive_sheet_autofit_col()}</option>
       <option value="autofit_row">{m.drive_sheet_autofit_row()}</option>
-    </select>
+    </NativeSelect>
   {/if}
 </div>

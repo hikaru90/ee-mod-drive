@@ -22,7 +22,7 @@
   import ZoomInIcon from '@lucide/svelte/icons/zoom-in'
   import ZoomOutIcon from '@lucide/svelte/icons/zoom-out'
   import { onMount, tick, type Component } from 'svelte'
-  import { ErrorNotice, Button, PillTabs } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, Checkbox, Input, Label, PillTabs } from 'eigen-sdk/official/ui'
   import { driveApi, type DriveItem, type LockHolder } from '../../client/api'
   import { LockLostError } from '../../client/autosave'
   import { driveShownError } from '../../client/shown-error'
@@ -513,9 +513,9 @@
       {#if tool === 'Ink' || tool === 'Square' || tool === 'Circle' || tool === 'Line'}
         <label class="ml-1 flex items-center gap-1 text-xs text-muted-foreground">
           {m.drive_pdf_width()}
-          <input
+          <Input
             type="number"
-            class="h-6 w-12 rounded border bg-background px-1"
+            class="w-20"
             min="0.5"
             max="20"
             step="0.5"
@@ -535,19 +535,15 @@
       >
     {:else if contents && (contents.form.kind === 'acroform' || contents.form.kind === 'hybrid')}
       <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-      <label
-        class="flex items-center gap-1.5 text-xs"
-        title={m.drive_pdf_flatten_hint()}
-      >
-        <input
-          type="checkbox"
-          checked={staged.flatten}
+      <div class="flex items-center gap-1.5" title={m.drive_pdf_flatten_hint()}>
+        <Checkbox
+          id="pdf-flatten"
+          bind:checked={() => staged.flatten, (flatten) => stage({ ...staged, flatten })}
           disabled={!canStage}
-          onchange={(e) => stage({ ...staged, flatten: e.currentTarget.checked })}
           data-testid="pdf-flatten"
         />
-        {m.drive_pdf_flatten()}
-      </label>
+        <Label for="pdf-flatten">{m.drive_pdf_flatten()}</Label>
+      </div>
     {/if}
     <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
     <Button

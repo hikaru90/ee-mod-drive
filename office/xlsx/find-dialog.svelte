@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { FindHit } from 'eigen-sdk/official/office/xlsx/find'
   import { untrack } from 'svelte'
-  import { Button, Dialog, Item, PillTabs, Text } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Item, PillTabs, Text, Checkbox, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -104,10 +104,6 @@
     gotoError = err
     if (!err) onclose()
   }
-
-  const inputCls =
-    'h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm focus:ring-1 focus:ring-ring focus:outline-none'
-  const selectCls = 'h-8 rounded-md border border-input bg-background px-2 text-sm'
 </script>
 
 <Dialog.Root
@@ -140,9 +136,9 @@
       >
         <label class="flex flex-col gap-1 text-sm">
           <span class="text-muted-foreground">{m.drive_sheet_goto_ref()}</span>
-          <input
+          <Input
+            dictation={false}
             type="text"
-            class={inputCls}
             bind:value={gotoInput}
             placeholder={m.drive_sheet_goto_placeholder()}
             data-testid="xlsx-goto-input"
@@ -194,9 +190,9 @@
       >
         <label class="flex flex-col gap-1 text-sm">
           <span class="text-muted-foreground">{m.drive_sheet_find_label()}</span>
-          <input
+          <Input
+            dictation={false}
             type="text"
-            class={inputCls}
             bind:value={query}
             oninput={() => (searched = false)}
             data-testid="xlsx-find-input"
@@ -206,9 +202,9 @@
         {#if tab === 'replace'}
           <label class="flex flex-col gap-1 text-sm">
             <span class="text-muted-foreground">{m.drive_sheet_replace_label()}</span>
-            <input
+            <Input
+              dictation={false}
               type="text"
-              class={inputCls}
               bind:value={replaceWith}
               data-testid="xlsx-replace-input"
             />
@@ -218,38 +214,34 @@
         <div class="grid grid-cols-2 gap-2 text-sm">
           <label class="flex flex-col gap-1">
             <span class="text-xs text-muted-foreground">{m.drive_sheet_find_scope()}</span>
-            <select class={selectCls} bind:value={scope} onchange={() => (searched = false)}>
+            <NativeSelect containerClass="w-full" bind:value={scope} onchange={() => (searched = false)}>
               <option value="sheet">{m.drive_sheet_find_sheet()}</option>
               <option value="workbook">{m.drive_sheet_find_workbook()}</option>
-            </select>
+            </NativeSelect>
           </label>
           {#if tab === 'find'}
             <label class="flex flex-col gap-1">
               <span class="text-xs text-muted-foreground">{m.drive_sheet_find_look_in()}</span>
-              <select class={selectCls} bind:value={lookIn} onchange={() => (searched = false)}>
+              <NativeSelect containerClass="w-full" bind:value={lookIn} onchange={() => (searched = false)}>
                 <option value="formulas">{m.drive_sheet_find_formulas()}</option>
                 <option value="values">{m.drive_sheet_find_values()}</option>
-              </select>
+              </NativeSelect>
             </label>
           {/if}
         </div>
 
         <div class="flex flex-wrap gap-4 text-sm">
           <label class="flex items-center gap-2">
-            <input
-              type="checkbox"
-              class="accent-primary"
+            <Checkbox
               bind:checked={matchCase}
-              onchange={() => (searched = false)}
+              onCheckedChange={() => (searched = false)}
             />
             {m.drive_sheet_find_match_case()}
           </label>
           <label class="flex items-center gap-2">
-            <input
-              type="checkbox"
-              class="accent-primary"
+            <Checkbox
               bind:checked={wholeCell}
-              onchange={() => (searched = false)}
+              onCheckedChange={() => (searched = false)}
             />
             {m.drive_sheet_find_whole_cell()}
           </label>

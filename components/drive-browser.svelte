@@ -21,7 +21,7 @@
   import UploadIcon from '@lucide/svelte/icons/upload'
   import UsersIcon from '@lucide/svelte/icons/users'
   import { onMount } from 'svelte'
-  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, DropdownMenu, Input, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf, Heading, Text } from 'eigen-sdk/official/ui'
+  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, Checkbox, DropdownMenu, Input, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf, Heading, Text } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     formatSize,
@@ -832,7 +832,7 @@
   aria-label={m.drive_browser_region()}
 >
   <!-- Phones and iPads: the folder and the view switch on one line, the search across the full width, then Upload and New (on a
-       phone a new folder is New's first item); everything starts and ends on the same 16px edges. -->
+       phone a new folder is New's first item). A long path wraps beside the view switch, never pushing it down; everything starts and ends on the same 16px edges. -->
   <header
     class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-6"
     data-testid="drive-toolbar"
@@ -840,7 +840,7 @@
     {#if !trashView}
       <nav
         aria-label={m.drive_browser_path_label()}
-        class="flex min-w-0 flex-auto flex-wrap items-center gap-1 type-section"
+        class="flex min-w-0 flex-1 flex-wrap items-center gap-1 wrap-anywhere type-section lg:flex-auto"
         data-testid="drive-path"
       >
         <a
@@ -1183,11 +1183,10 @@
           <thead class="sticky top-0 z-10 bg-background text-left text-xs text-muted-foreground">
             <tr class="border-b border-border">
               <th scope="col" class="drive-sticky drive-sticky-check w-10 py-2 pr-1 pl-3">
-                <input
-                  type="checkbox"
-                  class="size-4 align-middle accent-primary"
-                  checked={pageState === 'all'}
-                  indeterminate={pageState === 'some'}
+                <!-- These checkboxes show the selection only (no-op setters): the click handlers change it (Shift = a range). -->
+                <Checkbox
+                  bind:checked={() => pageState === 'all', () => {}}
+                  bind:indeterminate={() => pageState === 'some', () => {}}
                   aria-label={m.drive_select_page()}
                   data-testid="drive-select-page"
                   onclick={onToggleAll}
@@ -1250,10 +1249,8 @@
                 ondragend={onRowDragEnd}
               >
                 <td class="drive-sticky drive-sticky-check py-2 pr-1 pl-3">
-                  <input
-                    type="checkbox"
-                    class="size-4 align-middle accent-primary"
-                    checked={picked}
+                  <Checkbox
+                    bind:checked={() => picked, () => {}}
                     aria-label={m.drive_select_row({ name: item.name })}
                     data-testid="drive-select"
                     onclick={(e) => onCheck(e, item)}
@@ -1513,10 +1510,8 @@
                 ? ''
                 : 'md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100'}"
             >
-              <input
-                type="checkbox"
-                class="size-4 accent-primary"
-                checked={picked}
+              <Checkbox
+                bind:checked={() => picked, () => {}}
                 aria-label={m.drive_select_row({ name: item.name })}
                 data-testid="drive-select"
                 onclick={(e) => onCheck(e, item)}

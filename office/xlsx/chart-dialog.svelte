@@ -7,7 +7,7 @@
   import MinusIcon from '@lucide/svelte/icons/minus'
   import PlusIcon from '@lucide/svelte/icons/plus'
   import { untrack } from 'svelte'
-  import { Button, Dialog, DictationField } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Checkbox, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import { themeOf } from 'eigen-sdk/official/office/xlsx/chart-color'
   import { CHART_KINDS, readChart } from 'eigen-sdk/official/office/xlsx/chart-read'
@@ -324,9 +324,6 @@
       busy = false
     }
   }
-
-  const field = 'h-8 min-w-0 rounded-md border border-input bg-background px-2 text-sm'
-  let titleEl = $state<HTMLInputElement | null>(null)
 </script>
 
 <Dialog.Root
@@ -343,11 +340,11 @@
     </Dialog.Header>
     <form class="flex flex-col gap-3" onsubmit={submit}>
       <div class="grid grid-cols-2 gap-3">
-        <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-          <span>{m.drive_sheet_chart_type()}</span>
-          <select
-            class={field}
-            value={chartType}
+        <label class="flex flex-col gap-1 text-xs">
+          <span class="text-muted-foreground">{m.drive_sheet_chart_type()}</span>
+          <NativeSelect
+            containerClass="w-full"
+            bind:value={() => chartType, () => {}}
             disabled={hasUnsupported}
             onchange={(e) => onTypeChange(e.currentTarget.value as ChartKind)}
             data-testid="xlsx-chart-type"
@@ -355,13 +352,13 @@
             {#each CHART_KINDS as k (k)}
               <option value={k}>{typeLabel(k)}</option>
             {/each}
-          </select>
+          </NativeSelect>
         </label>
         {#if showGrouping}
-          <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-            <span>{m.drive_sheet_chart_grouping()}</span>
-            <select
-              class={field}
+          <label class="flex flex-col gap-1 text-xs">
+            <span class="text-muted-foreground">{m.drive_sheet_chart_grouping()}</span>
+            <NativeSelect
+              containerClass="w-full"
               bind:value={grouping}
               disabled={hasUnsupported}
               data-testid="xlsx-chart-grouping"
@@ -369,17 +366,18 @@
               {#each groupingOptions as g (g.v)}
                 <option value={g.v}>{g.label}</option>
               {/each}
-            </select>
+            </NativeSelect>
           </label>
         {/if}
       </div>
 
       {#if mode === 'create'}
-        <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-          <span>{m.drive_sheet_chart_range()}</span>
-          <input
+        <label class="flex flex-col gap-1 text-xs">
+          <span class="text-muted-foreground">{m.drive_sheet_chart_range()}</span>
+          <Input
+            dictation={false}
             type="text"
-            class="{field} font-mono"
+            class="font-mono"
             bind:value={rangeText}
             required
             data-testid="xlsx-chart-range"
@@ -388,42 +386,38 @@
       {/if}
 
       <div class="grid grid-cols-2 gap-3">
-        <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-          <span>{m.drive_sheet_chart_title()}</span>
-          <DictationField field={titleEl} kind="input" testid="xlsx-chart-title-voice">
-            <input bind:this={titleEl} type="text" class={field} bind:value={title} data-testid="xlsx-chart-title" />
-          </DictationField>
+        <label class="flex flex-col gap-1 text-xs">
+          <span class="text-muted-foreground">{m.drive_sheet_chart_title()}</span>
+          <Input type="text" bind:value={title} data-testid="xlsx-chart-title" />
         </label>
-        <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-          <span>{m.drive_sheet_chart_legend()}</span>
-          <select class={field} bind:value={legend} data-testid="xlsx-chart-legend">
+        <label class="flex flex-col gap-1 text-xs">
+          <span class="text-muted-foreground">{m.drive_sheet_chart_legend()}</span>
+          <NativeSelect containerClass="w-full" bind:value={legend} data-testid="xlsx-chart-legend">
             <option value="none">{m.drive_sheet_chart_legend_none()}</option>
             <option value="r">{m.drive_sheet_chart_legend_r()}</option>
             <option value="b">{m.drive_sheet_chart_legend_b()}</option>
             <option value="t">{m.drive_sheet_chart_legend_t()}</option>
             <option value="l">{m.drive_sheet_chart_legend_l()}</option>
             <option value="tr">{m.drive_sheet_chart_legend_tr()}</option>
-          </select>
+          </NativeSelect>
         </label>
       </div>
 
       {#if mode === 'create'}
         <div class="flex flex-col gap-2">
           <label class="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              class="accent-primary"
+            <Checkbox
               bind:checked={placeOnNewSheet}
               data-testid="xlsx-chart-new-sheet-toggle"
             />
             {m.drive_sheet_chart_new_sheet()}
           </label>
           {#if placeOnNewSheet}
-            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-              <span>{m.drive_sheet_chart_new_sheet_name()}</span>
-              <input
+            <label class="flex flex-col gap-1 text-xs">
+              <span class="text-muted-foreground">{m.drive_sheet_chart_new_sheet_name()}</span>
+              <Input
+                dictation={false}
                 type="text"
-                class={field}
                 bind:value={newSheetName}
                 required
                 data-testid="xlsx-chart-new-sheet"
@@ -485,36 +479,39 @@
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div class="flex gap-1">
-                  <select
-                    class="{field} w-20 shrink-0"
+                  <NativeSelect
+                    containerClass="w-20 shrink-0"
                     bind:value={s.nameKind}
                     disabled={hasUnsupported}
                     aria-label={m.drive_sheet_chart_name()}
                   >
                     <option value="ref">{m.drive_sheet_chart_name_ref()}</option>
                     <option value="text">{m.drive_sheet_chart_name_text()}</option>
-                  </select>
-                  <input
+                  </NativeSelect>
+                  <Input
+                    dictation={false}
                     type="text"
-                    class="{field} flex-1"
+                    class="flex-1"
                     placeholder={m.drive_sheet_chart_name()}
                     bind:value={s.name}
                     disabled={hasUnsupported}
                     data-testid="xlsx-chart-series-name-{i}"
                   />
                 </div>
-                <input
+                <Input
+                  dictation={false}
                   type="text"
-                  class="{field} font-mono"
+                  class="font-mono"
                   placeholder={m.drive_sheet_chart_values()}
                   aria-label={m.drive_sheet_chart_values()}
                   bind:value={s.values}
                   disabled={hasUnsupported}
                   data-testid="xlsx-chart-series-values-{i}"
                 />
-                <input
+                <Input
+                  dictation={false}
                   type="text"
-                  class="{field} font-mono"
+                  class="font-mono"
                   placeholder={m.drive_sheet_chart_categories()}
                   aria-label={m.drive_sheet_chart_categories()}
                   bind:value={s.categories}
@@ -522,9 +519,10 @@
                   data-testid="xlsx-chart-series-cats-{i}"
                 />
                 {#if s.type === 'bubble'}
-                  <input
+                  <Input
+                    dictation={false}
                     type="text"
-                    class="{field} font-mono"
+                    class="font-mono"
                     placeholder={m.drive_sheet_chart_sizes()}
                     aria-label={m.drive_sheet_chart_sizes()}
                     bind:value={s.sizes}
@@ -532,17 +530,17 @@
                   />
                 {:else if showAxes && !hasUnsupported}
                   <div class="flex items-center gap-2">
-                    <select
-                      class="{field} flex-1"
+                    <NativeSelect
+                      containerClass="flex-1"
                       bind:value={s.type}
                       aria-label={m.drive_sheet_chart_type()}
                     >
                       {#each CHART_KINDS.filter((k) => hasAxes(k)) as k (k)}
                         <option value={k}>{typeLabel(k)}</option>
                       {/each}
-                    </select>
+                    </NativeSelect>
                     <label class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                      <input type="checkbox" class="accent-primary" bind:checked={s.secondary} />
+                      <Checkbox bind:checked={s.secondary} />
                       {m.drive_sheet_chart_secondary()}
                     </label>
                   </div>
@@ -554,40 +552,38 @@
 
         {#if showAxes}
           <div class="grid grid-cols-2 gap-2 rounded-md border border-border p-2.5">
-            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-              <span>{m.drive_sheet_chart_axis_cat()}</span>
-              <input
+            <label class="flex flex-col gap-1 text-xs">
+              <span class="text-muted-foreground">{m.drive_sheet_chart_axis_cat()}</span>
+              <Input
                 type="text"
-                class={field}
                 bind:value={catTitle}
                 data-testid="xlsx-chart-axis-cat"
               />
             </label>
-            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-              <span>{m.drive_sheet_chart_axis_val()}</span>
-              <input
+            <label class="flex flex-col gap-1 text-xs">
+              <span class="text-muted-foreground">{m.drive_sheet_chart_axis_val()}</span>
+              <Input
                 type="text"
-                class={field}
                 bind:value={valTitle}
                 data-testid="xlsx-chart-axis-val"
               />
             </label>
-            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-              <span>{m.drive_sheet_chart_axis_min()}</span>
-              <input type="text" class={field} bind:value={valMin} />
+            <label class="flex flex-col gap-1 text-xs">
+              <span class="text-muted-foreground">{m.drive_sheet_chart_axis_min()}</span>
+              <Input dictation={false} type="text" bind:value={valMin} />
             </label>
-            <label class="flex flex-col gap-1 text-xs text-muted-foreground">
-              <span>{m.drive_sheet_chart_axis_max()}</span>
-              <input type="text" class={field} bind:value={valMax} />
+            <label class="flex flex-col gap-1 text-xs">
+              <span class="text-muted-foreground">{m.drive_sheet_chart_axis_max()}</span>
+              <Input dictation={false} type="text" bind:value={valMax} />
             </label>
             {#if hasSecondarySeries}
-              <label class="col-span-2 flex flex-col gap-1 text-xs text-muted-foreground">
-                <span>{m.drive_sheet_chart_axis_sec()}</span>
-                <input type="text" class={field} bind:value={secTitle} />
+              <label class="col-span-2 flex flex-col gap-1 text-xs">
+                <span class="text-muted-foreground">{m.drive_sheet_chart_axis_sec()}</span>
+                <Input type="text" bind:value={secTitle} />
               </label>
             {/if}
             <label class="col-span-2 flex items-center gap-2 text-xs text-muted-foreground">
-              <input type="checkbox" class="accent-primary" bind:checked={valGridlines} />
+              <Checkbox bind:checked={valGridlines} />
               {m.drive_sheet_chart_axis_gridlines()}
             </label>
           </div>
@@ -599,33 +595,29 @@
         >
           <span class="font-medium text-muted-foreground">{m.drive_sheet_chart_labels()}:</span>
           <label class="flex items-center gap-1.5">
-            <input
-              type="checkbox"
-              class="accent-primary"
+            <Checkbox
               bind:checked={labelValue}
               data-testid="xlsx-chart-label-val"
             />
             {m.drive_sheet_chart_label_value()}
           </label>
           <label class="flex items-center gap-1.5">
-            <input type="checkbox" class="accent-primary" bind:checked={labelCategory} />
+            <Checkbox bind:checked={labelCategory} />
             {m.drive_sheet_chart_label_category()}
           </label>
           <label class="flex items-center gap-1.5">
-            <input type="checkbox" class="accent-primary" bind:checked={labelSeries} />
+            <Checkbox bind:checked={labelSeries} />
             {m.drive_sheet_chart_label_series()}
           </label>
           {#if chartType === 'pie' || chartType === 'doughnut'}
             <label class="flex items-center gap-1.5">
-              <input type="checkbox" class="accent-primary" bind:checked={labelPercent} />
+              <Checkbox bind:checked={labelPercent} />
               {m.drive_sheet_chart_label_percent()}
             </label>
           {/if}
           {#if hasMarkerSeries}
             <label class="ml-auto flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                class="accent-primary"
+              <Checkbox
                 bind:checked={markers}
                 data-testid="xlsx-chart-markers"
               />

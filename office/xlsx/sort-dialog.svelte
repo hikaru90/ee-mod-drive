@@ -3,7 +3,7 @@
   import MinusIcon from '@lucide/svelte/icons/minus'
   import PlusIcon from '@lucide/svelte/icons/plus'
   import { untrack } from 'svelte'
-  import { Button, Dialog } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Checkbox, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import { colName, rangeName, type Range } from 'eigen-sdk/official/office/xlsx/ref'
 
@@ -58,8 +58,6 @@
       header,
     )
   }
-
-  const select = 'h-8 min-w-0 rounded-md border border-input bg-background px-2 text-sm'
 </script>
 
 <Dialog.Root
@@ -74,9 +72,7 @@
       <Dialog.Description>{m.drive_sheet_sort_intro()}</Dialog.Description>
     </Dialog.Header>
     <label class="flex items-center gap-2 text-sm">
-      <input
-        type="checkbox"
-        class="accent-primary"
+      <Checkbox
         bind:checked={header}
         data-testid="xlsx-sort-header"
       />
@@ -88,23 +84,23 @@
           <span class="w-24 shrink-0 text-muted-foreground"
             >{i === 0 ? m.drive_sheet_sort_by() : m.drive_sheet_sort_then_by()}</span
           >
-          <select
-            class="{select} flex-1"
+          <NativeSelect
+            containerClass="flex-1"
             aria-label={i === 0 ? m.drive_sheet_sort_by() : m.drive_sheet_sort_then_by()}
             bind:value={level.col}
             data-testid="xlsx-sort-column"
           >
             {#each columns as c (c)}<option value={c}>{label(c)}</option>{/each}
-          </select>
-          <select
-            class={select}
+          </NativeSelect>
+          <NativeSelect
+            containerClass="flex-1 sm:flex-none"
             aria-label={m.drive_sheet_sort_order()}
             bind:value={level.descending}
             data-testid="xlsx-sort-order"
           >
             <option value={false}>{m.drive_sheet_sort_order_asc()}</option>
             <option value={true}>{m.drive_sheet_sort_order_desc()}</option>
-          </select>
+          </NativeSelect>
           <Button variant="ghost" size="icon" class="shrink-0 text-muted-foreground"
             disabled={levels.length === 1}
             onclick={() => (levels = levels.filter((l) => l.id !== level.id))}

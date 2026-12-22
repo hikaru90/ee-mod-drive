@@ -400,4 +400,37 @@ describe('XlsxEditor — Everyday Editing Parity', () => {
       .element(page.getByTestId('xlsx-failure'))
       .toHaveTextContent('No Chromium installed')
   })
+
+  it('its fields: the name box jumps, action lists go back to their label, sheet keys stay out of switches', async () => {
+    render(XlsxEditor, props)
+    await expect.poll(() => cell('B2')?.textContent?.trim()).toBe('10')
+    const value = (id: string) => (page.getByTestId(id).element() as HTMLInputElement).value
+
+    // Name box: type a cell, Enter goes there; Escape puts the current cell back.
+    await userEvent.click(page.getByTestId('xlsx-ref'))
+    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}C3{Enter}')
+    await expect.poll(() => value('xlsx-formula')).toBe('40')
+    await userEvent.click(page.getByTestId('xlsx-ref'))
+    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}zz{Escape}')
+    await expect.poll(() => value('xlsx-ref')).toBe('C3')
+
+    // An action list shows its label again after each pick, so the same pick works twice.
+    await userEvent.selectOptions(page.getByTestId('xlsx-insert-shape'), 'rect')
+    await expect.element(page.getByTestId('xlsx-drawing-bar')).toBeInTheDocument()
+    await expect.poll(() => value('xlsx-insert-shape')).toBe('')
+
+    // Text typed for the shape is saved on leaving the field.
+    await userEvent.fill(page.getByTestId('xlsx-drawing-text'), 'Total bold')
+    await userEvent.tab()
+    await expect.element(page.getByTestId('xlsx-drawing-layer').first()).toHaveTextContent('Total bold')
+
+    // Space flips a switch; Delete on it must not remove the selected shape.
+    const grid = page.getByTestId('xlsx-toggle-gridlines')
+    await expect.element(grid).toBeChecked()
+    ;(grid.element() as HTMLElement).focus()
+    await userEvent.keyboard(' ')
+    await expect.element(grid).not.toBeChecked()
+    await userEvent.keyboard('{Delete}')
+    await expect.element(page.getByTestId('xlsx-drawing-bar')).toBeInTheDocument()
+  })
 })

@@ -11,7 +11,7 @@
   import SheetIcon from '@lucide/svelte/icons/sheet'
   import SparklesIcon from '@lucide/svelte/icons/sparkles'
   import { onMount } from 'svelte'
-  import { invalidateAll, resolve, ErrorNotice, Button, nextSort, sortRows, type SortState, SortableHead, Heading } from 'eigen-sdk/official/ui'
+  import { invalidateAll, resolve, ErrorNotice, Button, nextSort, sortRows, type SortState, SortableHead, Heading, Checkbox } from 'eigen-sdk/official/ui'
   import { driveApi, formatSize, type ArchiveGroup, type DriveItem } from '../client/api'
   import { bulkOutcome, runBulk, type BulkOutcome, type BulkRequest } from '../client/bulk'
   import { rootLabel } from '../client/root-label'
@@ -285,11 +285,10 @@
             <thead class="text-left text-xs text-muted-foreground">
               <tr class="border-b border-border">
                 <th scope="col" class="w-10 py-2 pr-1 pl-3">
-                  <input
-                    type="checkbox"
-                    class="size-4 align-middle accent-primary"
-                    checked={headerState(selection.keys, groupKeys(group)) === 'all'}
-                    indeterminate={headerState(selection.keys, groupKeys(group)) === 'some'}
+                  <!-- Shows the selection only (no-op setters): the click handler changes it. -->
+                  <Checkbox
+                    bind:checked={() => headerState(selection.keys, groupKeys(group)) === 'all', () => {}}
+                    bind:indeterminate={() => headerState(selection.keys, groupKeys(group)) === 'some', () => {}}
                     aria-label={m.drive_select_page()}
                     data-testid="drive-select-page"
                     onclick={() => toggleKeys(groupKeys(group))}
@@ -340,10 +339,8 @@
                   data-name={item.name}
                 >
                   <td class="py-2 pr-1 pl-3">
-                    <input
-                      type="checkbox"
-                      class="size-4 align-middle accent-primary"
-                      checked={picked}
+                    <Checkbox
+                      bind:checked={() => picked, () => {}}
                       aria-label={m.drive_select_row({ name: item.name })}
                       data-testid="drive-select"
                       onclick={(e) => onCheck(e, item)}

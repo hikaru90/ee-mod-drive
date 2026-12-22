@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Button, Dialog } from 'eigen-sdk/official/ui'
+  import { Button, Dialog, Checkbox, Input, RadioGroup } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
 
   /**
@@ -41,8 +41,6 @@
       at: kind === 'pivot' && where === 'here' ? at.trim() || null : null,
     })
   }
-
-  const input = 'h-8 w-full rounded-md border border-input bg-background px-2 font-mono text-sm'
 </script>
 
 <Dialog.Root
@@ -68,13 +66,11 @@
     >
       <label class="flex flex-col gap-1 text-sm">
         {kind === 'table' ? m.drive_sheet_table_range() : m.drive_sheet_pivot_source()}
-        <input class={input} bind:value={range} spellcheck="false" data-testid="xlsx-{kind}-range" />
+        <Input dictation={false} class="font-mono" bind:value={range} spellcheck="false" data-testid="xlsx-{kind}-range" />
       </label>
       {#if kind === 'table'}
         <label class="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            class="accent-primary"
+          <Checkbox
             bind:checked={header}
             data-testid="xlsx-table-headers"
           />
@@ -83,27 +79,24 @@
       {:else}
         <fieldset class="flex flex-col gap-1.5 text-sm">
           <legend class="mb-1">{m.drive_sheet_pivot_where()}</legend>
-          <label class="flex items-center gap-2">
-            <input type="radio" class="accent-primary" bind:group={where} value="new" />
-            {m.drive_sheet_pivot_new_sheet()}
-          </label>
-          <label class="flex items-center gap-2">
-            <input
-              type="radio"
-              class="accent-primary"
-              bind:group={where}
-              value="here"
-              data-testid="xlsx-pivot-here"
-            />
-            {m.drive_sheet_pivot_existing()}
-            <input
-              class="{input} w-24"
-              bind:value={at}
-              disabled={where !== 'here'}
-              aria-label={m.drive_sheet_pivot_existing()}
-              data-testid="xlsx-pivot-at"
-            />
-          </label>
+          <RadioGroup.Root bind:value={where} aria-label={m.drive_sheet_pivot_where()}>
+            <label class="flex items-center gap-2">
+              <RadioGroup.Item value="new" />
+              {m.drive_sheet_pivot_new_sheet()}
+            </label>
+            <label class="flex items-center gap-2">
+              <RadioGroup.Item value="here" data-testid="xlsx-pivot-here" />
+              {m.drive_sheet_pivot_existing()}
+              <Input
+                dictation={false}
+                class="w-24 font-mono"
+                bind:value={at}
+                disabled={where !== 'here'}
+                aria-label={m.drive_sheet_pivot_existing()}
+                data-testid="xlsx-pivot-at"
+              />
+            </label>
+          </RadioGroup.Root>
         </fieldset>
       {/if}
       <Dialog.Footer>

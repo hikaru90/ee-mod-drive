@@ -18,7 +18,7 @@
   import PresentationIcon from '@lucide/svelte/icons/presentation'
   import XIcon from '@lucide/svelte/icons/x'
   import { onDestroy, onMount, tick, untrack } from 'svelte'
-  import { beforeNavigate, goto, ErrorNotice, Button, OFFICE_MIME } from 'eigen-sdk/official/ui'
+  import { beforeNavigate, goto, ErrorNotice, Button, OFFICE_MIME, Textarea } from 'eigen-sdk/official/ui'
   import { driveApi, type LockHolder } from '../../client/api'
   import {
     createAutosave,
@@ -1902,15 +1902,18 @@
             data-testid="pptx-notes"
           >
             {#if editing}
-              <textarea
-                bind:this={notesEl}
-                class="block min-h-20 w-full resize-y rounded-md border bg-background px-2 py-1.5 text-sm"
+              <!-- No mic: the notes save on `change`, which text put in by dictation does not fire. -->
+              <Textarea
+                bind:ref={notesEl}
+                class="resize-y"
+                dictation={false}
                 aria-label={m.drive_pptx_speaker_notes()}
                 placeholder={m.drive_pptx_add_speaker_notes()}
                 value={notesText}
                 onfocus={() => void onNotesFocus()}
                 onchange={(e) => commitNotes(e.currentTarget.value)}
-                data-testid="pptx-notes-editor"></textarea>
+                data-testid="pptx-notes-editor"
+              />
             {:else if notes.length === 0}
               <p class="text-muted-foreground">{m.drive_pptx_no_speaker_notes()}</p>
             {:else}

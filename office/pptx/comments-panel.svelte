@@ -8,7 +8,7 @@
   import MapPinIcon from '@lucide/svelte/icons/map-pin'
   import MessageSquarePlusIcon from '@lucide/svelte/icons/message-square-plus'
   import XIcon from '@lucide/svelte/icons/x'
-  import { ErrorNotice, Button, DictationField, enterSends, Heading, PillTabs } from 'eigen-sdk/official/ui'
+  import { ErrorNotice, Button, enterSends, Heading, PillTabs, Textarea } from 'eigen-sdk/official/ui'
   import { anchorName } from './comment-view'
   import { m } from '../../m'
   import { intlLocale } from '../../client/display'
@@ -76,10 +76,6 @@
   /** What is being edited: "comment" or "comment/reply". */
   let editing = $state<string | null>(null)
   let editText = $state('')
-  /** The open composers' fields (one of each kind at a time), for dictation. */
-  let draftEl = $state<HTMLTextAreaElement | null>(null)
-  let replyEl = $state<HTMLTextAreaElement | null>(null)
-  let editEl = $state<HTMLTextAreaElement | null>(null)
   let busy = $state(false)
 
   const here = $derived(slides[current] ?? null)
@@ -192,19 +188,13 @@
         >{/if}
     </div>
     {#if editing === t.id}
-      <DictationField
-        field={editEl}
-        kind="textarea"
-        testid="pptx-comment-edit-text-voice"
-        class="mt-1.5"
-        ><textarea
-          bind:this={editEl}
-          class="block min-h-14 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-          aria-label={m.drive_pptx_edit_comment()}
-          bind:value={editText}
-          onkeydown={(e) => onComposerKey(e, () => saveEdit(slide, t, null))}
-          data-testid="pptx-comment-edit-text"></textarea></DictationField
-      >
+      <Textarea
+        containerClass="mt-1.5"
+        aria-label={m.drive_pptx_edit_comment()}
+        bind:value={editText}
+        onkeydown={(e) => onComposerKey(e, () => saveEdit(slide, t, null))}
+        data-testid="pptx-comment-edit-text"
+      />
       <div class="mt-1 flex gap-1.5">
         <Button
           size="xs"
@@ -228,19 +218,13 @@
               <span class="text-xs text-muted-foreground">{when(r.created)}</span>
             </div>
             {#if editing === `${t.id}/${r.id}`}
-              <DictationField
-                field={editEl}
-                kind="textarea"
-                testid="pptx-comment-edit-text-voice"
-                class="mt-1"
-                ><textarea
-                  bind:this={editEl}
-                  class="block min-h-12 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-                  aria-label={m.drive_pptx_edit_reply()}
-                  bind:value={editText}
-                  onkeydown={(e) => onComposerKey(e, () => saveEdit(slide, t, r.id))}
-                  data-testid="pptx-comment-edit-text"></textarea></DictationField
-              >
+              <Textarea
+                containerClass="mt-1"
+                aria-label={m.drive_pptx_edit_reply()}
+                bind:value={editText}
+                onkeydown={(e) => onComposerKey(e, () => saveEdit(slide, t, r.id))}
+                data-testid="pptx-comment-edit-text"
+              />
               <div class="mt-1 flex gap-1.5">
                 <Button
                   size="xs"
@@ -292,20 +276,14 @@
       >
     {:else if canComment && !legacy}
       {#if replyFor === t.id}
-        <DictationField
-          field={replyEl}
-          kind="textarea"
-          testid="pptx-reply-text-input-voice"
-          class="mt-2"
-          ><textarea
-            bind:this={replyEl}
-            class="block min-h-12 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-            aria-label={m.drive_sheet_comment_reply()}
-            placeholder={m.drive_sheet_comment_reply()}
-            bind:value={replyText}
-            onkeydown={(e) => onComposerKey(e, () => sendReply(slide, t))}
-            data-testid="pptx-reply-text-input"></textarea></DictationField
-        >
+        <Textarea
+          containerClass="mt-2"
+          aria-label={m.drive_sheet_comment_reply()}
+          placeholder={m.drive_sheet_comment_reply()}
+          bind:value={replyText}
+          onkeydown={(e) => onComposerKey(e, () => sendReply(slide, t))}
+          data-testid="pptx-reply-text-input"
+        />
         <div class="mt-1 flex gap-1.5">
           <Button
             size="xs"
@@ -441,18 +419,14 @@
             <p class="mb-1 text-xs text-muted-foreground" data-testid="pptx-comment-where">
               {pending.label}
             </p>
-            <!-- svelte-ignore a11y_autofocus -->
-            <DictationField field={draftEl} kind="textarea" testid="pptx-comment-text-voice"
-              ><textarea
-                bind:this={draftEl}
-                class="block min-h-16 w-full rounded-md border bg-background px-2 py-1 text-sm pr-10"
-                aria-label={m.drive_pptx_new_comment()}
-                placeholder={m.drive_pptx_write_comment()}
-                autofocus
-                bind:value={draft}
-                onkeydown={(e) => onComposerKey(e, post)}
-                data-testid="pptx-comment-text"></textarea></DictationField
-            >
+            <Textarea
+              aria-label={m.drive_pptx_new_comment()}
+              placeholder={m.drive_pptx_write_comment()}
+              autofocus
+              bind:value={draft}
+              onkeydown={(e) => onComposerKey(e, post)}
+              data-testid="pptx-comment-text"
+            />
             <div class="mt-1 flex gap-1.5">
               <Button
                 size="xs"

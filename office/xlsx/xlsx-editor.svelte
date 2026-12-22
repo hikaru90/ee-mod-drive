@@ -37,7 +37,7 @@
   import Undo2Icon from '@lucide/svelte/icons/undo-2'
   import UploadIcon from '@lucide/svelte/icons/upload'
   import { onMount, tick } from 'svelte'
-  import { beforeNavigate, ErrorNotice, Button, Dialog, OFFICE_MIME } from 'eigen-sdk/official/ui'
+  import { beforeNavigate, ErrorNotice, Button, Dialog, OFFICE_MIME, Input, NativeSelect, Switch } from 'eigen-sdk/official/ui'
   import { AlertDialog } from 'eigen-sdk/official/ui'
   import type { DriveItem } from '../../client/api'
   import { driveApi } from '../../client/api'
@@ -2182,12 +2182,19 @@
     }
   }
 
+  function typeRefBox(text: string) {
+    refBoxEditing = true
+    refBoxText = text
+  }
+
   function onRootKeydown(event: KeyboardEvent) {
     const t = event.target
     if (
       t instanceof HTMLInputElement ||
       t instanceof HTMLTextAreaElement ||
-      t instanceof HTMLSelectElement
+      t instanceof HTMLSelectElement ||
+      // The kit's checkbox, switch and radio are buttons: the sheet's keys stay out of them too.
+      (t instanceof HTMLElement && t.matches('[role="checkbox"], [role="switch"], [role="radio"]'))
     )
       return
     if (event.key === 'Escape') {
@@ -2723,9 +2730,9 @@
           aria-label={m.drive_sheet_paste()}
           data-testid="xlsx-paste-btn">{m.drive_sheet_paste()}</button
         >
-        <select
-          class="h-8 w-32 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-          value=""
+        <NativeSelect
+          containerClass="w-40"
+          bind:value={() => '', () => {}}
           aria-label={m.drive_sheet_paste_special()}
           onchange={(e) => {
             const v = e.currentTarget.value
@@ -2742,13 +2749,12 @@
           <option value="formats">{m.drive_sheet_paste_formats()}</option>
           <option value="transpose">{m.drive_sheet_paste_transpose()}</option>
           <option value="skip_blanks">{m.drive_sheet_paste_skip_blanks()}</option>
-        </select>
+        </NativeSelect>
         <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
         <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span class="sr-only sm:not-sr-only">{m.drive_sheet_format()}</span>
-          <select
-            class="h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground"
-            value={currentFormat}
+          <NativeSelect
+            bind:value={() => currentFormat, () => {}}
             onchange={(e) => void setFormat(e.currentTarget.value)}
             data-testid="xlsx-format"
           >
@@ -2758,7 +2764,7 @@
             {#each FORMAT_CHOICES as f (f.id)}<option value={f.id}>{formatLabel(f.id)}</option
               >{/each}
             <option value="__custom__">{m.drive_sheet_fmt_custom()}</option>
-          </select>
+          </NativeSelect>
         </label>
         <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
         <button
@@ -2847,9 +2853,8 @@
         >
         <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span class="sr-only sm:not-sr-only">{m.drive_sheet_freeze()}</span>
-          <select
-            class="h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground"
-            value={freezeValue}
+          <NativeSelect
+            bind:value={() => freezeValue, () => {}}
             onchange={(e) => void freeze(e.currentTarget.value)}
             data-testid="xlsx-freeze"
           >
@@ -2860,7 +2865,7 @@
                 >{m.drive_sheet_freeze_current({ rows: frozen.rows, cols: frozen.cols })}</option
               >{/if}
             <option value="at">{m.drive_sheet_freeze_at({ ref: activeRef })}</option>
-          </select>
+          </NativeSelect>
         </label>
         <button
           type="button"
@@ -2905,10 +2910,9 @@
         </button>
         <label class="flex items-center gap-1 text-xs text-muted-foreground">
           <ShapesIcon class="size-4" aria-hidden="true" />
-          <select
-            class="h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+          <NativeSelect
             aria-label={m.drive_sheet_insert_shape()}
-            value=""
+            bind:value={() => '', () => {}}
             onchange={(e) => {
               const v = e.currentTarget.value as ShapeGeometry | ''
               e.currentTarget.value = ''
@@ -2920,7 +2924,7 @@
             {#each SHAPE_GEOMETRIES as g (g)}
               <option value={g}>{shapeLabel(g)}</option>
             {/each}
-          </select>
+          </NativeSelect>
         </label>
         <button
           type="button"
@@ -3023,6 +3027,10 @@
       {/if}
       {#if selectedDrawing && (selectedDrawing.kind === 'picture' || selectedDrawing.kind === 'shape' || selectedDrawing.kind === 'textbox' || selectedDrawing.kind === 'connector')}
         {@const sd = selectedDrawing}
+        <!-- As plain values, so another change to the workbook leaves what is being typed in the fields alone. -->
+        {@const alt = sd.alt}
+        {@const rotation = sd.rotation}
+        {@const shapeText = sd.text ?? ''}
         <div
           class="flex flex-wrap items-center gap-2 border-b bg-muted/20 px-2 py-1 text-xs"
           data-testid="xlsx-drawing-bar"
@@ -3030,20 +3038,21 @@
           <span class="font-medium">{sd.name}</span>
           <label class="flex items-center gap-1 text-muted-foreground">
             <span>{m.drive_sheet_drawing_alt()}</span>
-            <input
+            <Input
+              dictation={false}
               type="text"
-              class="h-7 w-40 rounded border border-input bg-background px-1.5 text-xs text-foreground"
-              value={sd.alt}
+              class="w-40 text-foreground"
+              value={alt}
               onchange={(e) => void updateDrawing(sd.id, { alt: e.currentTarget.value })}
               data-testid="xlsx-drawing-alt"
             />
           </label>
           <label class="flex items-center gap-1 text-muted-foreground">
             <span>{m.drive_sheet_drawing_rotation()}</span>
-            <input
+            <Input
               type="number"
-              class="h-7 w-16 rounded border border-input bg-background px-1.5 text-xs text-foreground tabular-nums"
-              value={sd.rotation}
+              class="w-20 tabular-nums text-foreground"
+              value={rotation}
               onchange={(e) => {
                 const v = Number(e.currentTarget.value)
                 if (Number.isFinite(v)) void updateDrawing(sd.id, { rotation: v })
@@ -3054,10 +3063,11 @@
           {#if sd.kind === 'shape' || sd.kind === 'textbox'}
             <label class="flex items-center gap-1 text-muted-foreground">
               <span>{m.drive_sheet_drawing_text()}</span>
-              <input
+              <Input
+                dictation={false}
                 type="text"
-                class="h-7 w-40 rounded border border-input bg-background px-1.5 text-xs text-foreground"
-                value={sd.text ?? ''}
+                class="w-40 text-foreground"
+                value={shapeText}
                 onchange={(e) => void updateDrawing(sd.id, { text: e.currentTarget.value })}
                 data-testid="xlsx-drawing-text"
               />
@@ -3190,18 +3200,18 @@
 
     <!-- Formula bar & Name Box -->
     <div class="relative flex items-center gap-2 border-b px-2 py-1">
-      <input
-        bind:this={refBoxInput}
+      <Input
+        dictation={false}
+        bind:ref={refBoxInput}
         type="text"
-        value={refBoxEditing ? refBoxText : selBoxLabel}
-        class="h-7 w-20 shrink-0 rounded border border-border bg-background px-1.5 text-center font-mono text-xs tabular-nums focus:ring-1 focus:ring-ring focus:outline-none"
+        bind:value={() => (refBoxEditing ? refBoxText : selBoxLabel), typeRefBox}
+        class="w-20 shrink-0 text-center font-mono tabular-nums sm:w-24"
         aria-label={m.drive_sheet_ref_box()}
         onfocus={() => {
           refBoxEditing = true
           refBoxText = selBoxLabel
           void tick().then(() => refBoxInput?.select())
         }}
-        oninput={(e) => (refBoxText = e.currentTarget.value)}
         onkeydown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault()
@@ -3221,7 +3231,7 @@
       <div class="relative min-w-0 flex-1">
         {#if formulaHighlightSegs}
           <div
-            class="pointer-events-none absolute inset-0 overflow-hidden px-2 font-mono text-sm leading-7 whitespace-pre"
+            class="pointer-events-none absolute inset-0 overflow-hidden px-2 font-mono text-sm leading-8 whitespace-pre"
             aria-hidden="true"
             data-testid="xlsx-formula-highlight"
           >
@@ -3232,11 +3242,12 @@
           </div>
         {/if}
         <input
+          data-canvas-field
           bind:this={formulaInputEl}
           data-xlsx-formula-bar="true"
           value={formulaTextNow}
           readonly={!editable}
-          class="h-7 w-full rounded border border-input {formulaHighlightSegs
+          class="h-8 w-full rounded-md border border-input {formulaHighlightSegs
             ? 'bg-transparent text-transparent caret-foreground'
             : 'bg-background'} px-2 font-mono text-sm"
           aria-label={m.drive_sheet_formula_bar({ ref: activeRef })}
@@ -3578,9 +3589,10 @@
       {#each visibleSheets as s (s.part)}
         {@const tabColor = tabColors[s.name] ?? null}
         {#if renaming === s.name}
-          <input
+          <Input
+            dictation={false}
             bind:value={renameText}
-            class="h-7 w-36 rounded border border-primary bg-background px-2 text-sm"
+            class="-my-0.5 w-36 shrink-0"
             aria-label={m.drive_sheet_rename_label({ name: s.name })}
             onkeydown={onRenameKeydown}
             onblur={() => void finishRename(true)}
@@ -3590,6 +3602,7 @@
           <button
             type="button"
             role="tab"
+            data-canvas-control
             aria-selected={s.name === sheet}
             draggable={editable && renaming === null}
             class="inline-flex h-7 shrink-0 items-center gap-1 rounded px-2.5 text-sm {s.name ===
@@ -3659,9 +3672,9 @@
           </button>
         {/if}
         {#if hiddenSheets.length > 0}
-          <select
-            class="h-7 rounded border border-input bg-background px-1.5 text-xs"
-            value=""
+          <NativeSelect
+            size="xs"
+            bind:value={() => '', () => {}}
             aria-label={m.drive_sheet_tab_hidden_list()}
             onchange={(e) => {
               const targetName = e.currentTarget.value
@@ -3680,7 +3693,7 @@
           >
             <option value="" disabled>{m.drive_sheet_tab_unhide()}</option>
             {#each hiddenSheets as hs (hs.part)}<option value={hs.name}>{hs.name}</option>{/each}
-          </select>
+          </NativeSelect>
         {/if}
       {:else if !canEdit}
         <span class="ml-auto px-2 text-xs text-muted-foreground" data-testid="xlsx-view-only"
@@ -3768,6 +3781,7 @@
         {#each ['#1F4E79', '#C00000', '#548235', '#BF8F00', '#7030A0'] as swatch (swatch)}
           <button
             type="button"
+            data-canvas-control
             class="size-4 rounded-full border border-border"
             style="background-color: {swatch}"
             aria-label="{m.drive_sheet_tab_color()} {swatch}"
@@ -3820,30 +3834,24 @@
         <div class="flex items-center gap-3">
           {#if editable}
             <label class="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                class="accent-primary"
-                checked={viewOpts.showGridlines}
-                onchange={(e) =>
-                  void change({
+              <Switch
+                size="sm"
+                bind:checked={() => viewOpts.showGridlines, (v) => void change({
                     op: 'set_view_options',
                     sheet,
-                    showGridlines: e.currentTarget.checked,
+                    showGridlines: v,
                   })}
                 data-testid="xlsx-toggle-gridlines"
               />
               {m.drive_sheet_view_gridlines()}
             </label>
             <label class="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                class="accent-primary"
-                checked={viewOpts.showHeadings}
-                onchange={(e) =>
-                  void change({
+              <Switch
+                size="sm"
+                bind:checked={() => viewOpts.showHeadings, (v) => void change({
                     op: 'set_view_options',
                     sheet,
-                    showHeadings: e.currentTarget.checked,
+                    showHeadings: v,
                   })}
                 data-testid="xlsx-toggle-headings"
               />
@@ -3851,9 +3859,9 @@
             </label>
             <label class="flex items-center gap-1.5">
               <span>{m.drive_sheet_zoom()}</span>
-              <select
-                class="h-6 rounded border border-input bg-background px-1.5 text-xs text-foreground"
-                value={String(viewOpts.zoomScale)}
+              <NativeSelect
+                size="xs"
+                bind:value={() => String(viewOpts.zoomScale), () => {}}
                 onchange={(e) =>
                   void change({
                     op: 'set_view_options',
@@ -3865,7 +3873,7 @@
                 {#each [50, 75, 100, 125, 150, 200] as pct (pct)}
                   <option value={String(pct)}>{pct}%</option>
                 {/each}
-              </select>
+              </NativeSelect>
             </label>
           {/if}
         </div>
@@ -4185,9 +4193,10 @@
         grid?.focus()
       }}
     >
-      <input
+      <Input
+        dictation={false}
         type="text"
-        class="h-8 w-full rounded-md border border-input bg-background px-2 font-mono text-sm"
+        class="w-full font-mono"
         bind:value={customFmtInput}
         data-testid="xlsx-custom-format-input"
       />

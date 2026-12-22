@@ -5,7 +5,7 @@
   import Trash2Icon from '@lucide/svelte/icons/trash-2'
   import XIcon from '@lucide/svelte/icons/x'
   import { untrack } from 'svelte'
-  import { Button, Heading } from 'eigen-sdk/official/ui'
+  import { Button, Heading, Checkbox, Input, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import {
     CF_OPERATORS,
@@ -297,9 +297,6 @@
     if (r.iconSet) return `${base}: ${r.iconSet.set}`
     return base
   }
-
-  const field =
-    'h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground'
 </script>
 
 <aside
@@ -411,92 +408,91 @@
     <form class="flex flex-col gap-2 border-t pt-3" onsubmit={submit}>
       <label class="flex flex-col gap-1 text-xs">
         <span class="text-muted-foreground">{m.drive_sheet_cf_range()}</span>
-        <input class={field} bind:value={range} data-testid="xlsx-cf-range" />
+        <Input dictation={false} bind:value={range} data-testid="xlsx-cf-range" />
       </label>
 
       <label class="flex flex-col gap-1 text-xs">
         <span class="text-muted-foreground">{m.drive_sheet_cf_type()}</span>
-        <select class={field} bind:value={type} data-testid="xlsx-cf-type">
+        <NativeSelect containerClass="w-full" bind:value={type} data-testid="xlsx-cf-type">
           {#each CF_TYPES as t (t)}<option value={t}>{typeLabel(t)}</option>{/each}
-        </select>
+        </NativeSelect>
       </label>
 
       {#if type === 'cellIs'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_operator()}</span>
-          <select class={field} bind:value={operator} data-testid="xlsx-cf-operator">
+          <NativeSelect containerClass="w-full" bind:value={operator} data-testid="xlsx-cf-operator">
             {#each CF_OPERATORS as o (o)}<option value={o}>{opLabel(o)}</option>{/each}
-          </select>
+          </NativeSelect>
         </label>
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_val1()}</span>
-          <input class={field} bind:value={formula1} data-testid="xlsx-cf-val1" />
+          <Input dictation={false} bind:value={formula1} data-testid="xlsx-cf-val1" />
         </label>
         {#if operator === 'between' || operator === 'notBetween'}
           <label class="flex flex-col gap-1 text-xs">
             <span class="text-muted-foreground">{m.drive_sheet_cf_val2()}</span>
-            <input class={field} bind:value={formula2} data-testid="xlsx-cf-val2" />
+            <Input dictation={false} bind:value={formula2} data-testid="xlsx-cf-val2" />
           </label>
         {/if}
       {:else if type === 'expression'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_val1()}</span>
-          <input class={field} bind:value={formula1} data-testid="xlsx-cf-val1" />
+          <Input dictation={false} bind:value={formula1} data-testid="xlsx-cf-val1" />
         </label>
       {:else if type === 'containsText' || type === 'notContainsText' || type === 'beginsWith' || type === 'endsWith'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_text()}</span>
-          <input class={field} bind:value={text} data-testid="xlsx-cf-text" />
+          <Input dictation={false} bind:value={text} data-testid="xlsx-cf-text" />
         </label>
       {:else if type === 'timePeriod'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_period()}</span>
-          <select class={field} bind:value={period} data-testid="xlsx-cf-period">
+          <NativeSelect containerClass="w-full" bind:value={period} data-testid="xlsx-cf-period">
             {#each TIME_PERIODS as p (p)}<option value={p}>{periodLabel(p)}</option>{/each}
-          </select>
+          </NativeSelect>
         </label>
       {:else if type === 'top10'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_rank()}</span>
-          <input
+          <Input
             type="number"
             min="1"
             max="1000"
-            class={field}
             bind:value={rank}
             data-testid="xlsx-cf-rank"
           />
         </label>
         <div class="flex gap-3 text-xs">
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={percent} /> {m.drive_sheet_cf_percent()}</label
+            ><Checkbox bind:checked={percent} /> {m.drive_sheet_cf_percent()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={bottom} /> {m.drive_sheet_cf_bottom()}</label
+            ><Checkbox bind:checked={bottom} /> {m.drive_sheet_cf_bottom()}</label
           >
         </div>
       {:else if type === 'aboveAverage'}
         <div class="flex flex-wrap gap-3 text-xs">
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={below} /> {m.drive_sheet_cf_below()}</label
+            ><Checkbox bind:checked={below} /> {m.drive_sheet_cf_below()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={equalAverage} />
+            ><Checkbox bind:checked={equalAverage} />
             {m.drive_sheet_cf_equal_avg()}</label
           >
         </div>
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_stddev()}</span>
-          <select class={field} bind:value={stdDev}>
+          <NativeSelect containerClass="w-full" bind:value={stdDev}>
             <option value="">{m.drive_sheet_cf_stddev_none()}</option>
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
-          </select>
+          </NativeSelect>
         </label>
       {:else if type === 'colorScale'}
         <label class="flex items-center gap-1.5 text-xs">
-          <input type="checkbox" bind:checked={scale3} data-testid="xlsx-cf-scale-3" />
+          <Checkbox bind:checked={scale3} data-testid="xlsx-cf-scale-3" />
           {m.drive_sheet_cf_scale_3()}
         </label>
         <div class="flex gap-2 text-xs">
@@ -538,37 +534,37 @@
         </div>
         <div class="flex gap-3 text-xs">
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={barGradient} />
+            ><Checkbox bind:checked={barGradient} />
             {m.drive_sheet_cf_bar_gradient()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={barShowValue} />
+            ><Checkbox bind:checked={barShowValue} />
             {m.drive_sheet_cf_show_value()}</label
           >
         </div>
       {:else if type === 'iconSet'}
         <label class="flex flex-col gap-1 text-xs">
           <span class="text-muted-foreground">{m.drive_sheet_cf_icon_set()}</span>
-          <select class={field} bind:value={iconSet} data-testid="xlsx-cf-icon-set">
+          <NativeSelect containerClass="w-full" bind:value={iconSet} data-testid="xlsx-cf-icon-set">
             {#each ICON_SET_NAMES as s (s)}<option value={s}>{s}</option>{/each}
-          </select>
+          </NativeSelect>
         </label>
         <div class="flex gap-3 text-xs">
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={iconReverse} />
+            ><Checkbox bind:checked={iconReverse} />
             {m.drive_sheet_cf_icon_reverse()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={iconShowValue} />
+            ><Checkbox bind:checked={iconShowValue} />
             {m.drive_sheet_cf_show_value()}</label
           >
         </div>
       {/if}
 
       {#if needsStyle}
-        <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={useFill} data-testid="xlsx-cf-fill-on" />
+            ><Checkbox bind:checked={useFill} data-testid="xlsx-cf-fill-on" />
             {m.drive_sheet_cf_fill()}<input
               type="color"
               bind:value={fill}
@@ -577,7 +573,7 @@
             /></label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={useFontColor} />
+            ><Checkbox bind:checked={useFontColor} />
             {m.drive_sheet_cf_font_color()}<input
               type="color"
               bind:value={fontColor}
@@ -586,24 +582,24 @@
             /></label
           >
         </div>
-        <div class="flex flex-wrap gap-2 text-xs">
+        <div class="flex flex-wrap gap-x-3 gap-y-2 text-xs">
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={bold} data-testid="xlsx-cf-bold" />
+            ><Checkbox bind:checked={bold} data-testid="xlsx-cf-bold" />
             {m.drive_sheet_cf_bold()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={italic} /> {m.drive_sheet_cf_italic()}</label
+            ><Checkbox bind:checked={italic} /> {m.drive_sheet_cf_italic()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={underline} />
+            ><Checkbox bind:checked={underline} />
             {m.drive_sheet_cf_underline()}</label
           >
           <label class="flex items-center gap-1"
-            ><input type="checkbox" bind:checked={strike} /> {m.drive_sheet_cf_strike()}</label
+            ><Checkbox bind:checked={strike} /> {m.drive_sheet_cf_strike()}</label
           >
         </div>
         <label class="flex items-center gap-1.5 text-xs">
-          <input type="checkbox" bind:checked={stopIfTrue} data-testid="xlsx-cf-stop" />
+          <Checkbox bind:checked={stopIfTrue} data-testid="xlsx-cf-stop" />
           {m.drive_sheet_cf_stop()}
         </label>
       {/if}

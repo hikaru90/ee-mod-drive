@@ -26,7 +26,7 @@
   import UnderlineIcon from '@lucide/svelte/icons/underline'
   import Undo2Icon from '@lucide/svelte/icons/undo-2'
   import { redo, redoDepth, undo, undoDepth } from 'prosemirror-history'
-  import { Button } from 'eigen-sdk/official/ui'
+  import { Button, NativeSelect } from 'eigen-sdk/official/ui'
   import { m } from '../../m'
   import {
     activeMark,
@@ -128,8 +128,8 @@
   <Button variant="ghost" size="icon" aria-label={m.drive_docx_undo()} title={m.drive_docx_undo_hint()} disabled={disabled || !canUndo} onclick={() => run(undo)}><Undo2Icon /></Button>
   <Button variant="ghost" size="icon" aria-label={m.drive_docx_redo()} title={m.drive_docx_redo_hint()} disabled={disabled || !canRedo} onclick={() => run(redo)}><Redo2Icon /></Button>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
-  <select
-    class="h-7 max-w-40 rounded-md border bg-background px-1.5 text-xs"
+  <NativeSelect
+    containerClass="max-w-40"
     aria-label={m.drive_docx_paragraph_style()}
     data-testid="docx-style"
     {disabled}
@@ -139,9 +139,10 @@
     {#each styleChoices as s (s.id)}
       <option value={s.id}>{s.name}</option>
     {/each}
-  </select>
-  <select
-    class="h-7 w-16 rounded-md border bg-background px-1.5 text-xs tabular-nums"
+  </NativeSelect>
+  <NativeSelect
+    class="tabular-nums"
+    containerClass="w-20"
     aria-label={m.drive_docx_font_size()}
     data-testid="docx-size"
     {disabled}
@@ -151,7 +152,7 @@
     {#each SIZES.includes(sizePt) ? SIZES : [...SIZES, sizePt].sort((a, b) => a - b) as s (s)}
       <option value={String(s)}>{s}</option>
     {/each}
-  </select>
+  </NativeSelect>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
   <Button variant={on('bold') ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_bold()} title={m.drive_docx_bold_hint()} aria-pressed={on('bold')} {disabled} onclick={() => run(toggleFormat(marks.bold!))}><BoldIcon /></Button>
   <Button variant={on('italic') ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_italic()} title={m.drive_docx_italic_hint()} aria-pressed={on('italic')} {disabled} onclick={() => run(toggleFormat(marks.italic!))}><ItalicIcon /></Button>
@@ -171,8 +172,8 @@
   </label>
   <label class="inline-flex items-center gap-0.5" title={m.drive_docx_highlight()}>
     <HighlighterIcon class="size-4 text-muted-foreground" />
-    <select
-      class="h-7 w-24 rounded-md border bg-background px-1 text-xs"
+    <NativeSelect
+      containerClass="w-32"
       aria-label={m.drive_docx_highlight()}
       data-testid="docx-highlight"
       {disabled}
@@ -183,7 +184,7 @@
       {#each HIGHLIGHTS as h (h)}
         <option value={h} style="background:{HIGHLIGHT[h]}">{HIGHLIGHT_NAME[h]!()}</option>
       {/each}
-    </select>
+    </NativeSelect>
   </label>
   <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
   <Button variant={align === 'start' ? 'secondary' : 'ghost'} size="icon" aria-label={m.drive_docx_align_left()} title={m.drive_docx_align_left_hint()} aria-pressed={align === 'start'} {disabled} onclick={() => run(setAlign('left'))}><TextAlignStartIcon /></Button>
