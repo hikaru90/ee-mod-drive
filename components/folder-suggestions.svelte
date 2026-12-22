@@ -111,18 +111,18 @@
   }
 </script>
 
-<section class="mx-4 mt-3 flex flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3 sm:mx-6" aria-label={m.drive_suggest_title()} data-testid="drive-folder-suggestions">
+<section class="mx-4 mt-4 flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:mx-6" aria-label={m.drive_suggest_title()} data-testid="drive-folder-suggestions">
   <div class="flex flex-wrap items-center gap-2 text-sm">
-    <FolderInputIcon class="size-4 text-primary" aria-hidden="true" />
+    <FolderInputIcon class="size-4 shrink-0 text-primary" aria-hidden="true" />
     <button type="button" class="font-medium" onclick={() => (open = !open)} aria-expanded={open} data-testid="drive-folder-suggestions-toggle">
       {loaded ? m.drive_suggest_title_count({ count }) : m.drive_suggest_title()}
     </button>
-    <span class="flex-1"></span>
+    <span class="hidden flex-1 sm:block"></span>
     {#if open && count > 1}
-      <Button onclick={() => accept(allIds)} disabled={busy} data-testid="drive-folder-suggestions-accept-all">{m.drive_suggest_accept_all()}</Button>
+      <Button class="w-full sm:w-auto" onclick={() => accept(allIds)} disabled={busy} data-testid="drive-folder-suggestions-accept-all">{m.drive_suggest_accept_all()}</Button>
     {/if}
     <!-- The accent Button (the wish blue on the lit build): the feature is easy to miss otherwise (wish a8561995). -->
-    <Button variant="accent" onclick={refresh} disabled={busy} data-testid="drive-folder-suggestions-refresh">
+    <Button variant="accent" class="w-full sm:w-auto" onclick={refresh} disabled={busy} data-testid="drive-folder-suggestions-refresh">
       {busy ? m.drive_suggest_working() : m.drive_suggest_sort()}
     </Button>
   </div>

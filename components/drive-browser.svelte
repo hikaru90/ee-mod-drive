@@ -831,6 +831,8 @@
   bind:this={listEl}
   aria-label={m.drive_browser_region()}
 >
+  <!-- Phones: the folder and the view switch on one line, the search across the full width, then Upload and New (a new
+       folder is New's first item there); everything starts and ends on the same 16px edges. -->
   <header
     class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-6"
     data-testid="drive-toolbar"
@@ -838,7 +840,7 @@
     {#if !trashView}
       <nav
         aria-label={m.drive_browser_path_label()}
-        class="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-1 type-section sm:basis-auto"
+        class="flex min-w-0 flex-1 flex-wrap items-center gap-1 type-section"
         data-testid="drive-path"
       >
         <a
@@ -863,11 +865,11 @@
         {/each}
       </nav>
     {:else}
-      <Heading level={2} class="flex-1 basis-full sm:basis-auto">{m.drive_browser_trash()}</Heading>
+      <Heading level={2} class="flex-1">{m.drive_browser_trash()}</Heading>
     {/if}
 
     {#if showToolbar}
-      <form class="relative basis-full sm:basis-auto" onsubmit={submitSearch} role="search">
+      <form class="relative order-2 basis-full sm:order-none sm:basis-auto" onsubmit={submitSearch} role="search">
         <SearchIcon
           class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           strokeWidth={1.75}
@@ -884,11 +886,11 @@
         />
       </form>
       {#if canEdit}
-        <Button variant="outline" onclick={newFolder} data-testid="drive-new-folder-button">
+        <Button variant="outline" class="hidden sm:inline-flex" onclick={newFolder} data-testid="drive-new-folder-button">
           <FolderPlusIcon aria-hidden="true" />{m.drive_browser_new_folder()}
         </Button>
         <!-- Upload: the button itself picks files (several at once); ▾ also offers a whole folder. -->
-        <ButtonGroup.Root aria-label={m.drive_upload()} data-testid="drive-upload-group">
+        <ButtonGroup.Root class="order-3 sm:order-none" aria-label={m.drive_upload()} data-testid="drive-upload-group">
           <Button
             variant="outline"
             onclick={pickFiles}
@@ -939,7 +941,7 @@
         <DropdownMenu.Root bind:open={newMenuOpen}>
           <DropdownMenu.Trigger>
             {#snippet child({ props })}
-              <Button {...props} data-testid="drive-new">
+              <Button {...props} class="order-3 sm:order-none" data-testid="drive-new">
                 <PlusIcon aria-hidden="true" />{m.drive_browser_new()}
               </Button>
             {/snippet}
@@ -963,6 +965,7 @@
     {/if}
     <!-- List / Grid: the one sliding segmented control (PillTabs), icon + word. -->
     <PillTabs
+      class="order-1 sm:order-none"
       role="group"
       label={m.drive_browser_view()}
       current={view}
@@ -1175,7 +1178,7 @@
       <!-- Phones and narrow panes (wish 730c7a46): a normal table that scrolls sideways inside this
            listing (the drop zone scrolls), never squeezing the name; the checkbox and the name stay
            put while it scrolls (scoped styles below). -->
-      <div class="drive-list-frame px-2 @container sm:px-4">
+      <div class="drive-list-frame px-1 @container sm:px-3">
         <table class="drive-table w-full table-fixed text-sm" data-testid="drive-list">
           <thead class="sticky top-0 z-10 bg-background text-left text-xs text-muted-foreground">
             <tr class="border-b border-border">
@@ -1380,7 +1383,7 @@
       </div>
     {:else}
       <ul
-        class="grid grid-cols-2 gap-3 px-2 pt-3 sm:grid-cols-3 sm:px-4 @3xl:grid-cols-4 @5xl:grid-cols-6"
+        class="grid grid-cols-2 gap-3 px-4 pt-3 sm:grid-cols-3 sm:px-6 @3xl:grid-cols-4 @5xl:grid-cols-6"
         data-testid="drive-grid"
       >
         {#each visible as item (item.type + item.id)}
