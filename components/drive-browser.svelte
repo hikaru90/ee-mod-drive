@@ -1143,7 +1143,7 @@
         {/if}
         {#if !results && dropEnabled && (!isFiltered || activeOrigin === 'mine')}
           <p class="text-sm text-muted-foreground">{m.drive_browser_drop_or()}</p>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap justify-center gap-2">
             <Button
               variant="outline"
               onclick={newFolder}
