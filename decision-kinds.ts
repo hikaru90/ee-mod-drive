@@ -5,9 +5,9 @@ import type { DecisionKindSpecFull } from 'eigen-sdk/official'
  *
  * `drive.folder_fit` (wish b6549cf1, "sort loose files into folders"): does this loose file (one
  * at the top of a person's My drive) belong in this one of their folders? Which folder a file
- * belongs in is a closed set — the person's existing folders, or none — so it is Jev's, never a
+ * belongs in is a closed set — the person's existing folders, or none — so it is Clef's, never a
  * name heuristic. The set differs per person, so the kind asks the fixed yes/no per folder: a
- * `batch` kind, ONE Jev call per file whose state is the file and which asks one question per
+ * `batch` kind, ONE Clef call per file whose state is the file and which asks one question per
  * candidate folder (its path and what is in it). The folder with the most confident `fits` is
  * suggested; no `fits` at all is "none" (folder-suggest.ts).
  *
@@ -18,7 +18,7 @@ import type { DecisionKindSpecFull } from 'eigen-sdk/official'
  * A plain spec (drive is on the SDK): the core's catalog (modules/decision-kinds.ts) makes it a kind,
  * checking `task` against its AI-usage tasks; the module asks through `decisionLabelsOf(ctx)`.
  *
- * Jev reads names, types and dates — never a file's content. The log keeps the ids and the
+ * Clef reads names, types and dates — never a file's content. The log keeps the ids and the
  * names (the owner and admins read it; names are what Drive shows them anyway), never more.
  */
 

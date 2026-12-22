@@ -2030,7 +2030,7 @@ export function createDriveService(deps: DriveDeps) {
     },
 
     /**
-     * What "sort loose files into folders" puts to Jev, by plain facts only:
+     * What "sort loose files into folders" puts to Clef, by plain facts only:
      * the actor's loose files (live, not archived, made by people, at the top
      * of their own My drive; newest first, at most `fileLimit`) and their own
      * live folders in My drive (top level first, breadth-first, at most

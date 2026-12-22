@@ -24,7 +24,7 @@ import { createDriveService, type Actor } from './service'
 import { memoryDriveStore } from './store'
 
 /**
- * Sort loose files into folders (wish b6549cf1): Jev (drive.folder_fit, fits/does_not_fit per
+ * Sort loose files into folders (wish b6549cf1): Clef (drive.folder_fit, fits/does_not_fit per
  * folder) picks among the person's own folders; the most confident fit is a pending suggestion,
  * none is no suggestion. Nothing moves until accepted; dismissing never comes back.
  */
@@ -60,8 +60,8 @@ async function setup() {
   return { drive, invoices, acme, travel, loose, other }
 }
 
-/** Jev says `fits` with the given confidence for the folder ids named per file name; the rest does_not_fit. */
-function jev(fits: Record<string, Record<string, number>>) {
+/** Clef says `fits` with the given confidence for the folder ids named per file name; the rest does_not_fit. */
+function clef(fits: Record<string, Record<string, number>>) {
   let n = 0
   const fn = vi.fn(async (items: FolderFitInput[], _ownerId: string) =>
     items.map((i) => {
@@ -97,9 +97,9 @@ function deps(drive: FolderSuggestDeps['drive'], decide: FolderFitDecide, more: 
 }
 
 describe('refreshFolderSuggestions', () => {
-  it('asks Jev once per loose file of the person, one question per own folder, and keeps the most confident fit', async () => {
+  it('asks Clef once per loose file of the person, one question per own folder, and keeps the most confident fit', async () => {
     const s = await setup()
-    const decide = jev({ 'invoice-acme-11.pdf': { [s.invoices.id]: 0.7, [s.acme.id]: 0.95 } })
+    const decide = clef({ 'invoice-acme-11.pdf': { [s.invoices.id]: 0.7, [s.acme.id]: 0.95 } })
     const { d, store } = deps(s.drive, decide)
     const out = await refreshFolderSuggestions(d, alice)
     expect(decide).toHaveBeenCalledTimes(2)
@@ -115,9 +115,9 @@ describe('refreshFolderSuggestions', () => {
     expect((await s.drive.listFolder(alice, null)).items.filter((i) => i.type === 'file').map((f) => f.name).sort()).toEqual(['invoice-acme-11.pdf', 'notes.md'])
   })
 
-  it('no folders: Jev is not asked and nothing is suggested', async () => {
+  it('no folders: Clef is not asked and nothing is suggested', async () => {
     const s = await setup()
-    const decide = jev({})
+    const decide = clef({})
     const { d } = deps(s.drive, decide)
     const out = await refreshFolderSuggestions(d, bob)
     expect(decide).not.toHaveBeenCalled()
@@ -126,10 +126,10 @@ describe('refreshFolderSuggestions', () => {
 
   it('a dismissed pair is never asked about again', async () => {
     const s = await setup()
-    const { d } = deps(s.drive, jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
+    const { d } = deps(s.drive, clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
     const first = await refreshFolderSuggestions(d, alice)
     await dismissFolderSuggestions(d, alice, [first.suggestions[0]!.id])
-    const decide = jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } })
+    const decide = clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } })
     const again = await refreshFolderSuggestions({ ...d, decide }, alice)
     expect(again.suggestions).toEqual([])
     const asked = decide.mock.calls.flatMap(([items]) => items as FolderFitInput[]).filter((i) => i.file.id === s.loose.id)
@@ -140,7 +140,7 @@ describe('refreshFolderSuggestions', () => {
 describe('accept and dismiss', () => {
   it('accept moves the file into the folder and labels the decision fits; the suggestion is gone', async () => {
     const s = await setup()
-    const { d, label } = deps(s.drive, jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
+    const { d, label } = deps(s.drive, clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
     const { suggestions } = await refreshFolderSuggestions(d, alice)
     const out = await acceptFolderSuggestions(d, alice, [suggestions[0]!.id])
     expect(out.errors).toEqual([])
@@ -153,7 +153,7 @@ describe('accept and dismiss', () => {
 
   it('dismiss moves nothing and labels does_not_fit; another person cannot act on the suggestion', async () => {
     const s = await setup()
-    const { d, label } = deps(s.drive, jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
+    const { d, label } = deps(s.drive, clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
     const { suggestions } = await refreshFolderSuggestions(d, alice)
     expect((await acceptFolderSuggestions(d, bob, [suggestions[0]!.id])).errors).toHaveLength(1)
     const out = await dismissFolderSuggestions(d, alice, [suggestions[0]!.id])
@@ -164,7 +164,7 @@ describe('accept and dismiss', () => {
 
   it('a file moved by hand drops out of the list', async () => {
     const s = await setup()
-    const { d } = deps(s.drive, jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
+    const { d } = deps(s.drive, clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }))
     await refreshFolderSuggestions(d, alice)
     await s.drive.move(alice, 'file', s.loose.id, s.travel.id)
     expect(await listFolderSuggestions(d, alice)).toEqual([])
@@ -182,10 +182,10 @@ describe('new folders for loose files no folder fits', () => {
     return { ...s, a, b, c, embed }
   }
 
-  it('groups the files Jev fit nowhere by their vectors, the LLM names the group, and nothing moves', async () => {
+  it('groups the files Clef fit nowhere by their vectors, the LLM names the group, and nothing moves', async () => {
     const s = await receipts()
     const nameFolders = namer(['Reisekosten'])
-    const { d, store } = deps(s.drive, jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }), { embed: s.embed, nameFolders })
+    const { d, store } = deps(s.drive, clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }), { embed: s.embed, nameFolders })
     const out = await refreshFolderSuggestions(d, alice)
     // Only the files no existing folder fits are grouped (the Acme invoice went to its folder).
     const embedded = s.embed.mock.calls[0]![0].map((t) => /^Name: (.*)$/m.exec(t)![1])
@@ -201,10 +201,10 @@ describe('new folders for loose files no folder fits', () => {
     expect((await s.drive.listFolder(alice, null)).items.filter((i) => i.type === 'folder').map((f) => f.name).sort()).toEqual(['Invoices', 'Travel'])
   })
 
-  it('a person with no folders yet still gets new folders (Jev is not asked)', async () => {
+  it('a person with no folders yet still gets new folders (Clef is not asked)', async () => {
     const s = await setup()
     await s.drive.upload(bob, null, { name: 'bobs-2.md', bytes: text('c'), mime: null }, 'fail')
-    const decide = jev({})
+    const decide = clef({})
     const { d } = deps(s.drive, decide, { embed: vectors({ 'bobs.md': [1, 0], 'bobs-2.md': [1, 0.05] }), nameFolders: namer(['Notizen']) })
     const out = await refreshFolderSuggestions(d, bob)
     expect(decide).not.toHaveBeenCalled()
@@ -215,7 +215,7 @@ describe('new folders for loose files no folder fits', () => {
     const s = await setup()
     const embed = vectors()
     const nameFolders = namer()
-    const { d } = deps(s.drive, jev({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }), { embed, nameFolders })
+    const { d } = deps(s.drive, clef({ 'invoice-acme-11.pdf': { [s.acme.id]: 0.9 } }), { embed, nameFolders })
     const out = await refreshFolderSuggestions(d, alice)
     expect(embed).not.toHaveBeenCalled()
     expect(nameFolders).not.toHaveBeenCalled()
@@ -224,7 +224,7 @@ describe('new folders for loose files no folder fits', () => {
 
   it('accept creates the folder at the top of My drive and moves the files in; the suggestion is gone', async () => {
     const s = await receipts()
-    const { d, store } = deps(s.drive, jev({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
+    const { d, store } = deps(s.drive, clef({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
     const { newFolders } = await refreshFolderSuggestions(d, alice)
     const out = await acceptFolderSuggestions(d, alice, [newFolders[0]!.id])
     expect(out.errors).toEqual([])
@@ -241,7 +241,7 @@ describe('new folders for loose files no folder fits', () => {
 
   it('a top-level folder of that exact name made meanwhile is used instead of a second one', async () => {
     const s = await receipts()
-    const { d } = deps(s.drive, jev({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
+    const { d } = deps(s.drive, clef({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
     const { newFolders } = await refreshFolderSuggestions(d, alice)
     const made = await s.drive.createFolder(alice, null, 'Reisekosten')
     const out = await acceptFolderSuggestions(d, alice, [newFolders[0]!.id])
@@ -251,7 +251,7 @@ describe('new folders for loose files no folder fits', () => {
 
   it('a file moved away meanwhile is reported, the rest still move; fewer than two left drops the suggestion from the list', async () => {
     const s = await receipts()
-    const { d } = deps(s.drive, jev({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
+    const { d } = deps(s.drive, clef({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
     const { newFolders } = await refreshFolderSuggestions(d, alice)
     await s.drive.move(alice, 'file', s.a.id, s.travel.id)
     await s.drive.move(alice, 'file', s.b.id, s.travel.id)
@@ -263,7 +263,7 @@ describe('new folders for loose files no folder fits', () => {
 
   it('dismiss creates nothing, and the same files are not grouped again', async () => {
     const s = await receipts()
-    const { d } = deps(s.drive, jev({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
+    const { d } = deps(s.drive, clef({}), { embed: s.embed, nameFolders: namer(['Reisekosten']) })
     const { newFolders } = await refreshFolderSuggestions(d, alice)
     expect(await dismissFolderSuggestions(d, alice, [newFolders[0]!.id])).toEqual({ dismissed: [newFolders[0]!.id], errors: [] })
     expect((await s.drive.listFolder(alice, null)).items.filter((i) => i.type === 'folder')).toHaveLength(2)
@@ -273,7 +273,7 @@ describe('new folders for loose files no folder fits', () => {
 
   it('a name the LLM gives that is no usable folder name fails loud', async () => {
     const s = await receipts()
-    const { d } = deps(s.drive, jev({}), { embed: s.embed, nameFolders: vi.fn<NewFolderName>(async () => ['']) })
+    const { d } = deps(s.drive, clef({}), { embed: s.embed, nameFolders: vi.fn<NewFolderName>(async () => ['']) })
     await expect(refreshFolderSuggestions(d, alice)).rejects.toThrow(/folder name/)
   })
 })

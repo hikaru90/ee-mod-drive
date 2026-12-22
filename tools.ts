@@ -80,7 +80,7 @@ export type DriveToolDeps = {
   pdfDeps?: ExportPdfDeps
   /** Chromium launcher / probe behind artifacts.export_pptx (renders each slide to an image; tests inject a fake). */
   pptxDeps?: PptxRenderDeps
-  /** Sort loose files into folders: the suggestion store, Jev and the label (tests inject fakes). */
+  /** Sort loose files into folders: the suggestion store, Clef and the label (tests inject fakes). */
   folderSuggest?: Pick<FolderSuggestDeps, 'store' | 'decide' | 'label' | 'embed' | 'nameFolders'>
   /** The sandboxed view address behind artifacts.read view_url (tests inject a fake). */
   viewUrl?: (scope: ViewScope) => Promise<string>
@@ -372,7 +372,7 @@ function driveTools(opts: DriveToolDeps): ToolDescriptor[] {
       name: 'drive.folder_suggestions_refresh',
       module: DRIVE_MODULE_ID,
       summary:
-        'Look afresh at your loose files (the newest 20 at the top of your My drive) and suggest, for each, which of your existing folders it belongs in — or none (the decision model, Jev, one call per file; it reads names, types and dates, never content). Loose files no existing folder fits are grouped by similarity (embeddings) and each group of 2+ becomes a new-folder suggestion whose name the AI writes (`newFolders`). Replaces your open suggestions; moves and creates nothing. Dismissed suggestions are not made again.',
+        'Look afresh at your loose files (the newest 20 at the top of your My drive) and suggest, for each, which of your existing folders it belongs in — or none (the decision model, Clef, one call per file; it reads names, types and dates, never content). Loose files no existing folder fits are grouped by similarity (embeddings) and each group of 2+ becomes a new-folder suggestion whose name the AI writes (`newFolders`). Replaces your open suggestions; moves and creates nothing. Dismissed suggestions are not made again.',
       auditClass: 'mutate',
       activity: (_input: unknown, output: unknown) => {
         const o = output as { suggestions?: unknown[]; newFolders?: unknown[] } | undefined

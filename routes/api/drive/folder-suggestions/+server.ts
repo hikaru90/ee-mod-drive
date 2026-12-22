@@ -9,6 +9,6 @@ export const GET: RequestHandler = (event) =>
     return { suggestions: await listFolderSuggestions(deps, actor), newFolders: await listNewFolderSuggestions(deps, actor) }
   })
 
-/** POST: look afresh (Jev per loose file; new folders for the rest); replaces the open suggestions, moves nothing (drive.folder_suggestions_refresh). */
+/** POST: look afresh (Clef per loose file; new folders for the rest); replaces the open suggestions, moves nothing (drive.folder_suggestions_refresh). */
 export const POST: RequestHandler = (event) =>
   driveJson(event, async () => refreshFolderSuggestions(await liveFolderSuggestDeps(), requestActor(event)))

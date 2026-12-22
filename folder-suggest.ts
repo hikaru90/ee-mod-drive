@@ -9,16 +9,16 @@ import { DriveError, type Actor, type DriveService, type ItemView } from './serv
 
 /**
  * "Sort loose files into folders" (wish b6549cf1): too many files lie loose at the top of a
- * person's My drive. Refresh asks Jev, per loose file, which of the person's existing folders
+ * person's My drive. Refresh asks Clef, per loose file, which of the person's existing folders
  * it belongs in (decision kind drive.folder_fit: one call per file, one fits/does_not_fit
  * question per folder); the most confident `fits` becomes a pending suggestion, no `fits` is
  * "none" (no suggestion). Nothing moves until the person accepts — then the file moves and the
  * decision is labelled `fits`; dismissing labels it `does_not_fit` and that pair is not
- * suggested again. Plain facts pick what is asked about (folderSortCandidates); post-Jev code
+ * suggested again. Plain facts pick what is asked about (folderSortCandidates); post-Clef code
  * only picks the highest confidence and persists.
  *
  * New folders (wish: "also create and suggest new folders for loose files"): the loose files
- * Jev fit into NO existing folder (all `does_not_fit` — Jev's closed-set answer decides
+ * Clef fit into NO existing folder (all `does_not_fit` — Clef's closed-set answer decides
  * "existing vs new") are grouped by their embeddings (vectors: name, type, date — never
  * content; complete-link, every pair at least NEW_FOLDER_SIMILARITY alike, at least
  * NEW_FOLDER_MIN_FILES files). The LLM then only WRITES each group's folder name (one gateway
@@ -31,7 +31,7 @@ import { DriveError, type Actor, type DriveService, type ItemView } from './serv
  * suggested again.
  */
 
-/** Loose files one refresh asks about (one Jev call each), newest first. */
+/** Loose files one refresh asks about (one Clef call each), newest first. */
 export const FOLDER_SUGGEST_MAX_FILES = 20
 /** Folders a file is compared with (one question each in its call). */
 export const FOLDER_SUGGEST_MAX_FOLDERS = 40
@@ -90,7 +90,7 @@ export type NewFolderName = (
   ownerId: string,
 ) => Promise<string[]>
 
-/** One Jev call for one file: one result per item, in order. */
+/** One Clef call for one file: one result per item, in order. */
 export type FolderFitDecide = (
   items: FolderFitInput[],
   ownerId: string,
@@ -224,7 +224,7 @@ export function parseFolderNames(content: string, groups: number): string[] {
 }
 
 export type FolderSuggestRefresh = {
-  /** Loose files Jev was asked about. */
+  /** Loose files Clef was asked about. */
   considered: number
   /** More loose files than one refresh takes (the newest were asked about). */
   more: boolean
@@ -235,14 +235,14 @@ export type FolderSuggestRefresh = {
   newFolders: NewFolderSuggestionView[]
 }
 
-/** Asks Jev afresh about the person's loose files; the pending suggestions are replaced by the answer. */
+/** Asks Clef afresh about the person's loose files; the pending suggestions are replaced by the answer. */
 export async function refreshFolderSuggestions(deps: FolderSuggestDeps, actor: Actor): Promise<FolderSuggestRefresh> {
   const ownerId = ownerOf(actor)
   const at = (deps.now ?? (() => new Date()))()
   const { files, moreFiles, folders } = await candidates(deps.drive, actor, FOLDER_SUGGEST_MAX_FILES)
   const dismissed = new Set((await deps.store.byStatus(ownerId, 'dismissed')).map((r) => `${r.fileId}\u0000${r.folderId}`))
   const rows: FolderSuggestionRow[] = []
-  /** Files Jev fit into no existing folder (or there is none): the ones a new folder may take. */
+  /** Files Clef fit into no existing folder (or there is none): the ones a new folder may take. */
   const homeless: ItemView[] = []
   let considered = 0
   for (const file of files) {
@@ -484,7 +484,7 @@ export function dbFolderSuggestionStore(): FolderSuggestionStore {
   }
 }
 
-/** Live: Jev through the host's batch decision (enforced, no current judge), billed to the owner. */
+/** Live: Clef through the host's batch decision (enforced, no current judge), billed to the owner. */
 export const liveFolderFitDecide: FolderFitDecide = async (items, ownerId) => {
   const { driveFolderFit } = await import('./decision-kinds')
   const results = await decisionsOf(driveContext()).pickEach(
@@ -493,9 +493,9 @@ export const liveFolderFitDecide: FolderFitDecide = async (items, ownerId) => {
     { requestedBy: ownerId },
   )
   return results.map((r) => {
-    if (r.outcome !== 'decided') throw new Error(`drive.folder_fit: Jev gave no answer (${r.outcome}).`)
+    if (r.outcome !== 'decided') throw new Error(`drive.folder_fit: Clef gave no answer (${r.outcome}).`)
     const fits = r.distribution?.fits
-    if (typeof fits !== 'number') throw new Error('drive.folder_fit: Jev gave no confidence for "fits".')
+    if (typeof fits !== 'number') throw new Error('drive.folder_fit: Clef gave no confidence for "fits".')
     return { decisionId: r.decisionId, choice: r.choice, confidence: fits }
   })
 }

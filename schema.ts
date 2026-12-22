@@ -128,7 +128,7 @@ export const driveEditLock = pgTable('drive_edit_lock', {
 
 /**
  * "Sort loose files into folders" (migration 0207, wish b6549cf1): a suggestion to move one of a
- * person's loose files (at their My drive's top level) into one of their folders. Jev picked the
+ * person's loose files (at their My drive's top level) into one of their folders. Clef picked the
  * folder (decision kind drive.folder_fit, `decision_id`); nothing moves until the person accepts.
  * `pending` until accepted or dismissed; a dismissed pair is not suggested again.
  */
