@@ -831,8 +831,8 @@
   bind:this={listEl}
   aria-label={m.drive_browser_region()}
 >
-  <!-- Phones: the folder and the view switch on one line, the search across the full width, then Upload and New (a new
-       folder is New's first item there); everything starts and ends on the same 16px edges. -->
+  <!-- Phones and iPads: the folder and the view switch on one line, the search across the full width, then Upload and New (on a
+       phone a new folder is New's first item); everything starts and ends on the same 16px edges. -->
   <header
     class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-6"
     data-testid="drive-toolbar"
@@ -840,7 +840,7 @@
     {#if !trashView}
       <nav
         aria-label={m.drive_browser_path_label()}
-        class="flex min-w-0 flex-1 flex-wrap items-center gap-1 type-section"
+        class="flex min-w-0 flex-auto flex-wrap items-center gap-1 type-section"
         data-testid="drive-path"
       >
         <a
@@ -865,11 +865,11 @@
         {/each}
       </nav>
     {:else}
-      <Heading level={2} class="flex-1">{m.drive_browser_trash()}</Heading>
+      <Heading level={2} class="flex-auto">{m.drive_browser_trash()}</Heading>
     {/if}
 
     {#if showToolbar}
-      <form class="relative order-2 basis-full sm:order-none sm:basis-auto" onsubmit={submitSearch} role="search">
+      <form class="relative order-2 basis-full lg:order-none lg:basis-auto" onsubmit={submitSearch} role="search">
         <SearchIcon
           class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           strokeWidth={1.75}
@@ -877,7 +877,7 @@
         />
         <!-- Like the settings search, on the buttons' rim and corners (owner 2026-12-21): card fill, surface-rim edge, rounded-md. -->
         <Input
-          class="surface-rim border-0 bg-card pl-9 focus-visible:ring-2 sm:w-60 dark:bg-card"
+          class="surface-rim border-0 bg-card pl-9 focus-visible:ring-2 lg:w-60 dark:bg-card"
           dictation={false}
           placeholder={m.drive_browser_search_placeholder()}
           bind:value={search}
@@ -886,11 +886,11 @@
         />
       </form>
       {#if canEdit}
-        <Button variant="outline" class="hidden sm:inline-flex" onclick={newFolder} data-testid="drive-new-folder-button">
+        <Button variant="outline" class="order-3 hidden sm:inline-flex lg:order-none" onclick={newFolder} data-testid="drive-new-folder-button">
           <FolderPlusIcon aria-hidden="true" />{m.drive_browser_new_folder()}
         </Button>
         <!-- Upload: the button itself picks files (several at once); ▾ also offers a whole folder. -->
-        <ButtonGroup.Root class="order-3 sm:order-none" aria-label={m.drive_upload()} data-testid="drive-upload-group">
+        <ButtonGroup.Root class="order-3 lg:order-none" aria-label={m.drive_upload()} data-testid="drive-upload-group">
           <Button
             variant="outline"
             onclick={pickFiles}
@@ -941,7 +941,7 @@
         <DropdownMenu.Root bind:open={newMenuOpen}>
           <DropdownMenu.Trigger>
             {#snippet child({ props })}
-              <Button {...props} class="order-3 sm:order-none" data-testid="drive-new">
+              <Button {...props} class="order-3 lg:order-none" data-testid="drive-new">
                 <PlusIcon aria-hidden="true" />{m.drive_browser_new()}
               </Button>
             {/snippet}
@@ -965,7 +965,7 @@
     {/if}
     <!-- List / Grid: the one sliding segmented control (PillTabs), icon + word. -->
     <PillTabs
-      class="order-1 sm:order-none"
+      class="order-1 lg:order-none"
       role="group"
       label={m.drive_browser_view()}
       current={view}
