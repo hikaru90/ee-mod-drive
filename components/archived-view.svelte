@@ -158,7 +158,7 @@
 </script>
 
 <section
-  class="flex min-h-0 flex-1 flex-col"
+  class="flex archived-pane flex-col"
   data-testid="drive-archived"
   aria-label={m.drive_archived_title()}
   bind:this={listEl}
@@ -234,7 +234,7 @@
   </div>
 
   {#if selectedItems.length > 0}
-    <div class="px-4 pt-2 sm:px-6">
+    <div class="archived-selection bg-background px-4 pt-2 sm:px-6">
       <SelectionBar
         items={selectedItems}
         actions={bulkActions(selectedItems, 'archived')}
@@ -247,7 +247,7 @@
     </div>
   {/if}
 
-  <div class="min-h-0 flex-1 overflow-auto px-2 pb-10 sm:px-4">
+  <div class="archived-scroll relative px-2 pb-10 sm:px-4">
     {#if groups.length === 0}
       <div
         class="flex flex-col items-center gap-3 px-4 py-20 text-center"
@@ -408,3 +408,45 @@
     {/if}
   </div>
 </section>
+
+<style>
+  /* As in the listing (drive-browser.svelte): beside the rail the list scrolls, on a phone the page does. */
+  .archived-pane,
+  .archived-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+  .archived-scroll {
+    overflow: auto;
+  }
+  @container (max-width: 42rem) {
+    .archived-pane,
+    .archived-scroll {
+      flex: none;
+    }
+    .archived-scroll {
+      overflow: auto hidden;
+    }
+    .archived-selection {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-bottom: 0.5rem;
+    }
+  }
+  @media (max-height: 30rem) {
+    .archived-pane,
+    .archived-scroll {
+      flex: none;
+    }
+    .archived-scroll {
+      overflow: auto hidden;
+    }
+    .archived-selection {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-bottom: 0.5rem;
+    }
+  }
+</style>

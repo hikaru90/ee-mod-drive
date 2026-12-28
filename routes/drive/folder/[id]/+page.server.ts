@@ -10,12 +10,14 @@ export const load = (async (event) => {
   const q = event.url.searchParams.get('q')?.trim() ?? ''
   return drivePage(event, async () => {
     // The listing and a search don't depend on each other: one round trip, not two.
-    const [listing, results] = await Promise.all([drive.listFolder(actor, event.params.id), q ? drive.search(actor, q) : null])
+    const [listing, found] = await Promise.all([drive.listFolder(actor, event.params.id), q ? drive.searchOrSimilar(actor, q) : null])
+    const results = found?.items ?? null
     return {
       listing,
       root: listing.root,
       query: q,
       results,
+      similar: found?.similar ?? false,
       describe: await drive.describeItems(actor, results ?? listing.items),
     }
   })

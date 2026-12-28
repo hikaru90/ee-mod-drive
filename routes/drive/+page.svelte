@@ -27,6 +27,7 @@
   origin={data.origin}
   query={data.query}
   results={data.results}
+  similar={data.similar}
   describe={data.describe}
   emptyText={m.drive_page_home_empty()}
   emptyHint={m.drive_page_home_empty_hint()}

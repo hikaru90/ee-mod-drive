@@ -60,6 +60,22 @@ describe.skipIf(!url)('drive store (Postgres): archive state', () => {
     }
   }
 
+  it('liveNames names every folder and file that is not in the trash (what the search ranks)', async () => {
+    const { dbDriveStore: store } = await import('./db-store')
+    const f = folder()
+    await store.insertFolder(f)
+    const live = file(f.id, '2024-02-01T00:00:00Z')
+    const gone = { ...file(f.id, '2024-02-01T00:00:00Z'), trashedAt: at('2024-03-01T00:00:00Z') }
+    await store.insertFile(live)
+    await store.insertFile(gone)
+    const ours = new Set<string>([f.id, live.id, gone.id])
+    const names = (await store.liveNames()).filter((n) => ours.has(n.id))
+    expect(names).toEqual([
+      { type: 'folder', id: f.id, name: f.name, copied: false },
+      { type: 'file', id: live.id, name: live.name, copied: false },
+    ])
+  })
+
   it('stores the date a file records about itself, and refuses half a date', async () => {
     const { dbDriveStore: store } = await import('./db-store')
     const f = folder()

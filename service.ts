@@ -1,3 +1,4 @@
+import { rankNames, type NameMatch } from './name-search'
 import type { AccessLevel, DriveAccessPort, Grant, GrantSubject } from './access-port'
 import type { ModulePrivacyView, StagedBlob, StagingBlobStore } from 'eigen-sdk/official'
 import type { DriveFile, DriveFolder, DriveRevision, DriveStore } from './store'
@@ -220,6 +221,8 @@ export type ItemDescription = {
 export type SourceRootView = { source: string; folderId: string; name: string; href: string }
 
 export type Crumb = { id: string; name: string }
+/** One suggestion of Drive's search: the item, how its name matches, and where it is (as the actor may see it). */
+export type NameHit = ItemView & { match: NameMatch; root: PathRoot; path: Crumb[] }
 /** Where a path starts: "My drive", "Shared with me" or "Messages" (a conversation's attachment folder). */
 export type PathRoot = { label: string; href: string }
 /** The Drive overview's root (all top-level items); the UI shows it in its language (client/root-label.ts). */
@@ -326,6 +329,8 @@ function datedOf(f: DriveFile): ItemDated {
 }
 const byName = (a: ItemView, b: ItemView) => a.name.localeCompare(b.name)
 
+/** How many similar names a search that found nothing shows. */
+const SIMILAR_RESULTS_MAX = 50
 const NAME_MAX = 255
 
 /**
@@ -1219,6 +1224,51 @@ export function createDriveService(deps: DriveDeps) {
         }
       }
       return out
+    },
+
+    /**
+     * The `limit` items the actor can view whose names best match what was typed, typos included
+     * (name-search.ts ranks). Trash is left out, archived items are found and marked, as in `search`.
+     * Names are ranked first and access is checked from the best down, in growing batches, until
+     * enough are found: a keystroke reads the names once, not every item's rights.
+     */
+    async searchNames(actor: Actor, query: string, limit: number): Promise<NameHit[]> {
+      if (!query.trim()) return []
+      const ranked = rankNames(query, await store.liveNames())
+      const hits: NameHit[] = []
+      let size = Math.max(limit * 4, 50)
+      for (let from = 0; from < ranked.length && hits.length < limit; from += size, size *= 4) {
+        const batch = ranked.slice(from, from + size)
+        const ids = (type: ItemType) => batch.filter((r) => r.item.type === type).map((r) => r.item.id)
+        const [folders, files] = await Promise.all([store.getFolders(ids('folder')), store.getFiles(ids('file'))])
+        const views = new Map((await visible(actor, { folders, files }, { archived: 'include' })).map((v) => [`${v.type}:${v.id}`, v]))
+        const found = batch.flatMap(({ item, match }) => {
+          const view = views.get(`${item.type}:${item.id}`)
+          return view ? [{ view, match }] : []
+        }).slice(0, limit - hits.length)
+        const map = await folderMapFor(found.map(({ view }) => view.parentId))
+        const above = await archivedAboveEach(actor, found.map(({ view }) => view.parentId))
+        const rows = new Map<string, DriveFolder | DriveFile>([
+          ...folders.map((f): [string, DriveFolder] => [`folder:${f.id}`, f]),
+          ...files.map((f): [string, DriveFile] => [`file:${f.id}`, f]),
+        ])
+        for (const [i, { view, match }] of found.entries()) {
+          const where = await pathFor(actor, chainIn(map, view.parentId).reverse(), rows.get(`${view.type}:${view.id}`)!)
+          hits.push({ ...view, inArchive: view.archivedAt !== null || above[i] !== null, match, ...where })
+        }
+      }
+      return hits
+    },
+
+    /**
+     * What the search field finds on Enter: every item whose name contains the words typed; when there
+     * is none, the similar names instead, and `similar` says so.
+     */
+    async searchOrSimilar(actor: Actor, query: string): Promise<{ items: ItemView[]; similar: boolean }> {
+      const items = await service.search(actor, query)
+      if (items.length > 0) return { items, similar: false }
+      const close = await service.searchNames(actor, query, SIMILAR_RESULTS_MAX)
+      return { items: close, similar: close.length > 0 }
     },
 
     async search(actor: Actor, query: string): Promise<ItemView[]> {

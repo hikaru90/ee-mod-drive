@@ -47,7 +47,7 @@ import { createDriveSheetRulesTools } from './sheet-rules-tools'
 import { createDriveSheetTools } from './sheet-tools'
 
 /**
- * drive.* kernel tools: list a folder, read a text file, write a Markdown/CSV
+ * drive.* kernel tools: list a folder, find items by name, read a text file, write a Markdown/CSV
  * file (a new revision), archive and unarchive, list the archive, and ask for
  * archive suggestions. Every call runs through the Drive service's access
  * checks as the calling principal: a person with their own access — also when
@@ -94,6 +94,10 @@ async function liveViewUrl(scope: ViewScope): Promise<string> {
 export const ARCHIVE_BATCH_MAX = 100
 
 const listInput = z.object({ folder_id: z.string().min(1).nullable().optional() }).strict()
+/** How many items drive.search answers at most, and unless asked otherwise. */
+export const SEARCH_MAX = 50
+const SEARCH_DEFAULT = 20
+const searchInput = z.object({ query: z.string().trim().min(1).max(255), limit: z.number().int().min(1).max(SEARCH_MAX).optional() }).strict()
 const readInput = z.object({ file_id: z.string().min(1) }).strict()
 /** drive.read returns at most 2 MB of text: more would flood the agent's context; the file stays downloadable. */
 export const DRIVE_READ_MAX_BYTES = 2 * 1024 * 1024
@@ -216,6 +220,19 @@ function driveTools(opts: DriveToolDeps): ToolDescriptor[] {
         const i = listInput.parse(input)
         const out = await (await service()).listFolder(actorOf(ctx), i.folder_id ?? null)
         return { folder: out.folder, path: out.path, items: out.items }
+      },
+    },
+    {
+      name: 'drive.search',
+      module: DRIVE_MODULE_ID,
+      summary:
+        `Find Drive files and folders by name, typos included (query; limit, ${SEARCH_DEFAULT} unless given, at most ${SEARCH_MAX}): best match first, each with its id, type, where it is (root and path) and how the name matches (exact, prefix, word, contains, similar). Searches everything you can open, in every folder; what is in the trash is left out, archived items are marked (inArchive). It looks at names, not at what is in the files.`,
+      auditClass: 'read',
+      inputSchema: searchInput,
+      permission: { roles: DRIVE_ROLES },
+      handler: async (ctx, input) => {
+        const i = searchInput.parse(input)
+        return { items: await (await service()).searchNames(actorOf(ctx), i.query, i.limit ?? SEARCH_DEFAULT) }
       },
     },
     {

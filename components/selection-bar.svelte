@@ -81,7 +81,8 @@
   <span class="font-medium tabular-nums" role="status" data-testid="drive-selection-count"
     >{m.drive_selected_count({ count: items.length })}</span
   >
-  <span class="flex flex-wrap items-center gap-1">
+  <!-- Phones: the acts under the count and Clear, never Clear alone on a third line. -->
+  <span class="order-last flex basis-full flex-wrap items-center gap-1 sm:order-none sm:basis-auto">
     {#each actions as action (action)}
       {@const Icon = ICON[action]}
       <button

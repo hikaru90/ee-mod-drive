@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'eigen-sdk/official/ui/types'
 import { readerLocale } from 'eigen-sdk/official'
 import { localizeDriveError } from '../../../../../../service'
+import { thumbnailOf } from '../../../../../../thumbnail'
 import { error } from '@sveltejs/kit'
 import { z } from 'zod'
 import {
@@ -33,6 +34,8 @@ import {
  * by side in the revisions panel); SVG then keeps its own type for <img>,
  * still under the sandboxing CSP, so it never runs as a document.
  *
+ * ?thumb=1: an image as a small WebP for lists and cards (thumbnail.ts), read with the same access.
+ *
  * The file's bytes: inline for the preview (images, PDF in the browser's
  * viewer), as an attachment with ?download=1. Markdown/HTML/SVG are never
  * served inline as active content: nosniff + a sandboxing CSP (except
@@ -47,6 +50,19 @@ export const GET: RequestHandler = async (event) => {
   try {
     const revisionId = event.url.searchParams.get('revision')
     const drive = await driveService()
+    if (event.url.searchParams.get('thumb') === '1') {
+      const { file, bytes } = await drive.readFile(actor, event.params.id)
+      const small = await thumbnailOf(bytes, file.name)
+      return new Response(small.slice().buffer as ArrayBuffer, {
+        headers: {
+          'content-type': 'image/webp',
+          'content-length': String(small.byteLength),
+          'x-content-type-options': 'nosniff',
+          // The address names the version (`v`), so a changed file has a new one.
+          'cache-control': 'private, max-age=3600',
+        },
+      })
+    }
     if (!revisionId && event.url.searchParams.get('download') !== '1') {
       const video = await videoResponse(event, drive)
       if (video) return video

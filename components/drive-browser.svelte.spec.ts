@@ -334,7 +334,7 @@ describe('drive-browser: the full-width listing', () => {
     await expect.element(page.getByTestId('drive-row').nth(1)).toBeInTheDocument()
     const thumbs = page.getByTestId('drive-list-thumb')
     expect(thumbs.elements()).toHaveLength(1)
-    await expect.element(thumbs).toHaveAttribute('src', '/api/drive/files/i1/content')
+    await expect.element(thumbs).toHaveAttribute('src', `/api/drive/files/i1/content?thumb=1&v=${Date.parse(at)}`)
   })
 
   it('switches to a grid with image previews, and remembers the choice in this browser', async () => {
@@ -345,7 +345,7 @@ describe('drive-browser: the full-width listing', () => {
     await expect.element(page.getByTestId('drive-grid')).toBeInTheDocument()
     await expect
       .element(page.getByTestId('drive-thumb'))
-      .toHaveAttribute('src', '/api/drive/files/i1/content')
+      .toHaveAttribute('src', `/api/drive/files/i1/content?thumb=1&v=${Date.parse(at)}`)
     expect(page.getByTestId('drive-row').elements()).toHaveLength(2)
     expect(localStorage.getItem('drive-view')).toBe('grid')
     await expect
@@ -1269,6 +1269,41 @@ describe('drive-browser on a phone (wish 730c7a46)', () => {
     // Scrolled all the way to the actions, the checkbox and the name are still there (sticky).
     expect(shown.left).toBeGreaterThanOrEqual(box.left)
     expect(shown.left).toBeLessThan(box.left + 120)
+  })
+
+  /** The shell's page pane, 700px high: a size container that scrolls, the Drive layout's column in it. */
+  const inPane = (width: number) => {
+    const pane = document.createElement('div')
+    pane.style.cssText = `container-type:inline-size;display:flex;flex-direction:column;overflow:hidden auto;width:${width}px;height:700px;position:relative`
+    document.body.append(pane)
+    return pane
+  }
+  const layout = '[data-testid="drive-browser"]{display:flex;flex-direction:column;position:relative}.sr-only,.relative{position:relative}'
+
+  it('on a phone the page itself scrolls, so a finger anywhere on it moves the list (wish 76e3fc84); beside the rail only the list does', async () => {
+    const sheet = document.createElement('style')
+    sheet.textContent = layout
+    document.head.append(sheet)
+    const many = Array.from({ length: 60 }, (_, i) => long(i))
+    const phone = inPane(374)
+    const desk = inPane(900)
+    try {
+      const first = render(DriveBrowser, { ...overview(many), target: phone } as never)
+      const inPhone = phone.querySelector<HTMLElement>('[data-testid="drive-dropzone"]')!
+      expect(phone.scrollHeight).toBeGreaterThan(phone.clientHeight + 500)
+      expect(inPhone.scrollHeight).toBe(inPhone.clientHeight)
+      // A finger resting on a row before it scrolls must not pick the row up; this test's pointer is a mouse, so it may.
+      expect(phone.querySelector('[data-testid="drive-row"]')!.getAttribute('draggable')).toBe('true')
+      await first.unmount()
+      render(DriveBrowser, { ...overview(many), target: desk } as never)
+      const inDesk = desk.querySelector<HTMLElement>('[data-testid="drive-dropzone"]')!
+      expect(inDesk.scrollHeight).toBeGreaterThan(inDesk.clientHeight + 500)
+      expect(desk.scrollHeight).toBe(desk.clientHeight)
+    } finally {
+      sheet.remove()
+      phone.remove()
+      desk.remove()
+    }
   })
 
   it('a sideways swipe on the list scrolls it; the shell only gets it when there is nothing left to scroll that way', async () => {

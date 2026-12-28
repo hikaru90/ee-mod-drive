@@ -58,6 +58,18 @@ describe('drive.* tools', () => {
     await expect(tool('drive.write_text').handler(human('bob'), { file_id: doc.id, content: 'x' })).rejects.toMatchObject({ code: 'forbidden' })
   })
 
+  it('drive.search finds a name despite a typo, says where it is, and only what the person may open', async () => {
+    const { drive, tool, human } = await setup()
+    const alice = { kind: 'user' as const, userId: 'alice' }
+    const folder = await drive.createFolder(alice, null, 'Kunden')
+    await drive.createDocument(alice, folder.id, 'md', 'Vertrag Weber')
+    expect(await tool('drive.search').handler(human('alice'), { query: 'Vertag' })).toMatchObject({
+      items: [{ name: 'Vertrag Weber.md', type: 'file', match: 'similar', root: { label: 'My drive' }, path: [{ name: 'Kunden' }] }],
+    })
+    expect(await tool('drive.search').handler(human('bob'), { query: 'Vertag' })).toEqual({ items: [] })
+    await expect(tool('drive.search').handler(human('alice'), { query: ' ' })).rejects.toThrow()
+  })
+
   it('the agent lists, reads and writes (a new revision)', async () => {
     const { drive, tool, agent } = await setup()
     const doc = await drive.createDocument({ kind: 'user', userId: 'alice' }, null, 'csv', 'budget')

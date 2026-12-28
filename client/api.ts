@@ -34,6 +34,8 @@ export type DriveItem = {
   originLabel?: string
 }
 export type Crumb = { id: string; name: string }
+/** A suggestion of the search field: the item and where it is. */
+export type NameHit = DriveItem & { root: PathRoot; path: Crumb[]; match: 'exact' | 'prefix' | 'word' | 'contains' | 'similar' }
 /** One folder's archived items in the Archived view. */
 export type ArchiveGroup = {
   key: string
@@ -211,6 +213,9 @@ export const driveApi = {
       items: DriveItem[]
       canEdit: boolean
     }>(`/api/drive/folders?parent=${encodeURIComponent(parentId ?? '')}`),
+  /** The best matches for a name while it is typed, typos included (drive.search). */
+  searchNames: (query: string, signal: AbortSignal) =>
+    call<{ items: NameHit[] }>(`/api/drive/search?q=${encodeURIComponent(query)}`, { signal }),
   createFolder: (parentId: string | null, name: string) =>
     call<DriveItem>('/api/drive/folders', send('POST', { parentId, name })),
   createDocument: (folderId: string | null, kind: 'md' | 'csv' | 'xlsx', name?: string) =>

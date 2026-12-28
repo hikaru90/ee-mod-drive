@@ -36,6 +36,16 @@ export function hasThumbnail(item: Pick<DriveItem, 'type' | 'name' | 'mime'>): b
   return driveItemKind(item) === 'image' && item.mime !== 'image/svg+xml'
 }
 
+/** Formats the server makes a small picture of (thumbnail.ts); a browser may show others (HEIC, BMP) itself, from the file. */
+const SMALL_PICTURE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/tiff'])
+
+/** Where a row's or card's picture comes from: the small version of this version of the file. */
+export function thumbnailHref(item: Pick<DriveItem, 'id' | 'mime' | 'updatedAt'>): string {
+  const content = `/api/drive/files/${item.id}/content`
+  if (!SMALL_PICTURE_MIME.has(item.mime ?? '')) return content
+  return `${content}?thumb=1&v=${new Date(item.updatedAt).getTime()}`
+}
+
 /** Plain-text formats a card shows the opening of (beyond .md/.txt and .csv). */
 const TEXT_PREVIEW_EXT = new Set([
   'markdown',

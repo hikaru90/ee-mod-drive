@@ -2,6 +2,7 @@ import type { EditLock, EditLockStore } from './locks'
 import type { DriveFile, DriveFolder, DriveRevision, DriveSourceRow, DriveStore } from './store'
 import { and, asc, eq, ilike, inArray, isNotNull, isNull, like, lt, or, sql } from 'drizzle-orm'
 import type { DriveDatabase as DriveDb } from './db'
+import type { NamedItem } from './name-search'
 import { driveEditLock, driveFile, driveFolder, driveRevision, driveRevisionOff, driveSourceItems } from './schema'
 import { driveDb } from './db'
 
@@ -103,6 +104,16 @@ export function makeDbDriveStore(resolveDb: () => Promise<DriveDatabase> | Drive
         db.select().from(driveFile).where(ilike(driveFile.name, pattern)),
       ])
       return { folders: folders as DriveFolder[], files: files as DriveFile[] }
+    },
+    async liveNames() {
+      const db = await resolveDb()
+      const [folders, files] = await Promise.all([
+        db.select({ id: driveFolder.id, name: driveFolder.name, source: driveFolder.source }).from(driveFolder).where(isNull(driveFolder.trashedAt)),
+        db.select({ id: driveFile.id, name: driveFile.name, source: driveFile.source }).from(driveFile).where(isNull(driveFile.trashedAt)),
+      ])
+      const named = (type: NamedItem['type'], rows: typeof folders): NamedItem[] =>
+        rows.map((r) => ({ type, id: r.id, name: r.name, copied: r.source !== null }))
+      return [...named('folder', folders), ...named('file', files)]
     },
     async listArchived() {
       const db = await resolveDb()

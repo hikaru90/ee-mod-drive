@@ -119,6 +119,41 @@ describe('drive: folders, files and the creator', () => {
     )
   })
 
+  it('searchNames: best names first, the trash left out, archived marked, a shared file without the folders above it', async () => {
+    const { drive } = await setup()
+    const secret = await drive.createFolder(alice, null, 'Geheim')
+    const shared = await drive.createDocument(alice, secret.id, 'md', 'Rechnung Weber')
+    const own = await drive.createDocument(bob, null, 'md', 'Alte Rechnung')
+    const trashed = await drive.createFolder(bob, null, 'Weg')
+    await drive.createDocument(bob, trashed.id, 'md', 'Rechnung im Papierkorb')
+    await drive.moveToTrash(bob, 'folder', trashed.id)
+    await drive.archiveMany(bob, [{ type: 'file', id: own.id }])
+    await share(drive, 'file', shared.id, [{ subject: { kind: 'user', userId: 'bob' }, level: 'view' }])
+    for (const typed of ['Rechnung', 'Rechnugn']) {
+      const hits = await drive.searchNames(bob, typed, 8)
+      expect(hits.map((h) => h.name).sort()).toEqual(['Alte Rechnung.md', 'Rechnung Weber.md'])
+      expect(hits.find((h) => h.id === shared.id)).toMatchObject({ root: { label: 'Shared with me' }, path: [], inArchive: false })
+      expect(hits.find((h) => h.id === own.id)).toMatchObject({ root: { label: 'My drive' }, inArchive: true })
+    }
+    expect((await drive.searchNames(bob, 'Rechnung', 8))[0]!.name).toBe('Rechnung Weber.md')
+    expect(await drive.searchNames(stranger, 'Rechnung', 8)).toEqual([])
+  })
+
+  it('searchNames reaches past many better names the person may not see', async () => {
+    const { drive } = await setup()
+    for (let i = 0; i < 120; i++) await drive.createFolder(alice, null, `Plan ${i}`)
+    const mine = await drive.createFolder(bob, null, 'Der ganz lange Plan')
+    expect((await drive.searchNames(bob, 'Plan', 3)).map((h) => h.id)).toEqual([mine.id])
+  })
+
+  it('searchOrSimilar: the names that contain the words, else the similar ones and says so', async () => {
+    const { drive } = await setup()
+    await drive.createFolder(alice, null, 'Verträge')
+    expect(await drive.searchOrSimilar(alice, 'vertr')).toMatchObject({ similar: false, items: [{ name: 'Verträge' }] })
+    expect(await drive.searchOrSimilar(alice, 'Vertarge')).toMatchObject({ similar: true, items: [{ name: 'Verträge' }] })
+    expect(await drive.searchOrSimilar(alice, 'Zugspitze')).toEqual({ similar: false, items: [] })
+  })
+
   it('a folder never moves into itself or below itself', async () => {
     const { drive } = await setup()
     const a = await drive.createFolder(alice, null, 'A')

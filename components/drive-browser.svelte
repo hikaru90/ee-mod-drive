@@ -9,19 +9,16 @@
   import FolderPlusIcon from '@lucide/svelte/icons/folder-plus'
   import FolderUpIcon from '@lucide/svelte/icons/folder-up'
   import HardDriveIcon from '@lucide/svelte/icons/hard-drive'
-  import ImageIcon from '@lucide/svelte/icons/image'
   import LayoutGridIcon from '@lucide/svelte/icons/layout-grid'
   import ListIcon from '@lucide/svelte/icons/list'
   import LockIcon from '@lucide/svelte/icons/lock'
   import MessageSquareIcon from '@lucide/svelte/icons/message-square'
   import PlusIcon from '@lucide/svelte/icons/plus'
-  import PresentationIcon from '@lucide/svelte/icons/presentation'
-  import SearchIcon from '@lucide/svelte/icons/search'
   import SheetIcon from '@lucide/svelte/icons/sheet'
   import UploadIcon from '@lucide/svelte/icons/upload'
   import UsersIcon from '@lucide/svelte/icons/users'
   import { onMount } from 'svelte'
-  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, Checkbox, DropdownMenu, Input, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf, Heading, Text } from 'eigen-sdk/official/ui'
+  import { afterNavigate, beforeNavigate, goto, invalidate, resolve, ErrorNotice, Button, ButtonGroup, Checkbox, DropdownMenu, PillTabs, PresenceStack, nextSort, sortRows, type SortState, SortableHead, oneOf, rememberedValue, sortStateOf, Heading, Text } from 'eigen-sdk/official/ui'
   import {
     driveApi,
     formatSize,
@@ -37,12 +34,14 @@
     intlLocale,
     driveItemKind,
     hasThumbnail,
+    thumbnailHref,
     textPreviewOf,
     initialsOf,
     shortWhen,
     type DriveItemKind,
   } from '../client/display'
   import { driveUploads } from '../client/drive-uploads'
+  import { ITEM_ICONS } from '../client/item-icons'
   import {
     bulkActions,
     clickSelect,
@@ -60,6 +59,7 @@
   import type { CompanyPresence } from 'eigen-sdk/official/ui'
   import { DRIVE_LISTING, DRIVE_STORAGE } from '../invalidation'
   import DriveItemActions from './drive-item-actions.svelte'
+  import DriveSearch from './drive-search.svelte'
   import DriveTextPreview from './drive-text-preview.svelte'
   import NameDialog from './name-dialog.svelte'
   import SelectionBar from './selection-bar.svelte'
@@ -103,6 +103,7 @@
     origin = null,
     query = '',
     results = null,
+    similar = false,
     describe = {},
     emptyText = m.drive_browser_empty(),
     emptyHint = null,
@@ -121,6 +122,8 @@
     origin?: string | null
     query?: string
     results?: Listed[] | null
+    /** No name contains the query: `results` are the similar ones. */
+    similar?: boolean
     /** Owner names and sharing per item, keyed `type:id` (the server's describeItems). */
     describe?: Record<string, ItemDescription>
     emptyText?: string
@@ -176,6 +179,11 @@
   let fileInput = $state<HTMLInputElement | null>(null)
   let listEl = $state<HTMLElement | null>(null)
   let folderInput = $state<HTMLInputElement | null>(null)
+  /**
+   * Whether rows can be dragged: not on a phone, where a finger resting on one before it scrolls
+   * picked the row up instead (wish 76e3fc84). Moving is a button on every row there.
+   */
+  let rowsDrag = $state(true)
   /** The Drive row being dragged (a move), while it is. */
   let draggedItem = $state<Listed | null>(null)
   /** The folder row under the current drag, when it takes the drop. */
@@ -345,7 +353,7 @@
   /** A folder row that takes drops: one the person may edit, never the item being dragged itself. */
   const takesDrops = (item: Listed) =>
     dropEnabled && item.type === 'folder' && item.canEdit === true && item.id !== draggedItem?.id
-  const draggable = (item: Listed) => !trashView && item.canEdit === true
+  const draggable = (item: Listed) => rowsDrag && !trashView && item.canEdit === true
 
   // A new place (folder, search, another list) starts with nothing selected.
   afterNavigate(() => clearSelection())
@@ -380,6 +388,7 @@
   }
 
   onMount(() => {
+    rowsDrag = !matchMedia('(pointer: coarse) and (max-width: 47.99rem)').matches
     // Uploads outlive this page (the tab's manager): follow them, and refresh this listing for them.
     const manager = driveUploads()
     uploads = manager
@@ -498,7 +507,6 @@
   const fileHref = (id: string) => resolve(`/drive/file/${id}`)
   const openHref = (item: DriveItem) =>
     item.type === 'folder' ? folderHref(item.id) : fileHref(item.id)
-  const contentHref = (item: DriveItem) => `/api/drive/files/${item.id}/content`
   const hereHref = () => (folderId ? folderHref(folderId) : resolve('/drive'))
 
   async function run<T>(act: () => Promise<T>, ok?: string | ((out: T) => string)) {
@@ -674,24 +682,12 @@
     }
   }
 
-  function submitSearch(event: SubmitEvent) {
-    event.preventDefault()
+  function submitSearch() {
     paging = { of: null, page: 1 }
     const q = search.trim()
     void goto(q ? `${hereHref()}?q=${encodeURIComponent(q)}` : hereHref(), { keepFocus: true })
   }
 
-  const ICONS: Record<DriveItemKind, typeof FileIcon> = {
-    folder: FolderIcon,
-    document: FileTextIcon,
-    table: SheetIcon,
-    image: ImageIcon,
-    pdf: FileTextIcon,
-    word: FileTextIcon,
-    slides: PresentationIcon,
-    sheet: SheetIcon,
-    file: FileIcon,
-  }
   /** Kind tiles in the brand palette (docs/brand-palette.md): tinted square, foreground icon. */
   const TILE: Record<DriveItemKind, string> = {
     folder: 'bg-primary/10 text-primary',
@@ -822,7 +818,7 @@
 {/snippet}
 
 <section
-  class="relative flex min-h-0 flex-1 flex-col"
+  class="drive-pane relative flex flex-col"
   data-testid="drive-browser"
   ondragenter={onDragEnter}
   ondragover={onDragOver}
@@ -869,22 +865,7 @@
     {/if}
 
     {#if showToolbar}
-      <form class="relative order-2 basis-full lg:order-none lg:basis-auto" onsubmit={submitSearch} role="search">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
-        <!-- Like the settings search, on the buttons' rim and corners (owner 2026-12-21): card fill, surface-rim edge, rounded-md. -->
-        <Input
-          class="surface-rim border-0 bg-card pl-9 focus-visible:ring-2 lg:w-60 dark:bg-card"
-          dictation={false}
-          placeholder={m.drive_browser_search_placeholder()}
-          bind:value={search}
-          aria-label={m.drive_browser_search_label()}
-          data-testid="drive-search"
-        />
-      </form>
+      <DriveSearch bind:value={search} onsubmit={submitSearch} />
       {#if canEdit}
         <Button variant="outline" class="order-3 hidden sm:inline-flex lg:order-none" onclick={newFolder} data-testid="drive-new-folder-button">
           <FolderPlusIcon aria-hidden="true" />{m.drive_browser_new_folder()}
@@ -965,13 +946,13 @@
     {/if}
     <!-- List / Grid: the one sliding segmented control (PillTabs), icon + word. -->
     <PillTabs
-      class="order-1 lg:order-none"
+      class="drive-view-switch order-1 lg:order-none"
       role="group"
       label={m.drive_browser_view()}
       current={view}
       tabs={[
-        { id: 'list', label: m.drive_browser_view_list(), icon: ListIcon },
-        { id: 'grid', label: m.drive_browser_view_grid(), icon: LayoutGridIcon },
+        { id: 'list', label: m.drive_browser_view_list(), title: m.drive_browser_view_list(), icon: ListIcon },
+        { id: 'grid', label: m.drive_browser_view_grid(), title: m.drive_browser_view_grid(), icon: LayoutGridIcon },
       ]}
       tabTestId={(id) => `drive-view-${id}`}
       onselect={(id) => setView(id)}
@@ -1017,7 +998,7 @@
           </Button>
         {/each}
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <PillTabs
           role="group"
           label={m.drive_browser_filter_type()}
@@ -1027,7 +1008,7 @@
           tabTestId={(id) => `drive-type-${id}`}
           onselect={(id) => selectKind(id)}
         />
-        <span class="text-xs text-muted-foreground tabular-nums" data-testid="drive-visible-count">
+        <span class="text-xs whitespace-nowrap text-muted-foreground tabular-nums" data-testid="drive-visible-count">
           {isFiltered
             ? listed.length === 1
               ? m.drive_browser_count_filtered_one({ shown: shown.length, total: listed.length })
@@ -1085,16 +1066,20 @@
     {/if}
     {#if results}
       <p class="text-sm text-muted-foreground" data-testid="drive-search-summary">
-        {results.length === 1
-          ? m.drive_browser_results_one({ count: results.length, query })
-          : m.drive_browser_results_many({ count: results.length, query })} ·
+        {similar
+          ? results.length === 1
+            ? m.drive_browser_results_similar_one({ count: results.length, query })
+            : m.drive_browser_results_similar_many({ count: results.length, query })
+          : results.length === 1
+            ? m.drive_browser_results_one({ count: results.length, query })
+            : m.drive_browser_results_many({ count: results.length, query })} ·
         <a href={hereHref()} class="underline-offset-2 hover:underline">{m.drive_browser_results_clear()}</a>
       </p>
     {/if}
   </div>
 
   {#if selectedItems.length > 0}
-    <div class="px-4 pt-2 sm:px-6">
+    <div class="drive-selection bg-background px-4 pt-2 sm:px-6">
       <SelectionBar
         items={selectedItems}
         actions={selectActions}
@@ -1107,7 +1092,7 @@
     </div>
   {/if}
 
-  <div class="drive-scroll min-h-0 flex-1 pb-10" data-testid="drive-dropzone">
+  <div class="drive-scroll relative pb-10" data-testid="drive-dropzone">
     {#if shown.length === 0}
       <div
         class="flex flex-col items-center gap-3 px-4 py-20 text-center"
@@ -1227,7 +1212,7 @@
           <tbody>
             {#each visible as item (item.type + item.id)}
               {@const kind = driveItemKind(item)}
-              {@const Icon = ICONS[kind]}
+              {@const Icon = ITEM_ICONS[kind]}
               {@const thumb = hasThumbnail(item) && !trashView}
               {@const desc = descOf(item)}
               {@const picked = selection.keys.has(selKey(item))}
@@ -1266,7 +1251,7 @@
                     >
                       {#if thumb}
                         <img
-                          src={contentHref(item)}
+                          src={thumbnailHref(item)}
                           alt=""
                           loading="lazy"
                           decoding="async"
@@ -1385,7 +1370,7 @@
       >
         {#each visible as item (item.type + item.id)}
           {@const kind = driveItemKind(item)}
-          {@const Icon = ICONS[kind]}
+          {@const Icon = ITEM_ICONS[kind]}
           {@const thumb = hasThumbnail(item) && !trashView}
           {@const textPreview = trashView ? null : textPreviewOf(item)}
           {@const desc = descOf(item)}
@@ -1419,9 +1404,10 @@
             >
               {#if thumb}
                 <img
-                  src={contentHref(item)}
+                  src={thumbnailHref(item)}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                   class="size-full object-cover"
                   data-testid="drive-thumb"
                 />
@@ -1611,9 +1597,64 @@
    * the listing the checkbox and the name stay at the left edge and the badges show as icons.
    * Sticky cells need a background of their own: the row's tints mixed onto the page's.
    */
-  /* The listing's one scroller, both ways: the shell's side-swipe leaves a swipe it can still scroll to it. */
+  /*
+   * Beside the rail the pane keeps its height and the listing is the one scroller, both ways. It is
+   * `relative` so what its rows place absolutely (screen-reader words) scrolls inside it instead of
+   * stretching the page around it into a second scroller.
+   */
+  .drive-pane {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
   .drive-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
     overflow: auto;
+  }
+  /*
+   * On a phone (and on one held sideways) the title, sections, toolbar and filters left the listing a
+   * strip at the bottom, and a finger anywhere else scrolled nothing (wish 76e3fc84). There the page
+   * itself scrolls, all of it; the listing only scrolls sideways (the shell's side-swipe leaves it
+   * those), and the bar for selected rows stays at the top. 42rem is where the rail moves above.
+   */
+  @container (max-width: 42rem) {
+    .drive-pane,
+    .drive-scroll {
+      flex: none;
+    }
+    .drive-scroll {
+      overflow: auto hidden;
+    }
+    .drive-selection {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-bottom: 0.5rem;
+    }
+    /* The view switch shows its icons (named for screen readers), so the folder's name keeps its line. */
+    .drive-pane :global(.drive-view-switch .pill-tabs-label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (max-height: 30rem) {
+    .drive-pane,
+    .drive-scroll {
+      flex: none;
+    }
+    .drive-scroll {
+      overflow: auto hidden;
+    }
+    .drive-selection {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-bottom: 0.5rem;
+    }
   }
   .drive-list-frame {
     container: drive-list / inline-size;

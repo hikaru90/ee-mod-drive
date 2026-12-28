@@ -45,6 +45,7 @@ export const driveServerMessages = defineMessages('drive-server', {
     srv_apps_admin_only: 'Only an owner or admin can run or stop apps in Drive.',
     srv_artifact_view_person_only: 'Only a person opens an artifact’s view address.',
     srv_image_too_large: '“{name}” is {size} MB; an image or PDF can be looked at up to 10 MB.',
+    srv_no_thumbnail: 'No preview: “{name}” could not be read as an image.',
     srv_not_image: '“{name}” is not an image (PNG, JPEG, WebP) or a PDF; read text files with drive.read.',
   },
   de: {
@@ -85,6 +86,7 @@ export const driveServerMessages = defineMessages('drive-server', {
     srv_apps_admin_only: 'Nur der Inhaber oder ein Admin kann Apps in Drive starten oder stoppen.',
     srv_artifact_view_person_only: 'Nur eine Person öffnet die Ansichtsadresse eines Artefakts.',
     srv_image_too_large: '„{name}“ ist {size} MB groß; Bilder und PDFs lassen sich bis 10 MB ansehen.',
+    srv_no_thumbnail: 'Keine Vorschau: „{name}“ lässt sich nicht als Bild lesen.',
     srv_not_image: '„{name}“ ist weder ein Bild (PNG, JPEG, WebP) noch ein PDF; Textdateien liest du mit drive.read.',
   },
 })

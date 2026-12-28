@@ -1,5 +1,6 @@
 /** Drive metadata (Postgres in production, memory in tests). Bytes live in the BlobStore. */
 
+import type { NamedItem } from './name-search'
 import type { ContentDateKind } from './content-date'
 
 export type DriveFolder = {
@@ -82,6 +83,8 @@ export type DriveStore = {
   childrenOfFolders(folderIds: string[]): Promise<{ folders: DriveFolder[]; files: DriveFile[] }>
   /** Every item whose name contains `query` (case-insensitive); everything when query is ''. */
   findByName(query: string): Promise<{ folders: DriveFolder[]; files: DriveFile[] }>
+  /** The names of everything not trashed itself, for ranking them against what a person types (name-search.ts). */
+  liveNames(): Promise<NamedItem[]>
   /** Every archived folder and file (trashed ones included; the service decides what shows). */
   listArchived(): Promise<{ folders: DriveFolder[]; files: DriveFile[] }>
   /** Files not trashed and not archived themselves, last changed before `before`, oldest first. */
@@ -215,6 +218,11 @@ export function memoryDriveStore(): DriveStore {
         folders: [...folders.values()].filter((f) => f.parentId !== null && wanted.has(f.parentId)),
         files: [...files.values()].filter((f) => f.folderId !== null && wanted.has(f.folderId)),
       }
+    },
+    async liveNames() {
+      const named = (type: NamedItem['type'], rows: Iterable<DriveFolder | DriveFile>) =>
+        [...rows].filter((r) => !r.trashedAt).map((r) => ({ type, id: r.id, name: r.name, copied: r.source !== null }))
+      return [...named('folder', folders.values()), ...named('file', files.values())]
     },
     async findByName(query) {
       const q = query.toLowerCase()

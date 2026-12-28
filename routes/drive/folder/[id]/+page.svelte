@@ -61,6 +61,7 @@
     canEdit={data.listing.canEdit}
     query={data.query}
     results={data.results}
+    similar={data.similar}
     describe={data.describe}
     emptyText={m.drive_page_folder_empty()}
   />
