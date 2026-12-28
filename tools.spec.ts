@@ -9,6 +9,7 @@ import { memoryDriveAccess } from './memory-access'
 import { createDriveService } from './service'
 import { diskBlobStore } from 'eigen-sdk/official/test-kernel'
 import { memoryDriveStore } from './store'
+import { driveManifest } from './manifest'
 import { createDriveTools } from './tools'
 import { bindTestHost } from 'eigen-sdk/official/test-kernel'
 
@@ -35,6 +36,11 @@ async function setup() {
 }
 
 describe('drive.* tools', () => {
+  it('names every tool it registers in the manifest: the core refuses the whole module otherwise', () => {
+    const declared = new Set<string>(driveManifest.tools)
+    expect(createDriveTools({ service: async () => { throw new Error('unused') } }).map((t) => t.name).filter((n) => !declared.has(n))).toEqual([])
+  })
+
   it('declares read/mutate classes, approval risk and an activity sentence', async () => {
     const { tool } = await setup()
     expect(tool('drive.list').auditClass).toBe('read')

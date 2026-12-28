@@ -200,6 +200,7 @@ export const ARTIFACT_WRITE_TOOLS = ['artifacts.create', 'artifacts.update', 'ar
 
 export const DRIVE_TOOL_NAMES = [
   'drive.list',
+  'drive.search',
   'drive.shared_with_me',
   'drive.read',
   'drive.write_text',
