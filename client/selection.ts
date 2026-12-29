@@ -17,7 +17,6 @@ export type BulkAction =
   | 'unarchive'
   | 'trash'
   | 'restore'
-  | 'delete_forever'
 
 export const selKey = (item: ItemRef): string => `${item.type}:${item.id}`
 
@@ -82,11 +81,7 @@ export function bulkActions(items: readonly Rights[], view: SelectionView): Bulk
   const edit = all((i) => i.canEdit === true)
   const manage = all((i) => i.canManage === true)
   const out: BulkAction[] = []
-  if (view === 'trash') {
-    out.push('restore')
-    if (manage) out.push('delete_forever')
-    return out
-  }
+  if (view === 'trash') return ['restore']
   if (view === 'archived') return edit ? ['unarchive'] : []
   if (edit) out.push('move')
   if (manage) out.push('share')

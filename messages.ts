@@ -3,9 +3,9 @@ import { defineMessages } from 'eigen-sdk/official'
 /**
  * Drive's own strings (plan/phase-module-repos.md, i18n): every language the app speaks. Moved out
  * of the core catalog (messages/*.json) when drive went onto the SDK, where nothing else used them.
- * The keys keep their core names, so the pages read as before (`m.drive_title()`). 61 are
+ * The keys keep their core names, so the pages read as before (`m.drive_title()`). 57 are
  * copies of core strings the core still uses itself (office viewers and the client helpers in
- * $lib/drive, which moved in drive step 2): drive_bulk_restore, drive_bulk_archive, drive_bulk_confirm_delete_many, drive_bulk_confirm_delete_one, drive_bulk_delete_forever, drive_bulk_done_archive, drive_bulk_done_delete_forever, drive_bulk_done_move, drive_bulk_done_restore, drive_bulk_done_share, drive_bulk_done_trash, drive_bulk_done_unarchive, drive_bulk_failed, drive_bulk_move, drive_bulk_share, drive_bulk_stopped, drive_bulk_trash, drive_bulk_unarchive, upload_cancelled, upload_folder_failed, upload_no_answer, upload_not_uploaded_folder, upload_not_uploaded_stopped, upload_refresh_failed, drive_upload_files_many, drive_upload_files_one, drive_upload_folders_many, drive_upload_folders_one, drive_upload_in_folders_many, drive_upload_in_folders_one, drive_upload_note_replaced, drive_upload_note_skipped, drive_upload_note_uploaded, drive_upload_note_uploaded_to, drive_upload_status_asking, drive_upload_status_cancelled, drive_upload_status_done, drive_upload_status_folder_done, drive_upload_status_kept_both, drive_upload_status_queued, drive_upload_status_replaced, drive_upload_status_skipped, drive_upload_status_uploading, upload_answer_unreadable, upload_connection_lost, upload_dropped_item, upload_file_unreadable, upload_folder_unreadable, upload_item_not_handed_over, upload_too_large_for_server, drive_sheet_cancel, drive_sheet_fmt_bold, drive_sheet_fmt_italic, drive_sheet_fmt_strike, drive_sheet_leave_unsaved, drive_sheet_link_btn, drive_sheet_retry, drive_sheet_saved, module_name_drive, drive_select_row, drive_selected_count.
+ * $lib/drive, which moved in drive step 2): drive_bulk_restore, drive_bulk_archive, drive_bulk_done_archive, drive_bulk_done_move, drive_bulk_done_restore, drive_bulk_done_share, drive_bulk_done_trash, drive_bulk_done_unarchive, drive_bulk_failed, drive_bulk_move, drive_bulk_share, drive_bulk_stopped, drive_bulk_trash, drive_bulk_unarchive, upload_cancelled, upload_folder_failed, upload_no_answer, upload_not_uploaded_folder, upload_not_uploaded_stopped, upload_refresh_failed, drive_upload_files_many, drive_upload_files_one, drive_upload_folders_many, drive_upload_folders_one, drive_upload_in_folders_many, drive_upload_in_folders_one, drive_upload_note_replaced, drive_upload_note_skipped, drive_upload_note_uploaded, drive_upload_note_uploaded_to, drive_upload_status_asking, drive_upload_status_cancelled, drive_upload_status_done, drive_upload_status_folder_done, drive_upload_status_kept_both, drive_upload_status_queued, drive_upload_status_replaced, drive_upload_status_skipped, drive_upload_status_uploading, upload_answer_unreadable, upload_connection_lost, upload_dropped_item, upload_file_unreadable, upload_folder_unreadable, upload_item_not_handed_over, upload_too_large_for_server, drive_sheet_cancel, drive_sheet_fmt_bold, drive_sheet_fmt_italic, drive_sheet_fmt_strike, drive_sheet_leave_unsaved, drive_sheet_link_btn, drive_sheet_retry, drive_sheet_saved, module_name_drive, drive_select_row, drive_selected_count.
  */
 export const driveMessages = defineMessages('drive', {
   en: {
@@ -32,10 +32,6 @@ export const driveMessages = defineMessages('drive', {
     drive_action_archive_hint: "Archive (hide from this view; it stays openable and searchable)",
     drive_action_archive_named: "Archive {name}",
     drive_action_archived: "Archived “{name}”. Find it under Archived.",
-    drive_action_delete_forever: "Delete forever",
-    drive_action_delete_forever_confirm: "Delete “{name}” forever? This can’t be undone.",
-    drive_action_delete_forever_named: "Delete {name} forever",
-    drive_action_deleted_forever: "Deleted “{name}” forever.",
     drive_action_download: "Download",
     drive_action_download_named: "Download {name}",
     drive_action_move: "Move",
@@ -219,11 +215,7 @@ export const driveMessages = defineMessages('drive', {
     drive_browser_view_list: "List view",
     drive_bulk_archive: "Archive",
     drive_bulk_attempted: "Acting on several selected items in Drive; each item below says why it was refused",
-    drive_bulk_confirm_delete_many: "Delete {count} items forever? This can’t be undone.",
-    drive_bulk_confirm_delete_one: "Delete 1 item forever? This can’t be undone.",
-    drive_bulk_delete_forever: "Delete forever",
     drive_bulk_done_archive: "{count} archived",
-    drive_bulk_done_delete_forever: "{count} deleted forever",
     drive_bulk_done_move: "{count} moved",
     drive_bulk_done_restore: "{count} restored",
     drive_bulk_done_share: "{count} shared",
@@ -519,7 +511,7 @@ export const driveMessages = defineMessages('drive', {
     drive_page_title_mine: "My drive",
     drive_page_title_overview: "Overview",
     drive_page_trash_empty: "The trash is empty.",
-    drive_page_trash_note: "Restore puts an item back where it was. Delete forever can’t be undone.",
+    drive_page_trash_note: "Items stay in the trash until you restore them.",
     drive_page_trash_title: "Trash",
     drive_revisions_attempted: "Listing or restoring this file’s earlier versions",
     drive_revisions_author_agent: "the agent",
@@ -1643,10 +1635,6 @@ export const driveMessages = defineMessages('drive', {
     drive_action_archive_hint: "Archivieren (aus dieser Ansicht ausblenden; es bleibt zu öffnen und auffindbar)",
     drive_action_archive_named: "{name} archivieren",
     drive_action_archived: "„{name}“ archiviert. Du findest es unter Archiviert.",
-    drive_action_delete_forever: "Endgültig löschen",
-    drive_action_delete_forever_confirm: "„{name}“ endgültig löschen? Das lässt sich nicht rückgängig machen.",
-    drive_action_delete_forever_named: "{name} endgültig löschen",
-    drive_action_deleted_forever: "„{name}“ endgültig gelöscht.",
     drive_action_download: "Herunterladen",
     drive_action_download_named: "{name} herunterladen",
     drive_action_move: "Verschieben",
@@ -1830,11 +1818,7 @@ export const driveMessages = defineMessages('drive', {
     drive_browser_view_list: "Listenansicht",
     drive_bulk_archive: "Archivieren",
     drive_bulk_attempted: "Aktion auf mehrere ausgewählte Elemente in der Ablage; bei jedem Element unten steht, warum es abgelehnt wurde",
-    drive_bulk_confirm_delete_many: "{count} Elemente endgültig löschen? Das lässt sich nicht rückgängig machen.",
-    drive_bulk_confirm_delete_one: "1 Element endgültig löschen? Das lässt sich nicht rückgängig machen.",
-    drive_bulk_delete_forever: "Endgültig löschen",
     drive_bulk_done_archive: "{count} archiviert",
-    drive_bulk_done_delete_forever: "{count} endgültig gelöscht",
     drive_bulk_done_move: "{count} verschoben",
     drive_bulk_done_restore: "{count} wiederhergestellt",
     drive_bulk_done_share: "{count} geteilt",
@@ -2130,7 +2114,7 @@ export const driveMessages = defineMessages('drive', {
     drive_page_title_mine: "Meine Ablage",
     drive_page_title_overview: "Übersicht",
     drive_page_trash_empty: "Der Papierkorb ist leer.",
-    drive_page_trash_note: "Wiederherstellen legt ein Element dorthin zurück, wo es war. Endgültig löschen lässt sich nicht rückgängig machen.",
+    drive_page_trash_note: "Elemente bleiben im Papierkorb, bis du sie wiederherstellst.",
     drive_page_trash_title: "Papierkorb",
     drive_revisions_attempted: "Frühere Versionen dieser Datei auflisten oder wiederherstellen",
     drive_revisions_author_agent: "der Agent",

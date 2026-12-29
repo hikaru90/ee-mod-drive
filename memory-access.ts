@@ -135,9 +135,6 @@ export function memoryDriveAccess(opts: MemoryAccessOptions): DriveAccessPort & 
       const people = Object.entries(opts.users).map(([id, u]) => ({ id, kind: u.kind ?? ('human' as const) }))
       return memoryPrivacyView(opts.privacy ?? { on: false }, people, viewerId)
     },
-    async dropResource(_actor, type, id) {
-      for (let i = grants.length - 1; i >= 0; i--) if (grants[i]!.resourceType === type && grants[i]!.resourceId === id) grants.splice(i, 1)
-    },
     async dropSystemGrants(_principal, resources) {
       const doomed = new Set(resources.map((r) => `${r.resourceType}:${r.resourceId}`))
       for (let i = grants.length - 1; i >= 0; i--) if (doomed.has(`${grants[i]!.resourceType}:${grants[i]!.resourceId}`)) grants.splice(i, 1)

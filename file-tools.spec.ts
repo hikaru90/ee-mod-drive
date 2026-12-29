@@ -34,7 +34,7 @@ describe('drive file-management tools (UI parity)', () => {
   it('are in the manifest; every write waits on the approval mode', () => {
     for (const n of DRIVE_FILE_TOOL_NAMES) expect(DRIVE_TOOL_NAMES).toContain(n)
     for (const n of DRIVE_WRITE_TOOLS) expect(DRIVE_TOOL_NAMES).toContain(n)
-    expect(DRIVE_WRITE_TOOLS).toContain('drive.delete_forever')
+    expect(DRIVE_WRITE_TOOLS).toContain('drive.trash')
     expect(DRIVE_WRITE_TOOLS).not.toContain('drive.list_trash')
   })
 
@@ -46,8 +46,8 @@ describe('drive file-management tools (UI parity)', () => {
     expect(doc.file.name).toBe('notes.md')
   })
 
-  it('creates a folder, uploads into it, renames, moves, trashes, lists trash, restores and deletes forever', async () => {
-    const { tool, human } = await setup()
+  it('creates a folder, uploads into it, renames, moves, trashes, lists trash and restores; a trashed file stays there with its content', async () => {
+    const { drive, tool, human } = await setup()
     const me = human('alice')
     const { folder } = (await tool('drive.create_folder').handler(me, { name: 'Projects' })) as { folder: { id: string } }
     const up = (await tool('drive.upload').handler(me, { folder_id: folder.id, name: 'a.txt', mime_type: 'text/plain', content_base64: b64('hello'), on_conflict: 'fail' })) as { file: { id: string; name: string } }
@@ -58,10 +58,10 @@ describe('drive file-management tools (UI parity)', () => {
     await tool('drive.trash').handler(me, { type: 'file', id: up.file.id })
     expect(await tool('drive.list_trash').handler(me, {})).toMatchObject({ items: [{ name: 'b.txt' }] })
     expect(await tool('drive.restore').handler(me, { type: 'file', id: up.file.id })).toMatchObject({ item: { name: 'b.txt' } })
-    await expect(tool('drive.delete_forever').handler(me, { type: 'file', id: up.file.id })).rejects.toMatchObject({ code: 'invalid' })
     await tool('drive.trash').handler(me, { type: 'file', id: up.file.id })
-    await tool('drive.delete_forever').handler(me, { type: 'file', id: up.file.id })
-    expect(await tool('drive.list_trash').handler(me, {})).toEqual({ items: [] })
+    expect(await tool('drive.list_trash').handler(me, {})).toMatchObject({ items: [{ id: up.file.id }] })
+    await tool('drive.restore').handler(me, { type: 'file', id: up.file.id })
+    expect(new TextDecoder().decode((await drive.readFile(alice, up.file.id)).bytes)).toBe('hello')
   })
 
   it('upload enforces the same size limit and rejects bad base64', async () => {

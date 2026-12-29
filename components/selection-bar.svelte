@@ -8,7 +8,7 @@
   import XIcon from '@lucide/svelte/icons/x'
   import { Button, Checkbox } from 'eigen-sdk/official/ui'
   import type { DriveItem } from '../client/api'
-  import { BULK_LABEL, confirmDeleteText, type BulkRequest } from '../client/bulk'
+  import { BULK_LABEL, type BulkRequest } from '../client/bulk'
   import type { BulkAction, HeaderState } from '../client/selection'
   import { m } from '../m'
   import MoveDialog from './move-dialog.svelte'
@@ -18,7 +18,7 @@
    * The bar over a Drive list while rows are selected: how many, a checkbox
    * for the whole page, the acts valid for every selected item (the caller
    * decides which: `actions`), and Clear. Move and Share ask where / with
-   * whom first; Delete forever asks for confirmation (count, can't be undone).
+   * whom first.
    */
   let {
     items,
@@ -46,7 +46,6 @@
     unarchive: ArchiveRestoreIcon,
     trash: TrashIcon,
     restore: RotateCcwIcon,
-    delete_forever: XIcon,
   }
 
   let moving = $state(false)
@@ -55,9 +54,7 @@
   function act(action: BulkAction) {
     if (action === 'move') moving = true
     else if (action === 'share') sharing = true
-    else if (action === 'delete_forever') {
-      if (confirm(confirmDeleteText(items.length))) void onrun({ action })
-    } else void onrun({ action })
+    else void onrun({ action })
   }
 
   const btn =

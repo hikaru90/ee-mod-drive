@@ -164,7 +164,7 @@ export function createDriveFileTools(deps: { service: () => Promise<DriveService
     {
       name: 'drive.trash',
       module: DRIVE_MODULE_ID,
-      summary: 'Move a Drive file or folder (type, id) to the trash. It can be restored (drive.restore) until it is deleted forever.',
+      summary: 'Move a Drive file or folder (type, id) to the trash. It stays there until it is restored (drive.restore); Drive never deletes it for good.',
       ...write,
       activity: (i: z.infer<typeof itemInput>) => `Moved ${i.type} ${i.id} to the Drive trash`,
       inputSchema: itemInput,
@@ -196,21 +196,6 @@ export function createDriveFileTools(deps: { service: () => Promise<DriveService
       handler: async (ctx, input) => {
         const i = itemInput.parse(input)
         return { item: await (await service()).restore(actorOf(ctx), i.type, i.id) }
-      },
-    },
-    {
-      name: 'drive.delete_forever',
-      module: DRIVE_MODULE_ID,
-      summary: 'Delete a trashed Drive file or folder (type, id) and everything in it for good. Cannot be undone; needs manage access.',
-      auditClass: 'mutate',
-      approvalRisk: 'destructive',
-      permission: { roles: DRIVE_ROLES },
-      activity: (i: z.infer<typeof itemInput>) => `Deleted ${i.type} ${i.id} from Drive forever`,
-      inputSchema: itemInput,
-      handler: async (ctx, input) => {
-        const i = itemInput.parse(input)
-        await (await service()).deleteForever(actorOf(ctx), i.type, i.id)
-        return { ok: true }
       },
     },
     {
@@ -253,7 +238,7 @@ export function createDriveFileTools(deps: { service: () => Promise<DriveService
     {
       name: 'drive.trash_many',
       module: DRIVE_MODULE_ID,
-      summary: `Move several Drive files and folders (items: [{ type, id }], at most ${BULK_MAX}) to the trash; each can be restored until it is deleted forever. Each item is checked like drive.trash; errors names the ones that could not be and why.`,
+      summary: `Move several Drive files and folders (items: [{ type, id }], at most ${BULK_MAX}) to the trash; each stays there until it is restored (drive.restore_many). Each item is checked like drive.trash; errors names the ones that could not be and why.`,
       ...write,
       activity: batchActivity('trashed', 'Moved', 'to the Drive trash'),
       inputSchema: bulkInput,
@@ -267,17 +252,6 @@ export function createDriveFileTools(deps: { service: () => Promise<DriveService
       activity: batchActivity('restored', 'Restored', 'from the Drive trash'),
       inputSchema: bulkInput,
       handler: async (ctx, input) => (await service()).restoreMany(actorOf(ctx), bulkInput.parse(input).items),
-    },
-    {
-      name: 'drive.delete_forever_many',
-      module: DRIVE_MODULE_ID,
-      summary: `Delete several trashed Drive files and folders (items: [{ type, id }], at most ${BULK_MAX}) and everything in them for good. Cannot be undone; each needs manage access and must be in the trash. errors names the ones that could not be deleted and why.`,
-      auditClass: 'mutate',
-      approvalRisk: 'destructive',
-      permission: { roles: DRIVE_ROLES },
-      activity: batchActivity('deleted', 'Deleted', 'from Drive forever'),
-      inputSchema: bulkInput,
-      handler: async (ctx, input) => (await service()).deleteForeverMany(actorOf(ctx), bulkInput.parse(input).items),
     },
     {
       name: 'drive.share_many',

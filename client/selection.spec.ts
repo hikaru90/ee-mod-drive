@@ -92,8 +92,8 @@ describe('bulkActions: only what is valid for every selected item', () => {
     expect(bulkActions([archived, edit], 'drive')).toEqual(['move', 'trash'])
   })
 
-  it('trash: restore for all; delete forever only when every item may be managed', () => {
-    expect(bulkActions([manage, manage], 'trash')).toEqual(['restore', 'delete_forever'])
+  it('trash: only restore, whatever the person may do', () => {
+    expect(bulkActions([manage, manage], 'trash')).toEqual(['restore'])
     expect(bulkActions([manage, edit], 'trash')).toEqual(['restore'])
   })
 

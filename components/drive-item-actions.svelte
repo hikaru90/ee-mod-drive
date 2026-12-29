@@ -8,7 +8,6 @@
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw'
   import Share2Icon from '@lucide/svelte/icons/share-2'
   import TrashIcon from '@lucide/svelte/icons/trash'
-  import XIcon from '@lucide/svelte/icons/x'
   import { driveApi, type DriveItem, type Unarchived } from '../client/api'
   import { m } from '../m'
   import MoveDialog from './move-dialog.svelte'
@@ -46,19 +45,6 @@
     <button class={btn} title={m.drive_action_restore()} aria-label={m.drive_action_restore_named({ name: item.name })} data-testid="drive-restore" onclick={() => run(() => driveApi.restore(item), m.drive_action_restored({ name: item.name }))}>
       <RotateCcwIcon class="size-4" />
     </button>
-    {#if item.canManage}
-      <button
-        class={btn}
-        title={m.drive_action_delete_forever()}
-        aria-label={m.drive_action_delete_forever_named({ name: item.name })}
-        data-testid="drive-delete-forever"
-        onclick={() => {
-          if (confirm(m.drive_action_delete_forever_confirm({ name: item.name }))) void run(() => driveApi.deleteForever(item), m.drive_action_deleted_forever({ name: item.name }))
-        }}
-      >
-        <XIcon class="size-4" />
-      </button>
-    {/if}
   {:else}
     {#if item.type === 'file'}
       <a class={btn} title={m.drive_action_download()} aria-label={m.drive_action_download_named({ name: item.name })} href={`/api/drive/files/${item.id}/content?download=1`} data-testid="drive-download" download>

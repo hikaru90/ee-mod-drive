@@ -297,42 +297,17 @@ describe('drive: trash', () => {
     expect(await drive.restore(alice, 'file', file.id)).toMatchObject({ parentId: null })
   })
 
-  it('delete forever needs manage and the trash; it removes revisions and unused blobs', async () => {
+  it('the trash keeps a folder’s files, their revisions and their bytes; the service has nothing that deletes them', async () => {
     const { drive, blobs } = await setup()
     const f = await drive.createFolder(alice, null, 'Projects')
     const file = await drive.createDocument(alice, f.id, 'md', 'notes')
     const { revision } = await drive.writeText(alice, file.id, 'only here')
-    await share(drive, 'folder', f.id, [
-      { subject: { kind: 'user', userId: 'bob' }, level: 'edit' },
-    ])
-    await expectCode(drive.deleteForever(alice, 'folder', f.id), 'invalid')
-    await drive.moveToTrash(bob, 'folder', f.id)
-    expect((await drive.trash(bob)).map((i) => i.name)).toEqual(['Projects'])
-    await expectCode(drive.deleteForever(bob, 'folder', f.id), 'forbidden')
-    await drive.deleteForever(alice, 'folder', f.id)
-    expect(await blobs.has(revision.sha256)).toBe(false)
-    expect(await drive.trash(alice)).toEqual([])
-    await expectCode(drive.restore(alice, 'folder', f.id), 'not_found')
-  })
-
-  it('a blob still used by another file survives delete forever', async () => {
-    const { drive, blobs } = await setup()
-    const a = await drive.upload(
-      alice,
-      null,
-      { name: 'a.txt', bytes: text('shared'), mime: null },
-      'fail',
-    )
-    const b = await drive.upload(
-      alice,
-      null,
-      { name: 'b.txt', bytes: text('shared'), mime: null },
-      'fail',
-    )
-    await drive.moveToTrash(alice, 'file', a.id)
-    await drive.deleteForever(alice, 'file', a.id)
-    expect((await drive.readText(alice, b.id)).content).toBe('shared')
-    expect(await blobs.has((await drive.readFile(alice, b.id)).file.sha256)).toBe(true)
+    await drive.moveToTrash(alice, 'folder', f.id)
+    expect(await blobs.has(revision.sha256)).toBe(true)
+    await drive.restore(alice, 'folder', f.id)
+    expect((await drive.readText(alice, file.id)).content).toBe('only here')
+    expect((await drive.listRevisions(alice, file.id)).length).toBeGreaterThan(0)
+    expect(Object.keys(drive).filter((k) => /forever|purge/i.test(k))).toEqual([])
   })
 })
 

@@ -13,7 +13,7 @@ import type { DriveFile, DriveFolder } from './store'
  * - grants to people or groups → `members` (those people, the groups' members and the owner);
  * - no grant → `owner`.
  *
- * Drive changes come from many places (saves, uploads, renames, moves, trash, restore, purge, and
+ * Drive changes come from many places (saves, uploads, renames, moves, trash, restore, and
  * grants set on the file or on any folder above it, group membership), so Drive is reconciled
  * instead of reported at each write: `reconcileDriveBrain` runs on Drive's module tick (at most once
  * a minute) and diffs every file against the intake (src/lib/server/brain/intake/reconcile.ts):

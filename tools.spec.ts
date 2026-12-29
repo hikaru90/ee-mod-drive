@@ -41,6 +41,15 @@ describe('drive.* tools', () => {
     expect(createDriveTools({ service: async () => { throw new Error('unused') } }).map((t) => t.name).filter((n) => !declared.has(n))).toEqual([])
   })
 
+  it('has no tool that deletes for good, registered or declared (owner, 2026-12-29: Drive only soft-deletes)', () => {
+    const registered = createDriveTools({ service: async () => { throw new Error('unused') } })
+    for (const gone of ['drive.delete_forever', 'drive.delete_forever_many']) {
+      expect(registered.map((t) => t.name)).not.toContain(gone)
+      expect(driveManifest.tools).not.toContain(gone)
+    }
+    expect(registered.filter((t) => t.approvalRisk === 'destructive').map((t) => t.name)).toEqual([])
+  })
+
   it('declares read/mutate classes, approval risk and an activity sentence', async () => {
     const { tool } = await setup()
     expect(tool('drive.list').auditClass).toBe('read')

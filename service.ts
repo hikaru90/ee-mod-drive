@@ -892,38 +892,6 @@ export function createDriveService(deps: DriveDeps) {
     ])
   }
 
-  async function dropBlobIfUnused(sha: string): Promise<void> {
-    if (!(await store.blobInUse(sha))) await blobs.remove(sha)
-  }
-
-  async function purgeFile(actor: Actor, file: DriveFile): Promise<void> {
-    const shas = new Set([
-      file.sha256,
-      ...(await store.listRevisions(file.id)).map((r) => r.sha256),
-    ])
-    await access.dropResource(
-      ownerIdOf(actor),
-      'file',
-      file.id,
-      (await chainFrom(file.folderId)).map((f) => f.id),
-    )
-    await store.deleteFile(file.id)
-    for (const sha of shas) await dropBlobIfUnused(sha)
-  }
-
-  async function purgeFolder(actor: Actor, folder: DriveFolder): Promise<void> {
-    const kids = await store.children(folder.id)
-    for (const f of kids.files) await purgeFile(actor, f)
-    for (const f of kids.folders) await purgeFolder(actor, f)
-    await access.dropResource(
-      ownerIdOf(actor),
-      'folder',
-      folder.id,
-      (await chainFrom(folder.parentId)).map((f) => f.id),
-    )
-    await store.deleteFolder(folder.id)
-  }
-
   /** What the actor can view of these items, with their rights; archived ones only with `archived: 'include'`. */
   async function visible(
     actor: Actor,
@@ -1462,14 +1430,6 @@ export function createDriveService(deps: DriveDeps) {
       return view(type, id)
     },
 
-    /** Deletes a trashed item and everything in it, for good. Needs manage (the owner and admins always have it). */
-    async deleteForever(actor: Actor, type: ItemType, id: string): Promise<void> {
-      const item = await requireItem(actor, type, id, 'manage', { trashed: true })
-      if (!item.trashedAt) throw driveError('invalid', 'srv_trash_first')
-      if (type === 'folder') await purgeFolder(actor, item as DriveFolder)
-      else await purgeFile(actor, item as DriveFile)
-    },
-
     /**
      * Where a folder's or file's path starts for `actor` (its PathRoot): the Drive area's rail
      * marks the section from it (the layout stays in the core; it asks through port drive.files).
@@ -1946,7 +1906,7 @@ export function createDriveService(deps: DriveDeps) {
      * through the single act — the same access checks, the same sentences —
      * and the answer is per item. Order is by depth where it matters, so a
      * folder and something inside it selected together never fail each
-     * other: trash and delete forever go inside out, restore outside in.
+     * other: trash goes inside out, restore outside in.
      */
 
     async moveMany(
@@ -1979,18 +1939,6 @@ export function createDriveService(deps: DriveDeps) {
         service.restore(actor, r.type, r.id),
       )
       return { restored: done, errors }
-    },
-
-    async deleteForeverMany(
-      actor: Actor,
-      items: readonly ItemRef[],
-    ): Promise<{ deleted: Array<ItemRef & { name: string }>; errors: BatchError[] }> {
-      const { done, errors } = await eachItem(await byDepth(items, 'deepest'), async (r) => {
-        const name = (await load(r.type, r.id))?.name
-        await service.deleteForever(actor, r.type, r.id)
-        return { type: r.type, id: r.id, name: name ?? '' }
-      })
-      return { deleted: done, errors }
     },
 
     /**

@@ -104,7 +104,7 @@ describe('drive → brain reports', () => {
     await w.run()
     expect(w.item('plan')).toMatchObject({ deleted: false, version: at(5).getTime() + 3 })
 
-    // Deleted forever → delete.
+    // Its row is gone (a removed source) → delete.
     w.state.files = w.state.files.filter((f) => f.id !== 'notes')
     await w.run()
     expect(w.item('notes')!.deleted).toBe(true)

@@ -150,16 +150,9 @@ export function makeDbDriveStore(resolveDb: () => Promise<DriveDatabase> | Drive
       const rows = await (await resolveDb()).update(driveFile).set(patch).where(eq(driveFile.id, id)).returning({ id: driveFile.id })
       if (rows.length !== 1) throw new Error(`drive file update ${id} matched ${rows.length} rows`)
     },
-    async deleteFolder(id) {
-      await (await resolveDb()).delete(driveFolder).where(eq(driveFolder.id, id))
-    },
     async deleteFolders(ids) {
       const db = await resolveDb()
       for (const chunk of chunks(ids)) await db.delete(driveFolder).where(inArray(driveFolder.id, chunk))
-    },
-    async deleteFile(id) {
-      // drive_revision rows go with it (ON DELETE CASCADE).
-      await (await resolveDb()).delete(driveFile).where(eq(driveFile.id, id))
     },
     async deleteFiles(ids) {
       // drive_revision rows go with them (ON DELETE CASCADE).
@@ -194,13 +187,6 @@ export function makeDbDriveStore(resolveDb: () => Promise<DriveDatabase> | Drive
     },
     async updateRevision(id, patch) {
       await (await resolveDb()).update(driveRevision).set(patch).where(eq(driveRevision.id, id))
-    },
-    async blobInUse(sha) {
-      const db = await resolveDb()
-      const [f] = await db.select({ id: driveFile.id }).from(driveFile).where(eq(driveFile.sha256, sha)).limit(1)
-      if (f) return true
-      const [r] = await db.select({ id: driveRevision.id }).from(driveRevision).where(eq(driveRevision.sha256, sha)).limit(1)
-      return !!r
     },
     async usedBlobShas(shas) {
       const db = await resolveDb()

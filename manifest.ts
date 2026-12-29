@@ -149,7 +149,6 @@ export const DRIVE_FILE_TOOL_NAMES = [
   'drive.trash',
   'drive.list_trash',
   'drive.restore',
-  'drive.delete_forever',
   'drive.get_sharing',
   'drive.set_sharing',
 ] as const
@@ -173,7 +172,6 @@ export const DRIVE_BULK_TOOL_NAMES = [
   'drive.move_many',
   'drive.trash_many',
   'drive.restore_many',
-  'drive.delete_forever_many',
   'drive.share_many',
 ] as const
 
@@ -187,7 +185,6 @@ export const DRIVE_WRITE_TOOLS = [
   'drive.move',
   'drive.trash',
   'drive.restore',
-  'drive.delete_forever',
   'drive.set_sharing',
   'drive.set_keep_revisions',
   ...DRIVE_BULK_TOOL_NAMES,

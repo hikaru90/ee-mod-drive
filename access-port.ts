@@ -62,8 +62,6 @@ export type DriveAccessPort = {
    * shows people to people — share targets, owner, author and editor names, live presence.
    */
   privacy(viewerId: string | null): Promise<ModulePrivacyView>
-  /** Drop every grant on a resource about to be deleted forever (call while it still exists). */
-  dropResource(actorId: string, resourceType: 'folder' | 'file', resourceId: string, folderChain: readonly string[]): Promise<void>
   /**
    * The system writer's grants (source folders, plan/github-drive.md §5): no
    * member acts, so the manage check is skipped; the change is audited with
@@ -133,10 +131,6 @@ export function contractDriveAccess(deps: ContractDeps): DriveAccessPort {
     participantOnlyFolders: (ids) => deps.access.participantOnlyFolders(ids),
     shareTargets: deps.shareTargets,
     privacy: deps.privacy,
-    async dropResource(actorId, type, id, folderChain) {
-      if ((await direct(type, id)).length === 0) return
-      await deps.access.setGrants(actorId, type, id, [], { ancestors: folderChain })
-    },
     async systemGrants(principalId, type, id, grants) {
       assertCompanyOnly(grants)
       const before = await direct(type, id)

@@ -59,7 +59,6 @@ describe('drive bulk tools (the selection bar)', () => {
       'drive.move_many',
       'drive.trash_many',
       'drive.restore_many',
-      'drive.delete_forever_many',
       'drive.share_many',
     ])
     for (const n of DRIVE_BULK_TOOL_NAMES) {
@@ -68,7 +67,6 @@ describe('drive bulk tools (the selection bar)', () => {
       expect(tool(n), n).toBeDefined()
       expect(tool(n).auditClass).toBe('mutate')
     }
-    expect(tool('drive.delete_forever_many').approvalRisk).toBe('destructive')
   })
 
   it('refuses an empty list and an unknown item type up front', async () => {
@@ -169,42 +167,6 @@ describe('drive bulk tools (the selection bar)', () => {
     }
     expect(out.errors).toEqual([])
     expect(out.restored.find((r) => r.id === inside.id)?.parentId).toBe(box.id)
-  })
-
-  it('drive.delete_forever_many needs manage per item and the trash first; it names each refusal (partial failure)', async () => {
-    const { drive, tool, human, file } = await setup()
-    const mine = await file('mine.txt')
-    const live = await file('live.txt')
-    const edited = await file('edited.txt', null, bob)
-    await drive.setGrants(bob, 'file', edited.id, [
-      { subject: { kind: 'user', userId: 'bob' }, level: 'manage' },
-      { subject: { kind: 'user', userId: 'alice' }, level: 'edit' },
-    ])
-    await drive.moveToTrash(alice, 'file', mine.id)
-    await drive.moveToTrash(alice, 'file', edited.id)
-    const out = (await tool('drive.delete_forever_many').handler(human('alice'), {
-      items: [ref('file', mine.id), ref('file', live.id), ref('file', edited.id)],
-    })) as { deleted: Array<Ref & { name: string }>; errors: Array<Ref & { error: string }> }
-    expect(out.deleted).toEqual([{ type: 'file', id: mine.id, name: 'mine.txt' }])
-    expect(out.errors).toEqual([
-      { type: 'file', id: live.id, error: 'Move it to the trash first.' },
-      { type: 'file', id: edited.id, error: 'You can’t manage this file.' },
-    ])
-    await expect(drive.readFile(alice, mine.id)).rejects.toMatchObject({ code: 'not_found' })
-  })
-
-  it('drive.delete_forever_many takes a trashed folder and a trashed item inside it together without a spurious error', async () => {
-    const { drive, tool, human, file } = await setup()
-    const box = await drive.createFolder(alice, null, 'Box')
-    const inside = await file('inside.txt', box.id)
-    await drive.moveToTrash(alice, 'file', inside.id)
-    await drive.moveToTrash(alice, 'folder', box.id)
-    const out = (await tool('drive.delete_forever_many').handler(human('alice'), { items: [ref('folder', box.id), ref('file', inside.id)] })) as {
-      deleted: Array<{ id: string }>
-      errors: unknown[]
-    }
-    expect(out.errors).toEqual([])
-    expect(out.deleted.map((d) => d.id).sort()).toEqual([box.id, inside.id].sort())
   })
 
   it('drive.share_many adds the grants to each item it may manage, never lowers or removes access, and names the rest', async () => {

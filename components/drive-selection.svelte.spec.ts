@@ -13,7 +13,6 @@ const { invalidateAllMock, invalidateMock, api } = vi.hoisted(() => ({
   api: {
     trashMany: vi.fn(),
     restoreMany: vi.fn(),
-    deleteForeverMany: vi.fn(),
     moveMany: vi.fn(),
     archiveMany: vi.fn(),
     unarchiveMany: vi.fn(),
@@ -193,7 +192,7 @@ describe('drive selection bar: only the acts valid for every selected item, per 
     expect(actionIds()).toEqual(['move', 'share', 'archive', 'trash'])
   })
 
-  it('Trash: Restore, and Delete forever only when every item may be managed', async () => {
+  it('Trash: only Restore, in the bar and on each row, also for items you may manage', async () => {
     const trashed = (r: Row) => ({ ...r, trashedAt: at })
     render(DriveBrowser, {
       props: {
@@ -206,9 +205,12 @@ describe('drive selection bar: only the acts valid for every selected item, per 
       },
     })
     await box('alpha.txt').click()
-    expect(actionIds()).toEqual(['restore', 'delete_forever'])
+    expect(actionIds()).toEqual(['restore'])
     await box('edit-only.txt').click()
     expect(actionIds()).toEqual(['restore'])
+    const rowActs = page.getByTestId('drive-actions').elements().map((el) => [...el.querySelectorAll('button, a')].map((b) => b.getAttribute('data-testid')))
+    expect(rowActs.length).toBeGreaterThan(0)
+    for (const acts of rowActs) expect(acts).toEqual(['drive-restore'])
   })
 })
 
@@ -266,39 +268,6 @@ describe('drive selection bar: bulk acts and their per-item outcome', () => {
       .element(page.getByTestId('drive-bulk-stopped'))
       .toHaveTextContent('Stopped: Drive is not reachable. 2 not tried.')
     expect(selectedNames()).toEqual(['alpha.txt', 'bravo.txt'])
-  })
-
-  it('Delete forever (Trash) asks first, stating the count and that it can’t be undone', async () => {
-    const confirmSpy = vi
-      .spyOn(window, 'confirm')
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(true)
-    api.deleteForeverMany.mockResolvedValue({
-      deleted: [
-        { type: 'file', id: 'a', name: 'alpha.txt' },
-        { type: 'file', id: 'b', name: 'bravo.txt' },
-      ],
-      errors: [],
-    })
-    const trashed = (r: Row) => ({ ...r, trashedAt: at })
-    render(DriveBrowser, {
-      props: {
-        company: null,
-        folderId: null,
-        items: [trashed(a), trashed(b)],
-        canEdit: false,
-        showToolbar: false,
-        trashView: true,
-      },
-    })
-    await pageBox().click()
-    await page.getByTestId('drive-bulk-delete_forever').click()
-    expect(confirmSpy).toHaveBeenLastCalledWith('Delete 2 items forever? This can’t be undone.')
-    expect(api.deleteForeverMany).not.toHaveBeenCalled()
-    await page.getByTestId('drive-bulk-delete_forever').click()
-    await expect.element(page.getByTestId('drive-notice')).toHaveTextContent('2 deleted forever')
-    expect(api.deleteForeverMany).toHaveBeenCalledTimes(1)
-    confirmSpy.mockRestore()
   })
 
   it('Move to… picks a folder for all selected items at once', async () => {

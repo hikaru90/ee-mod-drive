@@ -36,8 +36,6 @@ function callFor(req: BulkRequest): (chunk: ItemRef[]) => Promise<Answer> {
       return (c) => driveApi.trashMany(c).then(counted('trashed'))
     case 'restore':
       return (c) => driveApi.restoreMany(c).then(counted('restored'))
-    case 'delete_forever':
-      return (c) => driveApi.deleteForeverMany(c).then(counted('deleted'))
   }
 }
 
@@ -53,7 +51,6 @@ export const BULK_LABEL: Record<BulkAction, () => string> = {
   unarchive: m.drive_bulk_unarchive,
   trash: m.drive_bulk_trash,
   restore: m.drive_bulk_restore,
-  delete_forever: m.drive_bulk_delete_forever,
 }
 
 const DONE: Record<BulkAction, (p: { count: number }) => string> = {
@@ -63,11 +60,7 @@ const DONE: Record<BulkAction, (p: { count: number }) => string> = {
   unarchive: m.drive_bulk_done_unarchive,
   trash: m.drive_bulk_done_trash,
   restore: m.drive_bulk_done_restore,
-  delete_forever: m.drive_bulk_done_delete_forever,
 }
-
-export const confirmDeleteText = (count: number) =>
-  count === 1 ? m.drive_bulk_confirm_delete_one() : m.drive_bulk_confirm_delete_many({ count })
 
 /** What the person reads after a bulk act: "3 moved", or "3 moved, 1 failed:" with each failed item and why. */
 export type BulkOutcome = {

@@ -114,7 +114,7 @@ describe.skipIf(!url)('drive store (Postgres): archive state', () => {
     await check()
     await store.updateFile(y.id, { name: 'renamed.md' })
     await check()
-    await store.deleteFile(x.id)
+    await store.deleteFiles([x.id])
     await check()
     await store.deleteFiles([y.id])
     await check()

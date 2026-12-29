@@ -246,8 +246,6 @@ export const driveApi = {
     call<DriveItem>(`/api/drive/items/${item.type}/${item.id}`, send('PATCH', { folderId })),
   trash: (item: Pick<DriveItem, 'type' | 'id'>) =>
     call<{ ok: true }>(`/api/drive/items/${item.type}/${item.id}`, { method: 'DELETE' }),
-  deleteForever: (item: Pick<DriveItem, 'type' | 'id'>) =>
-    call<{ ok: true }>(`/api/drive/items/${item.type}/${item.id}?forever=1`, { method: 'DELETE' }),
   restore: (item: Pick<DriveItem, 'type' | 'id'>) =>
     call<DriveItem>(`/api/drive/items/${item.type}/${item.id}/restore`, { method: 'POST' }),
   archive: (item: ItemRef) =>
@@ -284,11 +282,6 @@ export const driveApi = {
   restoreMany: (items: ItemRef[]) =>
     call<{ restored: DriveItem[]; errors: BatchFailure[] }>(
       '/api/drive/batch/restore',
-      send('POST', { items }),
-    ),
-  deleteForeverMany: (items: ItemRef[]) =>
-    call<{ deleted: Array<ItemRef & { name: string }>; errors: BatchFailure[] }>(
-      '/api/drive/batch/delete-forever',
       send('POST', { items }),
     ),
   /** Adds the grants to each item (never lowers or removes access). */

@@ -95,11 +95,8 @@ export type DriveStore = {
   insertFiles(files: DriveFile[]): Promise<void>
   updateFolder(id: string, patch: FolderPatch): Promise<void>
   updateFile(id: string, patch: FilePatch): Promise<void>
-  deleteFolder(id: string): Promise<void>
   deleteFolders(ids: string[]): Promise<void>
-  /** Deletes the file and its revisions. */
-  deleteFile(id: string): Promise<void>
-  /** Deletes the files and their revisions. */
+  /** Deletes the files and their revisions: only the source writer's read-only copies (./source-writer.ts), never a person's files. */
   deleteFiles(ids: string[]): Promise<void>
   insertRevision(rev: DriveRevision): Promise<void>
   listRevisions(fileId: string): Promise<DriveRevision[]>
@@ -110,8 +107,6 @@ export type DriveStore = {
   revisionsOff(fileId: string): Promise<boolean>
   /** Switches keeping revisions off (who, when) or back on (null). */
   setRevisionsOff(fileId: string, off: { by: string; at: Date } | null): Promise<void>
-  /** Whether any file or revision still points at this blob. */
-  blobInUse(sha256: string): Promise<boolean>
   /** The requested blob hashes still referenced by a file or revision. */
   usedBlobShas(sha256s: string[]): Promise<string[]>
   /** Bytes on disk: the sum over distinct blobs referenced by files or revisions. */
@@ -260,15 +255,8 @@ export function memoryDriveStore(): DriveStore {
     async updateFile(id, patch) {
       files.set(id, { ...must(files.get(id), `file ${id}`), ...patch })
     },
-    async deleteFolder(id) {
-      folders.delete(id)
-    },
     async deleteFolders(ids) {
       for (const id of ids) folders.delete(id)
-    },
-    async deleteFile(id) {
-      files.delete(id)
-      for (const [rid, r] of revisions) if (r.fileId === id) revisions.delete(rid)
     },
     async deleteFiles(ids) {
       const doomed = new Set(ids)
@@ -294,9 +282,6 @@ export function memoryDriveStore(): DriveStore {
     async setRevisionsOff(fileId, off) {
       if (off) revisionsOff.add(fileId)
       else revisionsOff.delete(fileId)
-    },
-    async blobInUse(sha) {
-      return [...files.values()].some((f) => f.sha256 === sha) || [...revisions.values()].some((r) => r.sha256 === sha)
     },
     async usedBlobShas(shas) {
       const wanted = new Set(shas)
